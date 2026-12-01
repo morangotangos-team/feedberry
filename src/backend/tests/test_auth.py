@@ -7,7 +7,7 @@ senha fica escrita no código. Cada teste usa um banco SQLite em memória
 (fixture `app` do conftest.py), sem tocar no banco local do projeto.
 
 Enquanto o login usar perfil publicador/receptor, o repositório traduz o
-papel da conta: LIDER -> publicador, COLABORADOR -> receptor (ADR-007).
+papel da conta: LIDER -> publicador, COLABORADOR -> receptor (ADR-006).
 """
 
 import logging
