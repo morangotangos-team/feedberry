@@ -4,8 +4,8 @@
 |---|---|
 | **Status** | Em revisão |
 | **Perfis** | Publicador / Receptor |
-| **Issue** | #9 (back-end) · #16 (integração com a tela) · #6 (tela) · #13 (banco de dados) |
-| **Última atualização** | 2026-11-18 |
+| **Issue** | #9 (back-end) · #16 (integração com a tela) · #6 (tela) · #13 (banco de dados) · #28 (testes complementares) |
+| **Última atualização** | 2026-12-01 |
 
 ---
 
@@ -56,6 +56,8 @@ Conferir o e-mail, a senha e o perfil de quem quer entrar, sem nunca guardar a s
 
 ### Como rodar e testar
 
+Requisito: Python com suporte a `hashlib.scrypt` (compilado com OpenSSL 1.1 ou superior). Para conferir, `python -c "import hashlib; hashlib.scrypt"` não deve dar erro.
+
 Na raiz do repositório:
 
 ```bash
@@ -69,9 +71,11 @@ python app.py                 # sobe a tela e a API em http://127.0.0.1:5000
 python -m pytest              # roda os testes
 ```
 
-Com o servidor rodando, abra `http://127.0.0.1:5000/` no navegador para usar a tela de login. O próprio Flask entrega as telas de `src/frontend/`, no mesmo endereço da API, como decide a [ADR-005](../Arquitetura/ADRs/ADR-005-frontend-servido-pelo-flask.md) (em revisão no PR #29).
+Com o servidor rodando, abra `http://127.0.0.1:5000/` no navegador para usar a tela de login. O próprio Flask entrega as telas de `src/frontend/`, no mesmo endereço da API, como decide a [ADR-005](../Arquitetura/ADRs/ADR-005-frontend-servido-pelo-flask.md).
 
-Para ligar o modo debug na sua máquina, defina `FLASK_DEBUG=1` antes de `python app.py` (PowerShell: `$env:FLASK_DEBUG=1`). Ele não fica ligado no código porque o depurador permite executar código Python pelo navegador.
+Os comandos `flask`, `python seeds.py`, `python app.py` e `pytest` precisam ser rodados de dentro de `src/backend`, porque os imports (`from services import ...`) partem dessa pasta.
+
+Para ligar o modo debug na sua máquina, defina `FLASK_DEBUG=1` antes de `python app.py` (PowerShell: `$env:FLASK_DEBUG=1`). Ele não fica ligado no código porque o depurador permite executar código Python pelo navegador e, quando há erro, mostra o código e as variáveis (inclusive a senha recebida). Use só no seu computador.
 
 **Requisição**: `POST /auth/login` com corpo JSON:
 
@@ -88,8 +92,10 @@ Para ligar o modo debug na sua máquina, defina `FLASK_DEBUG=1` antes de `python
 | Campo vazio | `400` | `{"sucesso": false, "mensagem": "Preencha e-mail e senha."}` |
 | E-mail em formato inválido | `400` | `{"sucesso": false, "mensagem": "E-mail inválido."}` |
 | Perfil ausente ou diferente de `publicador`/`receptor` | `400` | `{"sucesso": false, "mensagem": "Perfil inválido. Use 'publicador' ou 'receptor'."}` |
-| Corpo que não é JSON | `400` | `{"sucesso": false, "mensagem": "Envie e-mail, senha e perfil em JSON."}` |
-| Requisição maior que 16 KB | `413` | Resposta padrão do Flask |
+| Corpo que não é JSON (ou JSON que não é um objeto) | `400` | `{"sucesso": false, "mensagem": "Envie e-mail, senha e perfil em JSON."}` |
+| Método diferente de `POST` | `405` | `{"sucesso": false, "mensagem": "Método não permitido. Use POST."}`, com o cabeçalho `Allow: POST` |
+| Requisição maior que 16 KB | `413` | Resposta padrão do Flask (página HTML, não JSON) |
+| Erro inesperado no servidor (ex.: banco fora do ar) | `500` | Resposta padrão do Flask (página HTML, não JSON), sem a senha |
 
 **Usuários de teste**: o `seeds.py` cria `lider@exemplo.com` (entra como **publicador**), `colaborador@exemplo.com` (entra como **receptor**) e `validacao@exemplo.com` (Usuário de Validação, entra como **publicador**; é o que o grupo usa para testar pela tela). Cada pessoa escolhe as senhas da sua máquina pelas variáveis de ambiente, que nunca vão para o repositório:
 
@@ -124,13 +130,15 @@ Detalhes (Bash, PostgreSQL, começar do zero) em [Banco de dados § Como rodar](
 
 **scrypt**, pela função `generate_password_hash` do **Werkzeug**, que já vem instalado com o Flask. Os motivos:
 
-- É um algoritmo feito para senhas e recomendado pela OWASP. Ele é propositalmente **lento** e usa bastante **memória** (cerca de 32 MiB por verificação com os parâmetros atuais), o que encarece muito um ataque de força bruta com GPU ou hardware dedicado.
+- É um algoritmo feito para senhas e está entre os aceitos pela OWASP para guardá-las (a primeira escolha da OWASP é o Argon2id). Ele é propositalmente **lento** e usa bastante **memória** (cerca de 32 MiB por verificação com os parâmetros atuais), o que encarece muito um ataque de força bruta com GPU ou hardware dedicado.
 - Gera um **salt aleatório para cada senha**. Duas pessoas com a mesma senha ficam com hashes diferentes.
 - O hash guardado já leva o método e os parâmetros (`scrypt:32768:8:1$<salt>$<hash>`). Se um dia os parâmetros mudarem, os hashes antigos continuam sendo verificados.
 - A comparação é feita em **tempo constante** (`check_password_hash`).
 - **Não adiciona dependência nova** ao projeto e usa só o que o Flask já traz.
 
 Além disso, quando o e-mail não existe, o sistema verifica a senha contra um hash fictício. Assim a resposta leva o mesmo tempo nos dois casos, e o tempo não revela se o e-mail está cadastrado.
+
+Os parâmetros padrão do Werkzeug (N = 2¹⁵) estão **abaixo do que a OWASP sugere para produção** (N = 2¹⁷). Para este projeto, que ainda usa dados de teste, eles bastam. Antes de ir para produção, é preciso aumentá-los (veja "Limitações conhecidas").
 
 **Que alternativas foram consideradas e por que foram descartadas?**
 
@@ -139,7 +147,7 @@ Além disso, quando o e-mail não existe, o sistema verifica a senha contra um h
 | Senha em texto puro | Qualquer vazamento expõe todas as senhas. Proibido pelos critérios de aceite. |
 | Criptografia reversível (ex.: AES) | Quem tiver a chave consegue recuperar todas as senhas. Para login não é preciso recuperar a senha, só conferir. |
 | Hash rápido (MD5, SHA-1, SHA-256), mesmo com salt | São feitos para ser rápidos: uma GPU testa bilhões de senhas por segundo. Sem salt, ainda há as tabelas pré-calculadas (*rainbow tables*). |
-| Argon2id (`argon2-cffi`) | É a primeira recomendação da OWASP e seria uma ótima escolha, mas exige uma dependência nova. O scrypt dá uma proteção equivalente com o que o projeto já tem. |
+| Argon2id (`argon2-cffi`) | É a primeira recomendação da OWASP e seria a melhor escolha se a dependência extra fosse aceita. Ficou de fora só para não adicionar uma dependência. É a evolução natural: a troca fica restrita a `services/security.py`. |
 | bcrypt (`bcrypt`) | Também é seguro, mas exige dependência nova e considera só os primeiros 72 bytes da senha. |
 | PBKDF2 (também disponível no Werkzeug) | É seguro com muitas iterações, mas usa pouca memória, o que facilita ataques com GPU em comparação com o scrypt. |
 
@@ -152,7 +160,23 @@ A coluna `usuario.senha_hash` guarda só o hash scrypt e o salt de cada usuário
 3. **precisa testar senha por senha**, pagando o custo de CPU e de cerca de 32 MiB de memória em cada tentativa, o que torna o ataque lento e caro;
 4. **não descobre quem usa a mesma senha**, porque hashes da mesma senha são diferentes.
 
-A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivinhadas mesmo assim. Por isso, no cadastro (fora do escopo desta issue) vale exigir senhas fortes.
+O que o vazamento **não** impede:
+
+- **Senhas fracas ou muito comuns** (ex.: `123456`) podem ser descobertas mesmo assim, porque o ataque é feito fora do sistema, sem limite de tentativas e freado só pelo custo do scrypt. Por isso, no cadastro (fora do escopo desta issue) vale exigir senhas fortes.
+- **Os outros dados continuam expostos**: nome, e-mail e papel ficam legíveis no banco. O hash protege só a senha.
+
+Se um banco com usuários reais vazar, as senhas devem ser tratadas como comprometidas: invalidar os hashes, pedir uma nova senha a todos e avisar as pessoas. Por isso, o banco local (`src/backend/instance/`) fica fora do Git, e os usuários de teste são criados pelo seed, com senhas vindas de variáveis de ambiente.
+
+**Como conferimos que nenhuma senha aparece em texto puro (RN06)?**
+
+Os testes automáticos (`test_auth.py` e `test_auth_complementar.py`) verificam que:
+
+- o banco guarda só o hash scrypt, e cada hash da mesma senha é diferente;
+- nenhum arquivo `.py` fora dos testes tem uma senha escrita no código;
+- a senha enviada não volta em nenhuma resposta (sucesso, erro `400`, `401` ou `500`);
+- a senha enviada não aparece nos logs nem na saída do terminal durante o login.
+
+O código não registra (em log) o corpo da requisição. O servidor de desenvolvimento do Flask registra só o método, o caminho e o status.
 
 ### Arquivos envolvidos
 
@@ -167,6 +191,7 @@ A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivin
 | `src/backend/models/usuario.py` | Tabela `usuario` (ORM) |
 | `src/backend/seeds.py` | Usuários de teste, com as senhas vindas de variáveis de ambiente |
 | `src/backend/tests/test_auth.py` | Testes de login válido, inválido e do armazenamento seguro, com um banco SQLite em memória |
+| `src/backend/tests/test_auth_complementar.py` | Testes de casos de borda: validação de entrada, mesma resposta nos três motivos de `401`, hash fictício, métodos não aceitos (`405`) e senha fora do código, das respostas, dos logs e da saída do terminal, inclusive em erro interno |
 | `src/backend/tests/test_frontend.py` | Testes da entrega das telas pelo Flask |
 | `src/frontend/servicos/api.js` | Única porta para a API: monta o JSON, lê a resposta e traduz erros em mensagens |
 | `src/frontend/servicos/auth.js` | `login()`, `usuarioLogado()` e `sair()`: chama a API e guarda só a identidade |
@@ -181,9 +206,10 @@ A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivin
 - Não há cadastro de usuários nem recuperação de senha.
 - Não há sessão nem token: o login só responde se as credenciais conferem e qual é o perfil. A identidade guardada no navegador serve só para a tela saber quem entrou; ela **não protege** as homes, que continuam abrindo direto pelo endereço.
 - As homes continuam com dados de exemplo. Só o nome vem do login.
-- O bloqueio após 3 tentativas erradas (CT06 do fluxograma de login) ainda não foi implementado. A coluna `usuario.tentativas_login_falhas` já existe para isso.
+- O bloqueio após 3 tentativas erradas (CT06 do fluxograma de login) ainda não foi implementado. A coluna `usuario.tentativas_login_falhas` já existe para isso. Sem limite de tentativas, cada requisição custa uma verificação scrypt (cerca de 32 MiB), o que também permite sobrecarregar o servidor com muitas requisições.
+- Os erros `413` e `500` voltam com a página HTML padrão do Flask, não em JSON. A tela trata os dois com uma mensagem genérica (`servicos/api.js`).
 - As mensagens separadas "Usuário não encontrado" (CT04) e "Senha incorreta" (CT05) do fluxograma foram trocadas por uma única mensagem genérica (RN04). Por isso, a opção "Criar conta" também não é oferecida a partir do erro.
-- O scrypt usa os parâmetros padrão do Werkzeug (N = 2¹⁵). A OWASP sugere N = 2¹⁷ para produção. Dá para aumentar mudando o `METODO_HASH` em `services/security.py` (ex.: `scrypt:131072:8:1`).
+- O scrypt usa os parâmetros padrão do Werkzeug (N = 2¹⁵). A OWASP sugere N = 2¹⁷ para produção. Dá para aumentar mudando o `METODO_HASH` em `services/security.py` (ex.: `scrypt:131072:8:1`), lembrando que isso também aumenta o uso de memória por tentativa (cerca de 128 MiB).
 
 ### Rastreabilidade
 
@@ -204,3 +230,4 @@ A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivin
 | 2026-11-18 | Fernando | Back-end em camadas com pastas próprias (ADR-008): `auth/` dividido em `controllers/` e `services/`; regra do usuário desativado renumerada de RN08 para RN14 |
 | 2026-11-18 | Fernando | Perfil decidido para o MVP (ADR-006): publicador é o líder e receptor é o colaborador. "Quem usa", passo a passo, RN02 e limitações atualizados |
 | 2026-11-18 | Fernando | Usuário de Validação (`validacao@exemplo.com`) volta como usuário de teste, agora criado pelo seed (`SEED_SENHA_VALIDACAO`) |
+| 2026-12-01 | Fernando | Testes complementares em `src/backend/tests` (issue #28). Incorporada a revisão que estava em `Teste de Doc e Codigo/`: respostas `405` e `500`, nuance da OWASP sobre scrypt e Argon2id, o que o vazamento não impede e como a RN06 é conferida. Removida a menção ao PR #29, já incorporado |
