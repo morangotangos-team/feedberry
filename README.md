@@ -33,7 +33,6 @@ feedberry/
 | _Fernando_ | Gerente de Projetos |
 | _Paula_ | _Desenvolvedor(a)_ |
 | _Enzo_ | _Desenvolvedor(a)_ |
-| _Samara_ | _Desenvolvedor(a)_ |
 | _Aimê_ | _Desenvolvedor(a)_ |
 | _Matheus_ | _Desenvolvedor(a)_ |
 
