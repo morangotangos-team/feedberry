@@ -32,6 +32,8 @@ feature              ●──●          ●──●
 | `release/*` | Preparar uma entrega (ajustes finais, versão) | `develop` | `main` **e** `develop` | Temporária |
 | `hotfix/*` | Correção urgente de algo que já está na `main` | `main` | `main` **e** `develop` | Temporária |
 
+> ℹ️ A **branch padrão** do repositório no GitHub é a `develop`. Por isso, quem clona o repositório já começa nela, e um PR novo já abre apontando para ela. Também é por isso que o `Closes #<número>` liga o PR à issue (veja "Abrindo o pull request").
+
 ---
 
 ## 2. Nomenclatura de branches
@@ -124,7 +126,10 @@ git push -u origin feature/seu-usuario-descricao
 1. No GitHub, abra um PR da sua `feature/*` para a **`develop`**;
 2. Dê um título no mesmo padrão dos commits (ex.: `docs: adiciona diagrama de contexto`);
 3. Descreva o que foi feito e marque pelo menos **1 integrante** para revisar;
-4. Após aprovação, faça o merge e apague a branch.
+4. Na descrição, escreva `Closes #<número da issue>` (ex.: `Closes #28`). Assim o PR aparece ligado à issue no campo **Development**, e a issue é fechada sozinha quando o PR entrar na `develop`. Se o PR resolve mais de uma issue, repita para cada uma (`Closes #28, closes #30`). Também valem `Fixes` e `Resolves`. Se o PR só avança a issue sem terminá-la, use `Refs #<número>`: ele aparece na issue, mas não a fecha;
+5. Após aprovação, faça o merge e apague a branch.
+
+> ⚠️ O `Closes` só funciona em PRs para a **branch padrão** (`develop`). Num PR de `release/*` ou `hotfix/*` para a `main`, ele não fecha a issue: feche-a à mão depois do merge.
 
 ### Regra de revisão obrigatória
 
@@ -180,6 +185,7 @@ Abra o PR para a **`main`** e, depois, outro para a **`develop`**, para que a co
 | O botão de merge do meu PR está bloqueado | Falta a aprovação de 1 integrante. Peça revisão para alguém do grupo |
 | Posso aprovar meu próprio PR? | **Não.** A aprovação tem que ser de outra pessoa |
 | Para onde vai o PR da minha feature? | Para a `develop` |
+| Como ligo o PR à issue? | Escreva `Closes #<número da issue>` na descrição do PR. Se já abriu o PR sem isso, edite a descrição e acrescente |
 | Para onde vai o PR de release/hotfix? | Para a `main` (e depois sincronize a `develop`) |
 | Minha branch ficou desatualizada | `git checkout develop && git pull`, depois `git checkout sua-branch && git merge develop` |
 | Errei a mensagem do último commit (ainda não dei push) | `git commit --amend -m "nova mensagem"` |
