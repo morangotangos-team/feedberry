@@ -116,7 +116,7 @@ Só as telas, sem API (o **Entrar** mostra erro de conexão), dentro de `src/fro
 
 ### Limitações conhecidas
 
-- Não há sessão real no back-end: "Manter conectado" só lembra quem entrou no navegador e não protege as homes (ver [Login](login.md)).
+- A sessão no back-end já existe (#42) e protege as homes, mas a tela ainda não envia `lembrar`: até a #43, "Manter conectado" só lembra quem entrou no navegador, e a sessão do servidor acaba ao fechar o navegador (ver [Login](login.md)).
 - "Esqueci minha senha" não recupera a senha.
 - O back-end responde a e-mail inexistente e a senha errada com uma mensagem só ("E-mail ou senha inválidos."). As mensagens "Usuário não encontrado" (CT04) e "Senha incorreta" (CT05) do fluxograma não serão usadas.
 - Não há link para criar conta (UC02) nem bloqueio após 3 tentativas erradas (CT06).

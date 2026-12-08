@@ -23,7 +23,9 @@ def test_raiz_entrega_a_tela_de_login(client):
     assert 'data-perfil="publicador"' in resposta.get_data(as_text=True)
 
 
-@pytest.mark.parametrize("caminho", ["/login/login.js", "/servicos/auth.js", "/publicador/home.html"])
+# As páginas de /publicador/ e /receptor/ pedem sessão (issue #42); os testes
+# delas ficam em test_sessao.py.
+@pytest.mark.parametrize("caminho", ["/login/login.js", "/servicos/auth.js", "/componentes/menu/menu.js"])
 def test_arquivos_do_front_sao_entregues(client, caminho):
     assert client.get(caminho).status_code == 200
 

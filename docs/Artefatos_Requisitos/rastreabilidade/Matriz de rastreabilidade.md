@@ -8,7 +8,7 @@
 | **Requisitos** | [Requisitos funcionais](../requisitos/Requisitos%20funcionais.md) · [Requisitos não funcionais](../requisitos/Requisitos%20nao%20funcionais.md) |
 | **Casos de uso** | [Análise dos artefatos](../analise/Analise%20dos%20artefatos.md) (UC01 a UC14) |
 | **Base** | Branch `develop` em 2026-11-16, mais os PRs abertos [#12](https://github.com/morangotangos-team/feedberry/pull/12), [#29](https://github.com/morangotangos-team/feedberry/pull/29) e [#30](https://github.com/morangotangos-team/feedberry/pull/30) |
-| **Última atualização** | 2026-11-16 |
+| **Última atualização** | 2026-12-08 |
 
 > ⚠️ As prioridades e os requisitos saem como **proposta**: ainda não foram validados com o cliente.
 
@@ -40,7 +40,7 @@ Caminhos de código marcados com *(PR #n)* ainda não estão na `develop`.
 
 | Requisito | Caso de uso | Fonte | Issue | Documento | Código | Situação |
 |-----------|-------------|-------|-------|-----------|--------|----------|
-| **RF01** Fazer login com e-mail e senha | UC01 | FL (CT01–CT05) | [#6](https://github.com/morangotangos-team/feedberry/issues/6) (tela, fechada) · [#9](https://github.com/morangotangos-team/feedberry/issues/9) (back-end) · [#16](https://github.com/morangotangos-team/feedberry/issues/16) (integração) · [#13](https://github.com/morangotangos-team/feedberry/issues/13) (banco) | [tela-de-login.md](../../Funcionalidades/tela-de-login.md) · `Funcionalidades/login.md` *(PR #12)* | `src/frontend/index.html`, `src/frontend/login/` · `src/backend/auth/`, `src/backend/repositories/` *(PR #12)* · `src/backend/models/usuario.py` *(PR #30)* | 🟡 Parcial: tela pronta sem autenticação real; back-end 🔵 em revisão; integração (#16) não iniciada |
+| **RF01** Fazer login com e-mail e senha | UC01 | FL (CT01–CT05) | [#6](https://github.com/morangotangos-team/feedberry/issues/6) (tela, fechada) · [#9](https://github.com/morangotangos-team/feedberry/issues/9) (back-end) · [#16](https://github.com/morangotangos-team/feedberry/issues/16) (integração) · [#13](https://github.com/morangotangos-team/feedberry/issues/13) (banco) · [#42](https://github.com/morangotangos-team/feedberry/issues/42) (sessão no back-end) · [#43](https://github.com/morangotangos-team/feedberry/issues/43) (sessão no front-end) | [tela-de-login.md](../../Funcionalidades/tela-de-login.md) · [login.md](../../Funcionalidades/login.md) · [ADR-009](../../Arquitetura/ADRs/ADR-009-sessao-por-cookie-assinado.md) | `src/frontend/index.html`, `src/frontend/login/` · `src/backend/controllers/auth_controller.py`, `src/backend/controllers/sessao.py`, `src/backend/services/auth_service.py`, `src/backend/repositories/usuario_repository.py`, `src/backend/models/usuario.py` | 🟡 Parcial: login integrado; sessão, logout e proteção das homes no back-end 🔵 em revisão (#42), e a limitação de `servicos/auth.js` ("não há sessão no back-end") resolvida no back-end; falta a tela usar a sessão (#43) |
 | **RF02** Criar conta | UC02 | FL (CT04) | — | — | Só o modelo `src/backend/models/usuario.py` *(PR #30)*; a tela não tem link "Criar conta" | ⛔ Sem issue |
 | **RF03** Enviar feedback ao colaborador | UC03 | Q1-F, Q1-G, Q1-L · E1-6, E1-11 | [#15](https://github.com/morangotangos-team/feedberry/issues/15) (home, fechada) · [#13](https://github.com/morangotangos-team/feedberry/issues/13) | [home-publicador.md](../../Funcionalidades/home-publicador.md) | Botão **Enviar feedback** em `src/frontend/publicador/home.html` (sem tela de envio) · `src/backend/models/feedback.py` *(PR #30)* | 🟡 Parcial: só o ponto de entrada e o modelo; tela de envio ⛔ sem issue |
 | **RF04** Registrar pontos de melhoria no feedback | UC04 | Q1-M, Q2-L · E1-12 | [#15](https://github.com/morangotangos-team/feedberry/issues/15) · [#13](https://github.com/morangotangos-team/feedberry/issues/13) | [home-publicador.md](../../Funcionalidades/home-publicador.md) | `src/frontend/componentes/card-meta-ponto/` (exibição) · `src/backend/models/ponto_melhoria.py` *(PR #30)* | 🟡 Parcial: exibição com dados de exemplo; registro ⛔ sem issue |
@@ -93,7 +93,7 @@ Itens que existem no código (ou em PR aberto) e não vêm de nenhum requisito n
 |------|-----------|------------|
 | Perfis **publicador / receptor** (abas do login e campo `perfil` da API) | `src/frontend/index.html`, `src/frontend/login/login.js` · `src/backend/controllers/`, `src/backend/services/` *(PR #12, movidos no PR #30)* | A análise usa os atores **Líder / Colaborador**. ADR-006 *(PR #30)*: no MVP, publicador é o líder e receptor é o colaborador |
 | Tema claro / escuro | `src/frontend/utils/tema.js`, `tema-inicial.js` | Decisão da equipe; não aparece nos questionários nem na entrevista |
-| "Manter conectado" | `src/frontend/index.html` | Só visual |
+| "Manter conectado" | `src/frontend/index.html` · `lembrar` em `POST /auth/login` (#42) | O back-end já cria a sessão permanente (7 dias); a tela passa a enviar `lembrar` na #43 |
 | "Esqueci minha senha" (recuperação de senha) | `src/frontend/index.html`, `src/frontend/login/login.js` | Só visual. Pode responder à dúvida 9 da análise |
 | Botão **Agradecer** no feedback recebido | `src/frontend/receptor/home.js`, `src/frontend/componentes/card-feedback/` | Não há caso de uso de agradecer feedback |
 | Tipo do feedback (elogio, construtivo, ideia) e competências | `src/frontend/publicador/dados-mock.js`, `src/frontend/receptor/dados-mock.js` | Não existem no modelo de dados do PR #30, que usa outro `tipo` (direção do feedback) |
@@ -115,3 +115,4 @@ Itens que existem no código (ou em PR aberto) e não vêm de nenhum requisito n
 | Data | Autor(a) | Alteração |
 |------|----------|-----------|
 | 2026-11-16 | Paula Silvério de Castro | Criação da matriz de rastreabilidade (issues #24 e #31) |
+| 2026-12-08 | Fernando | RF01: sessão no back-end (#42, ADR-009), com a limitação de `auth.js` resolvida no back-end; caminhos de código atualizados para a estrutura do ADR-008; "Manter conectado" com `lembrar` no back-end |
