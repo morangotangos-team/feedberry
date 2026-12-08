@@ -15,7 +15,7 @@ Seção 4 do documento da Parte III (Arquitetura e Desenho Detalhado). Explica o
 >
 > **Capturas:** as mensagens HTTP desta seção são **reais**. Foram capturadas em 2026-12-08 com o servidor rodando na máquina do autor (`python app.py`, Werkzeug 3.1.9, Python 3.12.15, Flask 3.1.3), com o `curl -v` (que mostra a mensagem exatamente como ela passa pela conexão) e com o navegador. A senha do usuário de teste foi trocada por `********`; o resto está como veio do servidor.
 >
-> **Diagramas:** escritos em Mermaid dentro deste arquivo, que o GitHub desenha direto na página.
+> **Diagramas:** as Figuras 4.1, 4.2 e 4.4 são escritas em Mermaid dentro deste arquivo, que o GitHub desenha direto na página. As Figuras 4.3a e 4.3b são imagens SVG nesta mesma pasta, feitas com a skill diagram-design.
 
 ## 4.1 Componentes do ambiente
 
@@ -271,7 +271,7 @@ Observação de corretude: a RFC 9110 diz que um **401** deve vir com o cabeçal
 
 ## 4.3 Ciclo completo de uma requisição
 
-Esta seção segue o usuário do momento em que ele digita o endereço até a home do publicador aparecer na tela. A Tabela 4.5 lista as etapas e **o resultado que cada uma produz**; a Figura 4.3 mostra a mesma sequência entre os componentes.
+Esta seção segue o usuário do momento em que ele digita o endereço até a home do publicador aparecer na tela. A Tabela 4.5 lista as etapas e **o resultado que cada uma produz**; as Figuras 4.3a e 4.3b mostram a mesma sequência entre os componentes.
 
 **Tabela 4.5:** Etapas do ciclo de uma requisição e o resultado de cada uma
 
@@ -289,51 +289,17 @@ Esta seção segue o usuário do momento em que ele digita o endereço até a ho
 
 Medições feitas no navegador, com a API `performance` (Navigation Timing), ao abrir a home do publicador logo depois do login, no servidor local: conexão TCP em **0,9 ms**, primeiro byte da resposta em **2,5 ms** depois do envio, **40** arquivos pedidos (CSS e módulos JS), `DOMContentLoaded` em **215 ms** e carga completa em **1,2 s**. A maior parte do tempo de carga é das fontes externas e da quantidade de módulos, não do servidor. São números de uma máquina de desenvolvimento, só para ilustrar a ordem de grandeza de cada etapa.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Usuário
-    participant N as Navegador
-    participant W as Werkzeug
-    participant F as Flask (controllers)
-    participant S as AuthService
-    participant R as UsuarioRepository
-    participant DB as SQLite
+O carregamento da tela de login (`GET /` e os CSS e JS) segue as etapas 1 a 8 da Tabela 4.5 e não se repete nas figuras. A Figura 4.3a mostra o login, e a Figura 4.3b mostra a abertura da home com o cookie, com os nomes das classes e funções do código.
 
-    U->>N: digita http://127.0.0.1:5000/
-    N->>W: conexão TCP + GET /
-    W->>F: WSGI
-    F-->>N: 200 text/html (index.html)
-    N->>W: GET CSS e módulos JS (login.js, auth.js, api.js)
-    W-->>N: 200 (ou 304 se não mudou)
-    Note over N: monta o DOM, aplica o CSS, executa o login.js
-    U->>N: preenche e-mail e senha e clica em Entrar
-    N->>W: fetch POST /auth/login (JSON)
-    W->>F: WSGI
-    F->>S: autenticar(email, senha, perfil)
-    S->>R: buscar_por_email(email)
-    R->>DB: SELECT ... FROM usuario WHERE email = ? AND ativo
-    DB-->>R: linha do usuário (com senha_hash)
-    R-->>S: dict do usuário
-    S->>S: verificar_senha (scrypt)
-    S-->>F: usuário autenticado
-    F->>F: iniciar_sessao (id e perfil na sessão)
-    F-->>N: 200 JSON + Set-Cookie: session=...
-    Note over N: guarda o cookie (HttpOnly)
-    N->>W: GET /publicador/home.html + Cookie
-    W->>F: WSGI
-    F->>F: before_request: proteger_paginas_dos_perfis
-    F->>R: buscar_por_id(usuario_id)
-    R->>DB: SELECT ... FROM usuario WHERE id = ? AND ativo
-    DB-->>R: usuário ativo
-    F-->>N: 200 text/html (home.html)
-    N->>W: GET CSS e módulos JS da home
-    W-->>N: 200 / 304
-    Note over N: home.js monta a tela com os componentes
-    N-->>U: home do publicador
-```
+![Figura 4.3a: diagrama de sequência do login, do POST /auth/login até o 200 com Set-Cookie](fig-4-3a-sequencia-login.svg)
 
-**Figura 4.3:** Diagrama de sequência do ciclo completo do login até a home do publicador, com os nomes das classes e funções do código.
+**Figura 4.3a:** Login. O navegador envia as credenciais em JSON; o Werkzeug repassa ao Flask pelo WSGI; o `auth_controller` chama o `AuthService`, que busca o usuário no `UsuarioRepository` (um `SELECT` no SQLite) e confere a senha com o scrypt. Com a senha certa, o controller cria a sessão (`iniciar_sessao`) e devolve 200 com o `Set-Cookie`. Em destaque: o Flask, onde a sessão nasce, e a resposta com o cookie.
+
+![Figura 4.3b: diagrama de sequência da abertura da home do publicador com o cookie, com o caminho do 200 e o do 302](fig-4-3b-sequencia-home.svg)
+
+**Figura 4.3b:** Abertura da home do publicador. O navegador manda o cookie junto com o pedido; o `before_request` (`sessao.py`) confere a assinatura e relê o usuário no banco pelo id. O fragmento `ALT` mostra os dois resultados: com cookie válido e conta ativa, a página sai com 200; sem cookie, com cookie inválido ou com a conta desativada, a resposta é 302 para `/`. Depois o navegador pede os CSS e módulos JS (200 ou 304) e o `home.js` monta a tela.
+
+> Figuras feitas com a skill [diagram-design](https://github.com/cathrynlavery/diagram-design) (tipo *Sequence*), com as cores do FeedBerry (`src/frontend/estilos/tokens.css`). O fonte editável de cada uma é o `.html` de mesmo nome, nesta pasta.
 
 ### 4.3.1 Dentro do servidor: o caminho pelas camadas
 
@@ -488,13 +454,15 @@ A diferença principal está no **tipo de resultado**. Uma página ou um recurso
 
 ANTHROPIC. **Claude** (modelo Claude Opus 5.5). Assistente de inteligência artificial. Disponível em: https://claude.ai. Acesso em: 8 dez. 2026. Usado para ler o código e os ADRs, rodar o servidor local, capturar as mensagens HTTP e redigir a primeira versão desta seção, depois revisada pelo autor. Prompt usado: "No nosso trabalho foi aberta novas issues no nome de Enzo guntijo ghislotti, quero que voce resolva ela seguindo os padroes que eu te falei".
 
+BARTH, A. **RFC 6265**: HTTP State Management Mechanism. Internet Engineering Task Force, abr. 2011. Disponível em: https://www.rfc-editor.org/rfc/rfc6265. Acesso em: 8 dez. 2026.
+
 EBY, P. J. **PEP 3333**: Python Web Server Gateway Interface v1.0.1. Python Software Foundation, 2010. Disponível em: https://peps.python.org/pep-3333/. Acesso em: 8 dez. 2026.
 
 FIELDING, R.; NOTTINGHAM, M.; RESCHKE, J. (ed.). **RFC 9110**: HTTP Semantics. Internet Engineering Task Force, jun. 2022. Disponível em: https://www.rfc-editor.org/rfc/rfc9110. Acesso em: 8 dez. 2026.
 
 FIELDING, R.; NOTTINGHAM, M.; RESCHKE, J. (ed.). **RFC 9112**: HTTP/1.1. Internet Engineering Task Force, jun. 2022. Disponível em: https://www.rfc-editor.org/rfc/rfc9112. Acesso em: 8 dez. 2026.
 
-BARTH, A. **RFC 6265**: HTTP State Management Mechanism. Internet Engineering Task Force, abr. 2011. Disponível em: https://www.rfc-editor.org/rfc/rfc6265. Acesso em: 8 dez. 2026.
+LAVERY, C. **diagram-design**: editorial diagrams as self-contained HTML + SVG. Skill para agentes de IA, versão 2.6. Licença MIT. Disponível em: https://github.com/cathrynlavery/diagram-design. Acesso em: 8 dez. 2026. Usada para desenhar as Figuras 4.3a e 4.3b.
 
 MOZILLA. **Same-origin policy** e **Cross-Origin Resource Sharing (CORS)**. MDN Web Docs. Disponível em: https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy e https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS. Acesso em: 8 dez. 2026.
 
@@ -507,3 +475,4 @@ PALLETS. **Werkzeug Documentation** (3.1.x): Serving WSGI Applications (aviso so
 | Data | Autor(a) | Alteração |
 |------|----------|-----------|
 | 2026-12-08 | Enzo Guntijo Ghislotti | Criação da seção 4 da Parte III (issue #45), com base na `develop` depois do PR #55 (sessão no back-end) |
+| 2026-12-08 | Enzo Guntijo Ghislotti | Figura 4.3 refeita com a skill diagram-design e dividida em 4.3a (login) e 4.3b (home com o cookie) |
