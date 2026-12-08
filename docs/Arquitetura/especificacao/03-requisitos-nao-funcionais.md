@@ -6,10 +6,10 @@ Seção 3 do documento da Parte III (Arquitetura e Desenho Detalhado). Descreve 
 |---|---|
 | **Issue** | [#38](https://github.com/morangotangos-team/feedberry/issues/38) |
 | **Autora** | Paula Silvério de Castro |
-| **Revisor** | Matheus |
-| **Base** | Branch `develop` em 2026-12-01 (depois do merge dos PRs [#12](https://github.com/morangotangos-team/feedberry/pull/12), [#29](https://github.com/morangotangos-team/feedberry/pull/29), [#30](https://github.com/morangotangos-team/feedberry/pull/30) e [#35](https://github.com/morangotangos-team/feedberry/pull/35)) |
-| **Fontes** | [Requisitos não funcionais](../../Artefatos_Requisitos/requisitos/Requisitos%20nao%20funcionais.md) (RNF01 a RNF08) · [Pesquisa documental (LGPD e ISO 25010)](../../Artefatos_Requisitos/pesquisa-documental/Pesquisa%20documental%20(LGPD%20e%20ISO%2025010).md) · [ADRs](../ADRs/README.md) (ADR-001 a ADR-008) · código em `src/` |
-| **Última atualização** | 2026-12-01 |
+| **Revisor** | Fernando |
+| **Base** | Branch `develop` em 2026-12-08 (depois do merge dos PRs [#12](https://github.com/morangotangos-team/feedberry/pull/12), [#29](https://github.com/morangotangos-team/feedberry/pull/29), [#30](https://github.com/morangotangos-team/feedberry/pull/30), [#35](https://github.com/morangotangos-team/feedberry/pull/35), [#37](https://github.com/morangotangos-team/feedberry/pull/37) e [#55](https://github.com/morangotangos-team/feedberry/pull/55)) |
+| **Fontes** | [Requisitos não funcionais](../../Artefatos_Requisitos/requisitos/Requisitos%20nao%20funcionais.md) (RNF01 a RNF08) · [Pesquisa documental (LGPD e ISO 25010)](../../Artefatos_Requisitos/pesquisa-documental/Pesquisa%20documental%20(LGPD%20e%20ISO%2025010).md) · [ADRs](../ADRs/README.md) (ADR-001 a ADR-009) · código em `src/` |
+| **Última atualização** | 2026-12-08 |
 
 > ⚠️ Os requisitos continuam como **proposta**: ainda não foram validados com o cliente. Os RNF09 e RNF10 são **decisões da equipe** tomadas nesta seção.
 
@@ -65,13 +65,13 @@ Para cada RNF: o mecanismo que o atende, por que ele atende, onde está (ADR e c
 | **RNF07** | **Desativação em vez de exclusão**: `usuario.desativar()`, bloqueio de `DELETE` no ORM (`before_delete`) e chaves estrangeiras com `ON DELETE RESTRICT`; o login só busca usuários ativos | Quem sai da equipe é desativado, e o histórico de feedbacks em que ele aparece continua íntegro. O `RESTRICT` protege o histórico mesmo de quem apaga direto no banco. | [ADR-007](../ADRs/ADR-007-orm-e-banco-de-dados.md) | `backend/models/usuario.py` · `backend/models/feedback.py` · `backend/repositories/usuario_repository.py` | `test_usuario_nao_pode_ser_apagado_so_desativado`, `test_banco_nao_apaga_usuario_que_tem_feedback`, `test_usuario_desativado_nao_consegue_entrar` | ✅ Atendido no modelo; tela de desativação ⏳ pendente (sem caso de uso) |
 | **RNF08** | **ORM SQLAlchemy** com migrações Alembic e URL do banco lida de `DATABASE_URL`; enums como texto com `CHECK` (`native_enum=False`) | O código fala com o ORM, não com SQL de um banco específico, e os enums funcionam igual no SQLite e no PostgreSQL. Trocar o banco é trocar a URL. | [ADR-007](../ADRs/ADR-007-orm-e-banco-de-dados.md) | `backend/config.py` (`_url_do_banco`) · `backend/extensions.py` · `backend/migrations/` | `test_migracao_cria_o_banco_do_zero_igual_aos_modelos` (só no SQLite) | 🟡 Parcial: nunca rodado no PostgreSQL, e o driver `psycopg` não está no `requirements.txt` |
 | **RNF09** | **Índice do histórico** na tabela de feedback e **limite de 16 KB** no corpo das requisições (`MAX_CONTENT_LENGTH`) | O índice evita ler a tabela inteira a cada consulta do histórico; o limite impede que uma requisição enorme ocupe a memória do servidor. | [ADR-007](../ADRs/ADR-007-orm-e-banco-de-dados.md) | `backend/models/feedback.py` (`ix_feedback_destinatario_id_criado_em`) · `backend/config.py` | `test_indice_do_historico_existe`, `test_requisicao_grande_demais_e_recusada`. O tempo de 2 s ainda não foi medido | 🟡 Parcial: falta a medição e a API do histórico |
-| **RNF10** | **Camadas em pastas** no back-end (`controllers` → `services` → `repositories` → `models`), **componentes compartilhados** no front e **testes automatizados** com `pytest` | Cada camada muda sem afetar as outras (o banco entrou no PR #30 sem mudar rotas nem serviço). Os componentes evitam código repetido entre os perfis. Os testes avisam quando uma mudança quebra uma regra. | [ADR-002](../ADRs/ADR-002-componentes-compartilhados.md) · [ADR-003](../ADRs/ADR-003-backend-flask-em-camadas.md) · [ADR-008](../ADRs/ADR-008-camadas-do-backend-em-pastas.md) | `backend/controllers/`, `backend/services/`, `backend/repositories/`, `backend/models/` · `frontend/componentes/` · `backend/tests/` | 68 testes passando na `develop` em 2026-12-01 | ✅ Atendido no back-end; front sem testes de componente |
+| **RNF10** | **Camadas em pastas** no back-end (`controllers` → `services` → `repositories` → `models`), **componentes compartilhados** no front e **testes automatizados** com `pytest` | Cada camada muda sem afetar as outras (o banco entrou no PR #30 sem mudar rotas nem serviço). Os componentes evitam código repetido entre os perfis. Os testes avisam quando uma mudança quebra uma regra. | [ADR-002](../ADRs/ADR-002-componentes-compartilhados.md) · [ADR-003](../ADRs/ADR-003-backend-flask-em-camadas.md) · [ADR-008](../ADRs/ADR-008-camadas-do-backend-em-pastas.md) | `backend/controllers/`, `backend/services/`, `backend/repositories/`, `backend/models/` · `frontend/componentes/` · `backend/tests/` | 122 testes passando na `develop` em 2026-12-08 | ✅ Atendido no back-end; front sem testes de componente |
 
 ### 3.2.1 Lacunas encontradas
 
-1. **Sessão no servidor:** hoje o navegador guarda só a identidade devolvida pelo login (RN11 de `login.md`), e as rotas não são protegidas. Isso afeta a **autenticidade** (subcaracterística de segurança). Está na issue [#42](https://github.com/morangotangos-team/feedberry/issues/42) e fica fora desta seção (cada mecanismo novo vira uma issue).
+1. **Sessão no servidor (autenticidade):** resolvida no back-end pela issue [#42](https://github.com/morangotangos-team/feedberry/issues/42) (PR [#55](https://github.com/morangotangos-team/feedberry/pull/55)): cookie assinado do Flask, `HttpOnly` e `SameSite=Lax`, usuário relido no banco a cada requisição e páginas `/publicador/` e `/receptor/` protegidas ([ADR-009](../ADRs/ADR-009-sessao-por-cookie-assinado.md), `backend/controllers/sessao.py`). Ainda falta a tela usar a sessão ([#43](https://github.com/morangotangos-team/feedberry/issues/43)). O mecanismo reforça o RNF03 e o RNF07 (conta desativada perde o acesso na próxima requisição).
 2. **Bloqueio após tentativas erradas:** o campo `tentativas_login_falhas` existe em `models/usuario.py`, mas nenhuma regra o usa. Depende da dúvida 9 da análise (o que acontece após 3 tentativas).
-3. **Status dos ADRs:** os ADR-003 a ADR-008 ainda estão como **Proposto**, mas os PRs de origem já estão na `develop`. Pela regra do [README dos ADRs](../ADRs/README.md), o status deveria ser **Aceito**.
+3. **Status dos ADRs:** os ADR-003 a ADR-009 ainda estão como **Proposto**, mas os PRs de origem já estão na `develop`. Pela regra do [README dos ADRs](../ADRs/README.md), o status deveria ser **Aceito**.
 
 ## 3.3 Matriz RNF × ISO/IEC 25010 × mecanismo × ADR × código
 
@@ -88,7 +88,7 @@ Para cada RNF: o mecanismo que o atende, por que ele atende, onde está (ADR e c
 | RNF09 | Eficiência de desempenho | Comportamento temporal; utilização de recursos | Índice + limite de requisição | ADR-007 | `models/feedback.py`, `config.py` | 🟡 |
 | RNF10 | Manutenibilidade | Modularidade; testabilidade | Camadas, componentes e testes | ADR-002, ADR-003, ADR-008 | `backend/*/`, `frontend/componentes/`, `backend/tests/` | ✅ |
 
-A matriz de rastreabilidade completa (requisito × fonte × issue × documento × código) está em [Matriz de rastreabilidade](../../Artefatos_Requisitos/rastreabilidade/Matriz%20de%20rastreabilidade.md), atualizada com o estado da `develop` em 2026-12-01.
+A matriz de rastreabilidade completa (requisito × fonte × issue × documento × código) está em [Matriz de rastreabilidade](../../Artefatos_Requisitos/rastreabilidade/Matriz%20de%20rastreabilidade.md), atualizada com o estado da `develop` em 2026-12-08.
 
 ## Referências
 
@@ -103,3 +103,4 @@ INTERNATIONAL ORGANIZATION FOR STANDARDIZATION; INTERNATIONAL ELECTROTECHNICAL C
 | Data | Autor(a) | Alteração |
 |------|----------|-----------|
 | 2026-12-01 | Paula Silvério de Castro | Criação da seção 3 da Parte III (issue #38) |
+| 2026-12-08 | Paula Silvério de Castro | Base atualizada para a `develop` de 2026-12-08: sessão no back-end (#42, ADR-009) registrada nas lacunas, contagem de testes e matriz de rastreabilidade atualizadas; revisão por Fernando |
