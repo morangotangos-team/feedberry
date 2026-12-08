@@ -6,10 +6,13 @@ Modo debug (só na sua máquina): defina FLASK_DEBUG=1 antes de rodar.
 Banco de dados: flask db upgrade (cria ou atualiza o esquema).
 """
 
+import secrets
+
 from flask import Flask
 
 from config import PASTA_BACKEND, PASTA_FRONTEND, Config
 from controllers import auth_bp
+from controllers.sessao import proteger_paginas_dos_perfis
 from extensions import db, migrate
 
 
@@ -20,6 +23,17 @@ def create_app(config_extra=None):
     app.config.from_object(Config)
     if config_extra:
         app.config.update(config_extra)
+
+    if not app.config.get("SECRET_KEY"):
+        # Sem SECRET_KEY no ambiente, gera uma chave só para este processo.
+        # Nunca há chave fixa no código; o preço é que reiniciar o servidor
+        # derruba todas as sessões (ADR-009).
+        app.config["SECRET_KEY"] = secrets.token_hex(32)
+        app.logger.warning(
+            "SECRET_KEY não definida: usando uma chave aleatória. As sessões "
+            "acabam quando o servidor reinicia. Defina SECRET_KEY fora do "
+            "desenvolvimento."
+        )
 
     # Mantém acentos legíveis nas respostas JSON.
     app.json.ensure_ascii = False
@@ -33,6 +47,8 @@ def create_app(config_extra=None):
     import models  # noqa: F401
 
     app.register_blueprint(auth_bp)
+    # Páginas de /publicador/ e /receptor/ só abrem com a sessão do perfil.
+    app.before_request(proteger_paginas_dos_perfis)
 
     @app.get("/")
     def tela_de_login():

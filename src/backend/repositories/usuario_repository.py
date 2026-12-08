@@ -35,9 +35,30 @@ class UsuarioRepository:
         )
         if usuario is None:
             return None
+        return {**self._dados(usuario), "senha_hash": usuario.senha_hash}
+
+    def buscar_por_id(self, usuario_id: int):
+        """Devolve o usuário ativo com esse id ou None, no formato de
+        buscar_por_email, mas sem o hash da senha.
+
+        Usado pela sessão (ADR-009): o cookie guarda só o id, e a cada
+        requisição o usuário é lido de novo. Assim, quem foi desativado
+        depois de entrar perde o acesso na hora.
+        """
+        if not isinstance(usuario_id, int) or isinstance(usuario_id, bool):
+            return None
+        usuario = self.sessao.scalar(
+            select(Usuario).where(Usuario.id == usuario_id, Usuario.ativo.is_(True))
+        )
+        if usuario is None:
+            return None
+        return self._dados(usuario)
+
+    @staticmethod
+    def _dados(usuario: Usuario) -> dict:
         return {
+            "id": usuario.id,
             "nome": usuario.nome,
             "email": usuario.email,
             "perfil": PERFIL_POR_PAPEL[usuario.papel],
-            "senha_hash": usuario.senha_hash,
         }
