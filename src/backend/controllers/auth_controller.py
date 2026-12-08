@@ -17,6 +17,7 @@ from services.auth_service import (
     dados_publicos,
 )
 
+from .respostas import metodo_nao_permitido
 from .sessao import encerrar_sessao, iniciar_sessao, login_obrigatorio
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -56,26 +57,16 @@ def usuario_atual():
     return jsonify(sucesso=True, usuario=dados_publicos(g.usuario)), 200
 
 
-def _metodo_nao_permitido(permitido):
-    # Como o Flask também entrega as telas na raiz do site, um GET em /auth/login
-    # cairia na busca de arquivos estáticos e voltaria 404. Estas rotas garantem
-    # a resposta correta do HTTP: 405, com o método aceito no cabeçalho Allow.
-    resposta = jsonify(sucesso=False, mensagem=f"Método não permitido. Use {permitido}.")
-    resposta.status_code = 405
-    resposta.headers["Allow"] = permitido
-    return resposta
-
-
 @auth_bp.route("/login", methods=["GET", "PUT", "PATCH", "DELETE"])
 def login_metodo_nao_permitido():
-    return _metodo_nao_permitido("POST")
+    return metodo_nao_permitido("POST")
 
 
 @auth_bp.route("/logout", methods=["GET", "PUT", "PATCH", "DELETE"])
 def logout_metodo_nao_permitido():
-    return _metodo_nao_permitido("POST")
+    return metodo_nao_permitido("POST")
 
 
 @auth_bp.route("/me", methods=["POST", "PUT", "PATCH", "DELETE"])
 def me_metodo_nao_permitido():
-    return _metodo_nao_permitido("GET")
+    return metodo_nao_permitido("GET")
