@@ -4,8 +4,8 @@
 |---|---|
 | **Status** | Em revisão |
 | **Perfis** | Publicador / Receptor |
-| **Issue** | #9 (back-end) · #16 (integração com a tela) · #6 (tela) · #13 (banco de dados) |
-| **Última atualização** | 2026-11-18 |
+| **Issue** | #9 (back-end) · #16 (integração com a tela) · #6 (tela) · #13 (banco de dados) · #42 (sessão no back-end) |
+| **Última atualização** | 2026-12-08 |
 
 ---
 
@@ -45,6 +45,8 @@ Os prints da tela de login estão em [Tela de login](tela-de-login.md). Depois d
 | "E-mail ou senha inválidos." | O e-mail, a senha ou o perfil escolhido não conferem. Confira os dados e se você está na aba do seu perfil. A senha é apagada para você digitar de novo. |
 | "Não foi possível conectar ao FeedBerry. Verifique sua conexão." | O servidor está desligado ou não há rede. Confira se o `python app.py` está rodando. |
 | "Não foi possível concluir agora. Tente novamente em instantes." | O servidor teve um erro inesperado. Tente de novo; se continuar, avise a equipe. |
+| Abri o endereço da home e voltei para a tela de login | As homes só abrem para quem entrou. Faça login de novo; a sessão acaba ao fechar o navegador (ou em 7 dias sem uso, com "Manter conectado"). |
+| Abri a home do outro perfil e fui para a minha | Cada conta só abre as páginas do próprio perfil. O FeedBerry leva você para a sua home. |
 
 ---
 
@@ -52,7 +54,7 @@ Os prints da tela de login estão em [Tela de login](tela-de-login.md). Depois d
 
 ### Objetivo
 
-Conferir o e-mail, a senha e o perfil de quem quer entrar, sem nunca guardar a senha em texto puro. Os usuários ficam na tabela `usuario` do banco de dados (issue #13; ver [Banco de dados](../Arquitetura/banco-de-dados/README.md)).
+Conferir o e-mail, a senha e o perfil de quem quer entrar, sem nunca guardar a senha em texto puro, e **lembrar no servidor quem entrou** (sessão), até o logout. Os usuários ficam na tabela `usuario` do banco de dados (issue #13; ver [Banco de dados](../Arquitetura/banco-de-dados/README.md)). A sessão segue a [ADR-009](../Arquitetura/ADRs/ADR-009-sessao-por-cookie-assinado.md) (issue #42).
 
 ### Como rodar e testar
 
@@ -65,31 +67,62 @@ pip install -r requirements.txt
 cd src/backend
 flask db upgrade              # cria o banco em src/backend/instance/feedberry.db
 python seeds.py               # cria os usuários de teste (ver abaixo)
-python app.py                 # sobe a tela e a API em http://127.0.0.1:5000
+python app.py                 # sobe a tela e a API em http://127.0.0.1:5000 (sem SECRET_KEY, avisa no log)
 python -m pytest              # roda os testes
 ```
 
 Com o servidor rodando, abra `http://127.0.0.1:5000/` no navegador para usar a tela de login. O próprio Flask entrega as telas de `src/frontend/`, no mesmo endereço da API, como decide a [ADR-005](../Arquitetura/ADRs/ADR-005-frontend-servido-pelo-flask.md) (em revisão no PR #29).
+
+**Chave da sessão**: defina a variável `SECRET_KEY` com um valor aleatório e longo (gere com `python -c "import secrets; print(secrets.token_hex(32))"`). Ela nunca vai para o repositório. Sem ela, o servidor gera uma chave nova a cada vez que sobe e avisa no log, e reiniciar o servidor desconecta todo mundo. Quando houver HTTPS, defina também `SESSION_COOKIE_SECURE=1`.
+
+```powershell
+$env:SECRET_KEY = "<chave gerada>"; python app.py
+```
 
 Para ligar o modo debug na sua máquina, defina `FLASK_DEBUG=1` antes de `python app.py` (PowerShell: `$env:FLASK_DEBUG=1`). Ele não fica ligado no código porque o depurador permite executar código Python pelo navegador.
 
 **Requisição**: `POST /auth/login` com corpo JSON:
 
 ```json
-{ "email": "lider@exemplo.com", "senha": "<senha>", "perfil": "publicador" }
+{ "email": "lider@exemplo.com", "senha": "<senha>", "perfil": "publicador", "lembrar": true }
 ```
+
+`lembrar` é opcional ("Manter conectado"). Só o booleano `true` liga a sessão permanente.
 
 **Respostas**:
 
 | Situação | Status | Corpo |
 |----------|--------|-------|
-| Login válido | `200` | `{"sucesso": true, "usuario": {"nome": "...", "email": "...", "perfil": "publicador"}}` |
+| Login válido | `200` | `{"sucesso": true, "usuario": {"nome": "...", "email": "...", "perfil": "publicador"}}` + cookie `session` (troca a sessão anterior, se houver) |
 | E-mail, senha ou perfil não conferem | `401` | `{"sucesso": false, "mensagem": "E-mail ou senha inválidos."}` |
 | Campo vazio | `400` | `{"sucesso": false, "mensagem": "Preencha e-mail e senha."}` |
 | E-mail em formato inválido | `400` | `{"sucesso": false, "mensagem": "E-mail inválido."}` |
 | Perfil ausente ou diferente de `publicador`/`receptor` | `400` | `{"sucesso": false, "mensagem": "Perfil inválido. Use 'publicador' ou 'receptor'."}` |
 | Corpo que não é JSON | `400` | `{"sucesso": false, "mensagem": "Envie e-mail, senha e perfil em JSON."}` |
 | Requisição maior que 16 KB | `413` | Resposta padrão do Flask |
+
+**Sessão** (issue #42):
+
+| Método e rota | Sem sessão | Com sessão |
+|---------------|------------|------------|
+| `POST /auth/logout` | `204` | Apaga a sessão → `204` |
+| `GET /auth/me` | `401` `{"sucesso": false, "mensagem": "Sessão expirada. Entre novamente."}` | `200` `{"sucesso": true, "usuario": {"nome": "...", "email": "...", "perfil": "..."}}` |
+| Rota da API com `@login_obrigatorio` | `401` com a mesma mensagem do `/auth/me` | Executa a rota, com o usuário em `g.usuario` |
+| Página em `/publicador/` ou `/receptor/` | `302` para `/` | Perfil certo: `200`. Perfil errado: `302` para a home do próprio perfil |
+
+Os outros métodos em `/auth/logout` e `/auth/me` respondem `405`, com o método certo no cabeçalho `Allow`. A tela de login (`/`) e os arquivos compartilhados (`/login/`, `/componentes/`, `/estilos/`, `/servicos/`, `/utils/`) continuam abrindo sem sessão.
+
+Para proteger uma rota nova da API:
+
+```python
+from flask import g
+from controllers import login_obrigatorio
+
+@feedback_bp.post("")
+@login_obrigatorio
+def enviar():
+    autor_id = g.usuario["id"]   # id, nome, email e perfil de quem está logado
+```
 
 **Usuários de teste**: o `seeds.py` cria `lider@exemplo.com` (entra como **publicador**), `colaborador@exemplo.com` (entra como **receptor**) e `validacao@exemplo.com` (Usuário de Validação, entra como **publicador**; é o que o grupo usa para testar pela tela). Cada pessoa escolhe as senhas da sua máquina pelas variáveis de ambiente, que nunca vão para o repositório:
 
@@ -117,6 +150,12 @@ Detalhes (Bash, PostgreSQL, começar do zero) em [Banco de dados § Como rodar](
 | RN12 | **Sair** apaga a identidade guardada e volta para a tela de login. |
 | RN13 | Toda chamada à API passa por `servicos/api.js`, que trata resposta sem JSON, requisição grande demais (`413`) e falha de rede, sempre com uma mensagem para o usuário. |
 | RN14 | Usuário desativado (`ativo = false`) não consegue entrar e recebe a mesma mensagem genérica da RN04. Usuários não são apagados, só desativados. |
+| RN15 | No login com sucesso, o servidor apaga qualquer sessão anterior e cria uma nova, que guarda **só o id do usuário e o perfil**. Nunca a senha, o hash ou outros dados. Login que falha não cria nem muda a sessão. |
+| RN16 | A sessão é um cookie assinado com a `SECRET_KEY`, com `HttpOnly` e `SameSite=Lax` (e `Secure` quando `SESSION_COOKIE_SECURE=1`). A `SECRET_KEY` vem do ambiente, nunca do código. |
+| RN17 | Com `lembrar: true`, a sessão dura 7 dias sem uso (renovada a cada requisição). Sem `lembrar`, ela acaba quando o navegador é fechado. |
+| RN18 | A cada requisição protegida, o usuário é lido de novo no banco. Conta desativada, inexistente ou com outro perfil perde a sessão na hora: `401` na API e `302` para `/` nas páginas. |
+| RN19 | As páginas de `/publicador/` e `/receptor/` só abrem com a sessão do perfil correspondente. Sem sessão, vão para a tela de login; com o perfil errado, para a home do próprio perfil. |
+| RN20 | `POST /auth/logout` apaga a sessão e sempre responde `204`. |
 
 ### Segurança das senhas
 
@@ -159,14 +198,16 @@ A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivin
 | Arquivo | Responsabilidade |
 |---------|------------------|
 | `src/backend/app.py` | Cria a aplicação Flask, registra as rotas e entrega as telas de `src/frontend/` |
-| `src/backend/config.py` | Configurações (conexão com o banco pela `DATABASE_URL`, pasta do front-end, limite de tamanho) |
-| `src/backend/controllers/auth_controller.py` | Controller: rota `POST /auth/login`, recebe o JSON e devolve a resposta HTTP |
-| `src/backend/services/auth_service.py` | Serviço: regras do login (validação dos campos, conferência de senha e perfil) |
+| `src/backend/config.py` | Configurações (conexão com o banco pela `DATABASE_URL`, pasta do front-end, limite de tamanho, `SECRET_KEY` e cookie da sessão) |
+| `src/backend/controllers/auth_controller.py` | Controller: rotas `POST /auth/login`, `POST /auth/logout` e `GET /auth/me` |
+| `src/backend/controllers/sessao.py` | Cria, lê e apaga a sessão; decorador `login_obrigatorio`; proteção das páginas de cada perfil |
+| `src/backend/services/auth_service.py` | Serviço: regras do login (validação dos campos, conferência de senha e perfil) e do usuário da sessão |
 | `src/backend/services/security.py` | Serviço: geração e verificação do hash das senhas (scrypt) |
-| `src/backend/repositories/usuario_repository.py` | Busca o usuário ativo no banco e traduz o papel da conta para o perfil do login |
+| `src/backend/repositories/usuario_repository.py` | Busca o usuário ativo no banco (por e-mail ou por id) e traduz o papel da conta para o perfil do login |
 | `src/backend/models/usuario.py` | Tabela `usuario` (ORM) |
 | `src/backend/seeds.py` | Usuários de teste, com as senhas vindas de variáveis de ambiente |
 | `src/backend/tests/test_auth.py` | Testes de login válido, inválido e do armazenamento seguro, com um banco SQLite em memória |
+| `src/backend/tests/test_sessao.py` | Testes da sessão: cookie, `lembrar`, `/auth/me`, logout, `login_obrigatorio` e proteção das páginas |
 | `src/backend/tests/test_frontend.py` | Testes da entrega das telas pelo Flask |
 | `src/frontend/servicos/api.js` | Única porta para a API: monta o JSON, lê a resposta e traduz erros em mensagens |
 | `src/frontend/servicos/auth.js` | `login()`, `usuarioLogado()` e `sair()`: chama a API e guarda só a identidade |
@@ -179,7 +220,9 @@ A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivin
 
 - Cada pessoa entra em um perfil só: o líder não recebe feedback pela home e o colaborador não publica (ADR-006). O canal de comunicação entre líder e gestor, em que o líder também recebe, fica para depois do MVP.
 - Não há cadastro de usuários nem recuperação de senha.
-- Não há sessão nem token: o login só responde se as credenciais conferem e qual é o perfil. A identidade guardada no navegador serve só para a tela saber quem entrou; ela **não protege** as homes, que continuam abrindo direto pelo endereço.
+- A sessão no back-end está pronta (#42), mas a tela ainda não a usa por completo (#43): o botão **Sair** só apaga a identidade guardada no navegador, sem chamar `POST /auth/logout`, e o login ainda não envia `lembrar`. Até a #43, a sessão dura até fechar o navegador.
+- Não dá para derrubar uma sessão específica pelo servidor: um cookie copiado vale até expirar, até a conta ser desativada ou até a `SECRET_KEY` mudar (ADR-009).
+- Não há token CSRF; a proteção vem do `SameSite=Lax` e da exigência de JSON nas rotas de escrita (ADR-009).
 - As homes continuam com dados de exemplo. Só o nome vem do login.
 - O bloqueio após 3 tentativas erradas (CT06 do fluxograma de login) ainda não foi implementado. A coluna `usuario.tentativas_login_falhas` já existe para isso.
 - As mensagens separadas "Usuário não encontrado" (CT04) e "Senha incorreta" (CT05) do fluxograma foram trocadas por uma única mensagem genérica (RN04). Por isso, a opção "Criar conta" também não é oferecida a partir do erro.
@@ -193,6 +236,7 @@ A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivin
 | #16 (integração com a tela) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login |
 | #6 (tela) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login |
 | #13 (banco de dados) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login, UC02 Criar conta (tabela `usuario`) |
+| #42 (sessão no back-end) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login (sessão, logout e proteção das rotas) |
 
 ### Histórico
 
@@ -204,3 +248,4 @@ A proteção é menor contra senhas fracas ou muito comuns, que podem ser adivin
 | 2026-11-18 | Fernando | Back-end em camadas com pastas próprias (ADR-008): `auth/` dividido em `controllers/` e `services/`; regra do usuário desativado renumerada de RN08 para RN14 |
 | 2026-11-18 | Fernando | Perfil decidido para o MVP (ADR-006): publicador é o líder e receptor é o colaborador. "Quem usa", passo a passo, RN02 e limitações atualizados |
 | 2026-11-18 | Fernando | Usuário de Validação (`validacao@exemplo.com`) volta como usuário de teste, agora criado pelo seed (`SEED_SENHA_VALIDACAO`) |
+| 2026-12-08 | Fernando | Sessão no back-end (#42, ADR-009): `POST /auth/logout`, `GET /auth/me`, `login_obrigatorio`, proteção das páginas dos perfis e `lembrar`; regras RN15 a RN20, `SECRET_KEY`, limitações e dúvidas comuns atualizadas. Revisão: Paula |

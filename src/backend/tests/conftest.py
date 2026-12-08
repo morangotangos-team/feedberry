@@ -13,7 +13,12 @@ from extensions import db
 from models import Papel, Usuario
 from services.security import gerar_hash_senha
 
-CONFIG_DE_TESTE = {"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://"}
+# A SECRET_KEY é gerada a cada execução: nenhuma chave fica escrita no código.
+CONFIG_DE_TESTE = {
+    "TESTING": True,
+    "SQLALCHEMY_DATABASE_URI": "sqlite://",
+    "SECRET_KEY": secrets.token_hex(32),
+}
 
 
 @pytest.fixture

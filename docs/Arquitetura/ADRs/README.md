@@ -17,6 +17,7 @@ Um ADR (*Architecture Decision Record*) registra **uma** decisão de arquitetura
 | [ADR-006](ADR-006-perfil-da-conta.md) | Perfil da conta: publicador é o líder e receptor é o colaborador | Proposto | [#13](https://github.com/morangotangos-team/feedberry/issues/13), [#16](https://github.com/morangotangos-team/feedberry/issues/16), [PR #30](https://github.com/morangotangos-team/feedberry/pull/30) |
 | [ADR-007](ADR-007-orm-e-banco-de-dados.md) | ORM e banco de dados: SQLAlchemy, Flask-Migrate e SQLite | Proposto | [#13](https://github.com/morangotangos-team/feedberry/issues/13), [PR #30](https://github.com/morangotangos-team/feedberry/pull/30) |
 | [ADR-008](ADR-008-camadas-do-backend-em-pastas.md) | Cada camada do back-end em uma pasta própria | Proposto | [#13](https://github.com/morangotangos-team/feedberry/issues/13), [PR #30](https://github.com/morangotangos-team/feedberry/pull/30) |
+| [ADR-009](ADR-009-sessao-por-cookie-assinado.md) | Sessão por cookie assinado do Flask | Proposto | [#42](https://github.com/morangotangos-team/feedberry/issues/42) |
 
 
 ## Quando criar um ADR
