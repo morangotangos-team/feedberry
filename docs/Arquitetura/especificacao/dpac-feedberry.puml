@@ -1,0 +1,116 @@
+@startuml dpac-feedberry
+' Diagrama UML de Pacotes (DPac) do FeedBerry - Nível 2 (Seção 5.2, issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Pacotes (DPac) — FeedBerry (Nível 2)
+
+package "src/frontend" <<camada de apresentação>> {
+  package "login" as fe_login <<componentes>>
+  package "publicador" as fe_pub <<componentes>>
+  package "receptor" as fe_rec <<componentes>>
+  package "componentes" as fe_comp <<componentes>>
+  package "servicos" as fe_serv <<componentes>>
+  package "utils" as fe_utils <<componentes>>
+  package "estilos" as fe_est <<estático>>
+
+  fe_login ..> fe_comp
+  fe_login ..> fe_serv
+  fe_login ..> fe_utils
+  fe_login ..> fe_est
+
+  fe_pub ..> fe_comp
+  fe_pub ..> fe_serv
+  fe_pub ..> fe_utils
+  fe_pub ..> fe_est
+
+  fe_rec ..> fe_comp
+  fe_rec ..> fe_serv
+  fe_rec ..> fe_utils
+  fe_rec ..> fe_est
+
+  fe_comp ..> fe_utils
+  fe_comp ..> fe_serv : sair()
+  fe_comp ..> fe_est
+}
+
+package "src/backend" <<camada de aplicação e dados>> {
+  package "app / config / extensions" as be_boot <<configuração>>
+  package "controllers" as be_ctrl <<componentes>>
+  package "services" as be_serv <<componentes>>
+  package "repositories" as be_repo <<componentes>>
+  package "models" as be_mod <<dados persistentes>>
+  package "migrations" as be_mig <<migrações>>
+  package "notificacao" as be_notif <<proposto>>
+
+  be_boot ..> be_ctrl : registra blueprints\ne before_request
+  be_boot ..> be_mod : carrega metadata ORM
+  be_boot ..> be_mig : Flask-Migrate
+
+  be_ctrl ..> be_serv
+  be_ctrl ..> be_repo : injeta no AuthService
+  be_serv ..> be_repo
+  be_serv ..> be_notif : disparo de lembretes\n[proposto]
+  be_repo ..> be_mod
+  be_mig ..> be_mod : versiona esquema
+}
+
+fe_serv ..> be_ctrl : HTTP/JSON mesma origem\n(/auth/*, /feedbacks/* [proposto])
+
+note bottom of fe_pub
+  Regra arquitetural (ADR-002):
+  publicador/ e receptor/ nunca
+  importam um do outro.
+end note
+
+legend right
+  |= Estereótipo |= Significado no Nível 3 |
+  | <<componentes>> | Possui Diagrama de Componentes (DCmp) na Seção 5.3 |
+  | <<dados persistentes>> | Possui Esquema Conceitual (ECBD + DDC) na Seção 5.3 |
+  | <<estático>> / <<migrações>> / <<configuração>> | Apoio estrutural (sem lógica de negócio própria) |
+  | <<proposto>> (tracejado) | Previsto nos requisitos (RF02–RF14), ainda inexistente no código |
+  | Seta tracejada (..>) | Dependência de importação ou chamada HTTP |
+endlegend
+@enduml

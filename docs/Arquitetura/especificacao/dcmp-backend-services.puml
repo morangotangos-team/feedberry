@@ -1,0 +1,80 @@
+@startuml dcmp-backend-services
+' Diagrama UML de Componentes (DCmp) - Pacote src/backend/services/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/backend/services/
+
+package "src/backend/services/" {
+  component "auth_service.py\n(AuthService, dados_publicos,\nErroDeValidacao, CredenciaisInvalidas)" as auth_s
+  component "security.py\n(gerar_hash_senha, verificar_senha,\nsimular_verificacao - scrypt)" as sec
+  component "feedback_service.py\n(FeedbackService - RF03/04/09/10/12/13)" as fb_s <<proposto>>
+  component "meta_service.py\n(MetaService - RF05/11)" as meta_s <<proposto>>
+  component "lembrete_service.py\n(LembreteService - RF06/14)" as lemb_s <<proposto>>
+  component "relatorio_service.py\n(RelatorioService - RF07/08)" as rel_s <<proposto>>
+
+  auth_s --> sec : verificar_senha()\nsimular_verificacao()
+}
+
+interface "IAuthService" as i_aserv
+interface "ISecurityHash" as i_sec
+interface "IUsuarioRepository\n(repositories/)" as i_urepo
+interface "IRepositoriosDominio\n(repositories/* [proposto])" as i_drepo
+
+i_aserv - auth_s
+i_sec - sec
+auth_s ..> i_urepo : buscar_por_email()\nbuscar_por_id()
+fb_s ..> i_drepo : [proposto]
+meta_s ..> i_drepo : [proposto]
+lemb_s ..> i_drepo : [proposto]
+rel_s ..> i_drepo : [proposto]
+
+legend right
+  |= Elemento |= Significado |
+  | Responsabilidade (ADR-003/008) | Regras de negócio, validação de domínio e segurança |
+  | Independência | Não importa Flask nem SQLAlchemy diretamente |
+  | Segurança (ADR-004) | Hash scrypt (Werkzeug) + verificação simulada contra enumeração |
+endlegend
+@enduml

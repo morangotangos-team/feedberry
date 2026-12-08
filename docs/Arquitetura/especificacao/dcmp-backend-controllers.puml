@@ -1,0 +1,88 @@
+@startuml dcmp-backend-controllers
+' Diagrama UML de Componentes (DCmp) - Pacote src/backend/controllers/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/backend/controllers/
+
+package "src/backend/controllers/" {
+  component "auth_controller.py\n(Blueprint auth_bp: /auth/*)" as auth_c
+  component "sessao.py\n(iniciar_sessao, encerrar_sessao,\nlogin_obrigatorio, proteger_paginas_dos_perfis)" as sess
+  component "feedback_controller.py\n(Blueprint /feedbacks)" as fb_c <<proposto>>
+  component "meta_controller.py\n(Blueprint /metas)" as meta_c <<proposto>>
+  component "lembrete_controller.py\n(Blueprint /lembretes)" as lemb_c <<proposto>>
+  component "relatorio_controller.py\n(Blueprint /relatorios)" as rel_c <<proposto>>
+
+  auth_c --> sess : inicia/encerra sessão\ne usa @login_obrigatorio
+  fb_c --> sess : @login_obrigatorio [proposto]
+  meta_c --> sess : @login_obrigatorio [proposto]
+  lemb_c --> sess : @login_obrigatorio [proposto]
+  rel_c --> sess : @login_obrigatorio [proposto]
+}
+
+interface "API HTTP /auth/*\n(POST login, POST logout, GET me)" as i_http
+interface "Proteção de Páginas\n(/publicador/*, /receptor/*)" as i_prot
+interface "IAuthService\n(services/auth_service.py)" as i_aserv
+interface "IUsuarioRepository\n(repositories/usuario_repository.py)" as i_urepo
+interface "IServicosDominio\n(services/* [proposto])" as i_dserv
+
+i_http - auth_c
+i_prot - sess
+auth_c ..> i_aserv : autenticar(), dados_publicos()
+auth_c ..> i_urepo : instancia para injeção
+sess ..> i_aserv : usuario_da_sessao()
+sess ..> i_urepo : instancia para injeção
+fb_c ..> i_dserv : [proposto]
+meta_c ..> i_dserv : [proposto]
+lemb_c ..> i_dserv : [proposto]
+rel_c ..> i_dserv : [proposto]
+
+legend right
+  |= Elemento |= Significado |
+  | Responsabilidade (ADR-003/008) | Receber HTTP, validar envelope JSON, gerenciar sessão e responder |
+  | Sessão (ADR-009) | Cookie assinado Flask (HttpOnly, SameSite=Lax) com usuario_id e perfil |
+  | <<proposto>> | Blueprints planejados para RF03–RF14 (ex.: #50 para feedbacks) |
+endlegend
+@enduml
