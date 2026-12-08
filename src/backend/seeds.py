@@ -18,7 +18,7 @@ import sys
 
 from sqlalchemy import select
 
-from extensions import db
+from extensions import ConexaoBanco
 from models import Equipe, Papel, Usuario
 from services.security import gerar_hash_senha
 
@@ -48,7 +48,7 @@ def _senha_do_ambiente(variavel: str) -> str:
 
 def popular_banco(sessao=None) -> list[str]:
     """Cria o que faltar e devolve os e-mails dos usuários criados nesta execução."""
-    sessao = sessao if sessao is not None else db.session
+    sessao = sessao if sessao is not None else ConexaoBanco.obter().sessao
 
     # Lê todas as senhas antes de gravar qualquer coisa: ou cria tudo, ou nada.
     senhas = {email: _senha_do_ambiente(variavel) for _, email, _, variavel, _ in USUARIOS_DE_TESTE}
