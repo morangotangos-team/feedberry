@@ -39,14 +39,7 @@ class FeedbackRepository:
         return [{"id": usuario.id, "nome": usuario.nome} for usuario in colaboradores]
 
     def listar_lider_do_colaborador(self, colaborador_id: int) -> list[dict]:
-        """O líder ativo da equipe dessa pessoa (id e nome), em uma lista.
-
-        A lista tem no máximo um item. Fica vazia quando a pessoa não tem
-        equipe, a equipe não tem líder, o líder está inativo ou a pessoa é o
-        próprio líder. É uma lista para ter o mesmo formato de
-        listar_colaboradores_da_equipe (as duas são usadas pelas estratégias
-        de envio, ADR-011).
-        """
+        """O líder ativo da equipe dessa pessoa, numa lista de 0 ou 1 item (id e nome)."""
         equipe_do_colaborador = (
             select(Usuario.equipe_id).where(Usuario.id == colaborador_id).scalar_subquery()
         )

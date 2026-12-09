@@ -1,9 +1,7 @@
 """Regras do envio e da consulta de feedbacks.
 
-- Envio, com os pontos de melhoria (RF03, RF04; UC03, UC04; issue #50). O
-  tipo do envio (líder para colaborador, colaborador para líder ou anônimo;
-  RF12, RF13) vem de uma estratégia (services/estrategias_envio.py, ADR-011):
-  o FeedbackService é o contexto do padrão Strategy.
+- Envio (RF03, RF04, RF12, RF13; issue #50). É o contexto do padrão
+  Strategy: o tipo de envio vem de services/estrategias_envio.py (ADR-011).
 - Consulta dos enviados, pelo líder, e dos recebidos, pelo colaborador
   (RF09; UC09; issue #51).
 
@@ -43,25 +41,18 @@ class AcessoNegado(Exception):
 
 
 class SemEstrategia(Exception):
-    """O envio foi chamado sem definir_estrategia antes (erro de programação)."""
+    """Envio chamado sem definir a estratégia antes."""
 
 
 class FeedbackService:
-    """Contexto do padrão Strategy no envio (ADR-011).
-
-    Uso, igual ao `Corrida.setEstrategia(e)` do padrão:
-
-        servico = FeedbackService(FeedbackRepository())
-        servico.definir_estrategia(EnvioAnonimoParaLider())
-        servico.enviar(usuario, dados)
-    """
+    """Contexto do Strategy (ADR-011): usa a estratégia de envio que recebe."""
 
     def __init__(self, repositorio, estrategia: EstrategiaEnvioFeedback | None = None):
         self.repositorio = repositorio
         self.estrategia = estrategia
 
     def definir_estrategia(self, estrategia: EstrategiaEnvioFeedback) -> None:
-        """Troca a regra de envio. O resto do FeedbackService não muda."""
+        """Troca a estratégia de envio."""
         self.estrategia = estrategia
 
     def _estrategia_atual(self) -> EstrategiaEnvioFeedback:
@@ -70,24 +61,16 @@ class FeedbackService:
         return self.estrategia
 
     def listar_destinatarios(self, usuario: dict) -> list[dict]:
-        """Para quem a pessoa logada pode enviar, em ordem alfabética.
-
-        Quem são os destinatários é a estratégia que diz: os colaboradores
-        da equipe, para o líder; o líder da equipe, para o colaborador.
-        """
+        """Para quem a pessoa logada pode enviar, em ordem alfabética."""
         estrategia = self._estrategia_atual()
         _exigir_perfil(usuario, estrategia.perfil, MENSAGEM_PERFIL_NAO_ENVIA)
         pessoas = estrategia.destinatarios(self.repositorio, usuario["id"])
         return sorted(pessoas, key=lambda c: (_chave_alfabetica(c["nome"]), c["id"]))
 
     def enviar(self, usuario: dict, dados: dict) -> dict:
-        """Valida e grava um feedback da pessoa logada, do jeito da estratégia.
+        """Valida e grava o feedback. O que depende do tipo vem da estratégia.
 
-        O contexto não sabe qual é o tipo do feedback: ele valida o que vale
-        para todos (conteúdo e formato dos pontos) e pergunta à estratégia o
-        resto (destinatários válidos, se os pontos são obrigatórios e tipo,
-        autor e anonimato que vão para o banco). `tipo` e `autor_id` nunca são
-        lidos de `dados`: o autor é sempre o usuário da sessão.
+        `tipo` e `autor_id` nunca vêm de `dados`: o autor é o usuário da sessão.
         """
         estrategia = self._estrategia_atual()
         _exigir_perfil(usuario, estrategia.perfil, MENSAGEM_PERFIL_NAO_ENVIA)

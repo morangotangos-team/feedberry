@@ -257,7 +257,6 @@ def test_json_que_nao_e_objeto_responde_400(lider_logado):
 
 
 def test_receptor_nao_envia_feedback_para_colega(entrar_como, equipe, sessao):
-    # O receptor só envia ao líder da equipe (RF12): colega não é destinatário.
     cliente = entrar_como(equipe["zeca"])
     resposta = cliente.post("/feedbacks", json=corpo_valido(equipe["agata"].id))
 
@@ -350,7 +349,6 @@ def test_se_um_ponto_falha_no_banco_nada_e_gravado(equipe, sessao):
 
 def test_publicador_sempre_usa_lider_para_colaborador():
     assert isinstance(escolher_estrategia("publicador"), EnvioLiderParaColaborador)
-    # O feedback do líder é sempre identificado: o `anonimo` é ignorado.
     assert isinstance(escolher_estrategia("publicador", True), EnvioLiderParaColaborador)
 
 
@@ -365,7 +363,6 @@ def test_receptor_anonimo_usa_anonimo_para_lider():
 
 @pytest.mark.parametrize("anonimo", ["true", "sim", 1, 0, [], {}])
 def test_anonimo_que_nao_e_booleano_e_recusado(anonimo):
-    # Virar "identificado" sem querer exporia quem queria ficar anônimo.
     with pytest.raises(EstrategiaInvalida, match=MENSAGEM_ANONIMO_INVALIDO):
         escolher_estrategia("receptor", anonimo)
 
@@ -388,7 +385,6 @@ def test_contexto_sem_estrategia_nao_envia(equipe, sessao):
 
 
 def test_contexto_confere_o_perfil_da_estrategia(equipe, sessao):
-    # Mesmo que alguém entregue a estratégia do líder a um receptor.
     servico = FeedbackService(FeedbackRepository(sessao), EnvioLiderParaColaborador())
     usuario = {"id": equipe["zeca"].id, "perfil": "receptor"}
 
@@ -398,7 +394,6 @@ def test_contexto_confere_o_perfil_da_estrategia(equipe, sessao):
 
 
 def test_trocar_a_estrategia_muda_o_envio_sem_mudar_o_contexto(equipe, sessao):
-    # O mesmo FeedbackService: só a estratégia muda entre um envio e outro.
     servico = FeedbackService(FeedbackRepository(sessao))
     zeca = {"id": equipe["zeca"].id, "perfil": "receptor"}
     corpo = {"destinatario_id": equipe["lider"].id, "conteudo": "Obrigado pelo apoio."}
@@ -433,7 +428,6 @@ def test_receptor_envia_feedback_identificado_ao_lider(entrar_como, equipe, sess
     assert resposta.status_code == 201
     feedback = resposta.get_json()["feedback"]
     assert feedback["destinatario"] == {"id": lider.id, "nome": "Líder da Equipe"}
-    # Para o líder, os pontos de melhoria são opcionais.
     assert feedback["pontos_melhoria"] == []
 
     gravado = sessao.get(Feedback, feedback["id"])

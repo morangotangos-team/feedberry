@@ -1,10 +1,8 @@
 """Controller dos feedbacks: recebe a requisição HTTP e monta a resposta.
 
 Rotas:
-- GET /feedbacks/destinatarios e POST /feedbacks: envio (issue #50). Este
-  controller é o cliente do padrão Strategy (ADR-011): escolhe a estratégia
-  de envio pelo perfil da sessão e pelo `anonimo` do corpo, e a entrega ao
-  FeedbackService com definir_estrategia().
+- GET /feedbacks/destinatarios e POST /feedbacks: envio (issue #50). É o
+  cliente do padrão Strategy: escolhe a estratégia de envio (ADR-011).
 - GET /feedbacks/enviados e GET /feedbacks/recebidos: consulta (issue #51).
 
 Não tem regra de negócio (fica em services/) nem acessa o banco (fica em
@@ -47,7 +45,6 @@ def enviar():
         return jsonify(sucesso=False, mensagem="Envie o feedback em JSON."), 400
 
     try:
-        # Cliente do Strategy: cria a estratégia e entrega ao contexto.
         servico = _servico()
         servico.definir_estrategia(escolher_estrategia(g.usuario["perfil"], dados.get("anonimo")))
         feedback = servico.enviar(g.usuario, dados)
