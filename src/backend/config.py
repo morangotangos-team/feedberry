@@ -32,10 +32,13 @@ def _ligado(nome: str) -> bool:
 class Config:
     SQLALCHEMY_DATABASE_URI = _url_do_banco()
 
-    # Boa prática de segurança: limita o tamanho das requisições (16 KB sobra
-    # para e-mail, senha e perfil). Sem limite, um corpo enorme seria lido
-    # inteiro na memória. Acima disso, o Flask responde 413.
-    MAX_CONTENT_LENGTH = 16 * 1024
+    # Boa prática de segurança: limita o tamanho das requisições. Sem limite,
+    # um corpo enorme seria lido inteiro na memória. Acima disso, o Flask
+    # responde 413. O maior corpo válido é o do envio de feedback: até 5.000
+    # caracteres (2.000 do texto + 10 pontos de 300), que com acentos e
+    # emojis passam de 16 KB. Com 64 KB, um feedback dentro das regras
+    # recebe as mensagens da API (400), nunca um 413.
+    MAX_CONTENT_LENGTH = 64 * 1024
 
     # Sessão por cookie assinado do próprio Flask (ADR-009). A chave nunca fica
     # no código: vem da variável de ambiente SECRET_KEY. Sem ela, o create_app

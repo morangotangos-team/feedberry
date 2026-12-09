@@ -99,7 +99,7 @@ Para ligar o modo debug na sua máquina, defina `FLASK_DEBUG=1` antes de `python
 | E-mail em formato inválido | `400` | `{"sucesso": false, "mensagem": "E-mail inválido."}` |
 | Perfil ausente ou diferente de `publicador`/`receptor` | `400` | `{"sucesso": false, "mensagem": "Perfil inválido. Use 'publicador' ou 'receptor'."}` |
 | Corpo que não é JSON | `400` | `{"sucesso": false, "mensagem": "Envie e-mail, senha e perfil em JSON."}` |
-| Requisição maior que 16 KB | `413` | Resposta padrão do Flask |
+| Requisição maior que 64 KB | `413` | Resposta padrão do Flask |
 
 **Sessão** (issue #42):
 
