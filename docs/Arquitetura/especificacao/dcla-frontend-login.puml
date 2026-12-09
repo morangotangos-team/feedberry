@@ -1,0 +1,69 @@
+@startuml dcla-frontend-login
+' DCla - Pacote src/frontend/login/ (issue #40, seção 5.4.2.1)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/frontend/login/
+
+package "src/frontend/login/" {
+  class "login.js" as login_js <<módulo>> {
+    - PERFIS : object
+    - PERFIL_PADRAO : string = "publicador"
+    - perfilDaUrl() : string
+    - selecionarPerfil(perfil, { foco })
+    - limparErro(form)
+    - mostrarErro(form, mensagem, campo)
+    - aoEnviarLogin(form, dados) : Promise
+  }
+}
+class "servicos/auth.js" as auth_js <<módulo>> {
+  + login(email, senha, perfil, { lembrar }) : Promise<usuario>
+  + obterUsuarioLogado() : Promise<usuario | null>
+}
+class "utils/validacao.js" as validacao_js <<módulo>> {
+  + validarLogin({ email, senha }) : { campo, mensagem } | null
+}
+class "utils/tema.js" as tema_js <<módulo>> {
+  + alternarTema()
+  + atualizarBotoesTema(raiz)
+}
+class "componentes/" as componentes <<pacote>> {
+  berry(), berrySprite()
+  marca()
+  mostrarToast()
+}
+
+login_js ..> auth_js : login()\nobterUsuarioLogado()
+login_js ..> validacao_js : validarLogin()
+login_js ..> tema_js
+login_js ..> componentes
+@enduml

@@ -1,0 +1,71 @@
+@startuml dcla-frontend-utils
+' DCla - Pacote src/frontend/utils/ (issue #40, seção 5.4.2.6)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/frontend/utils/
+
+package "src/frontend/utils/" {
+  class "validacao.js" as validacao <<módulo>> {
+    + FORMATO_EMAIL : RegExp
+    + validarLogin({ email, senha }) : { campo, mensagem } | null
+  }
+  class "escapar-html.js" as escapar <<módulo>> {
+    - MAPA : object
+    + escaparHtml(valor) : string
+  }
+  class "datas.js" as datas <<módulo>> {
+    - MS_POR_DIA : int
+    + paraData(valor) : Date
+    + diferencaEmDias(data, agora) : int
+    + tempoRelativo(data, agora) : string
+    + formatarData(data) : string
+    + partesDoDia(data) : object
+    + dataRelativa(dias, base) : Date
+  }
+  class "plural.js" as plural <<módulo>> {
+    + plural(n, singular, pluralForma) : string
+  }
+  class "tema.js" as tema <<módulo>> {
+    - CHAVE : string = "fb-theme"
+    + temaAtual() : string
+    + definirTema(tema)
+    + alternarTema()
+    + atualizarBotoesTema(raiz)
+  }
+  class "tema-inicial.js" as tema_inicial <<script>> {
+    aplica o tema antes de desenhar a página
+  }
+}
+datas ..> plural
+tema_inicial .. tema : mesma chave "fb-theme"
+@enduml

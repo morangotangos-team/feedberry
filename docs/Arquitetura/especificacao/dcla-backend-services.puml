@@ -1,0 +1,107 @@
+@startuml dcla-backend-services
+' DCla - Pacote src/backend/services/ (issue #40, seção 5.4.2.8)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/backend/services/
+
+package "src/backend/services/" {
+  class AuthService {
+    + repositorio : UsuarioRepository
+    + AuthService(repositorio)
+    + autenticar(email, senha, perfil) : dict
+    + usuario_da_sessao(usuario_id, perfil) : dict | None
+  }
+  class "auth_service" as auth_mod <<módulo>> {
+    + PERFIS_VALIDOS : tuple
+    + MENSAGEM_CREDENCIAIS_INVALIDAS : str
+    + MENSAGEM_SESSAO_EXPIRADA : str
+    + dados_publicos(usuario) : dict
+  }
+  class "auth_service.ErroDeValidacao" as auth_erro
+  class CredenciaisInvalidas
+  class "security" as security <<módulo>> {
+    + METODO_HASH : str = "scrypt"
+    + gerar_hash_senha(senha) : str
+    + verificar_senha(senha_hash, senha) : bool
+    + simular_verificacao(senha)
+  }
+  class FeedbackService {
+    + repositorio : FeedbackRepository
+    + FeedbackService(repositorio)
+    + listar_destinatarios(usuario) : list
+    + enviar(usuario, dados) : dict
+    + consultar_enviados(usuario, limite) : dict
+    + consultar_recebidos(usuario, limite) : dict
+    - _validar_destinatario(lider_id, destinatario_id) : int
+  }
+  class "feedback_service" as fb_mod <<módulo>> {
+    + MAX_CARACTERES_CONTEUDO : int = 2000
+    + MAX_PONTOS : int = 10
+    + MAX_CARACTERES_PONTO : int = 300
+    + LIMITE_PADRAO : int = 20
+    + LIMITE_MAXIMO : int = 50
+    + MENSAGEM_DESTINATARIO_INVALIDO : str
+    + validar_limite(limite) : int
+    + feedback_para_resposta(feedback, visao) : dict
+    - _exigir_perfil(usuario, perfil, mensagem)
+    - _validar_conteudo(conteudo) : str
+    - _validar_pontos(pontos) : list
+    - _chave_alfabetica(nome) : str
+  }
+  class "feedback_service.ErroDeValidacao" as fb_erro
+  class AcessoNegado
+}
+class Exception
+class UsuarioRepository
+class FeedbackRepository
+
+Exception <|-- auth_erro
+Exception <|-- CredenciaisInvalidas
+Exception <|-- fb_erro
+Exception <|-- AcessoNegado
+AuthService --> UsuarioRepository : repositorio
+AuthService ..> security
+AuthService ..> auth_mod
+AuthService ..> auth_erro : <<lança>> (400)
+AuthService ..> CredenciaisInvalidas : <<lança>> (401)
+FeedbackService --> FeedbackRepository : repositorio
+FeedbackService ..> fb_mod
+FeedbackService ..> fb_erro : <<lança>> (400)
+FeedbackService ..> AcessoNegado : <<lança>> (403)
+
+note bottom of fb_erro
+  auth_service.ErroDeValidacao e
+  feedback_service.ErroDeValidacao são
+  duas classes diferentes, com o mesmo nome.
+end note
+@enduml
