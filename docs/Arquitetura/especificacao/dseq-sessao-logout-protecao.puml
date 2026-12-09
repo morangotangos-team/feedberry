@@ -1,0 +1,85 @@
+@startuml dseq-sessao-logout-protecao
+' Diagrama UML de Sequência entre Componentes - Sessão, Proteção de Rotas e Logout (ADR-009 / #42)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam sequence {
+  ParticipantBackgroundColor #FCE4EC
+  ParticipantBorderColor #C2185B
+  ParticipantFontStyle bold
+  ActorBackgroundColor #FFF8FA
+  ActorBorderColor #C2185B
+  LifeLineBorderColor #C2185B
+  GroupBorderColor #C2185B
+  GroupBackgroundColor #FFF8FA
+  DividerBackgroundColor #FCE4EC
+  DividerBorderColor #C2185B
+}
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+
+title Diagrama de Sequência (DSeq) — Sessão, Proteção de Páginas e Logout (ADR-009)
+
+actor "Usuário" as user
+participant "Navegador /\nlayout-home.js" as front
+participant "auth_controller\n(backend/controllers)" as auth_c
+participant "sessao.py\n(backend/controllers)" as sess
+participant "AuthService\n(backend/services)" as auth_s
+participant "UsuarioRepository\n(backend/repositories)" as u_repo
+
+== 1. Acesso a página de perfil (before_request) ==
+user -> front : Abre /publicador/home.html ou /receptor/home.html
+front -> sess : HTTP GET /<pasta>/home.html (com cookie de sessão)
+sess -> auth_s : usuario_da_sessao(usuario_id, perfil)
+auth_s -> u_repo : buscar_por_id(usuario_id)
+u_repo --> auth_s : usuário ativo (ou None)
+auth_s --> sess : usuário válido (ou None)
+
+alt Sem sessão ou conta desativada/inválida
+  sess -> sess : encerrar_sessao()
+  sess --> front : HTTP 302 Location: /
+else Perfil diferente da pasta solicitada
+  sess --> front : HTTP 302 Location: /<perfil_do_usuario>/home.html
+else Sessão e perfil conferem
+  sess --> front : Permite entrega do arquivo estático (HTTP 200)
+end
+
+== 2. Consulta de identidade atual (GET /auth/me) ==
+front -> auth_c : HTTP GET /auth/me (com cookie)
+auth_c -> sess : @login_obrigatorio -> usuario_logado()
+sess -> auth_s : usuario_da_sessao(usuario_id, perfil)
+auth_s -> u_repo : buscar_por_id(usuario_id)
+u_repo --> auth_s : usuário ativo (ou None)
+auth_s --> sess : resultado
+
+alt Sessão inválida
+  sess --> front : HTTP 401 {"sucesso": false, "mensagem": "Sessão expirada..."}
+else Sessão válida
+  sess --> auth_c : popula g.usuario
+  auth_c --> front : HTTP 200 {"sucesso": true, "usuario": {nome, email, perfil}}
+end
+
+== 3. Encerramento de sessão (Logout) ==
+user -> front : Clica em "Sair"
+front -> front : auth.js :: sair() limpa storage local
+front -> auth_c : HTTP POST /auth/logout [integração front-end: proposto #43]
+auth_c -> sess : encerrar_sessao() (session.clear())
+sess --> auth_c : cookie invalidado
+auth_c --> front : HTTP 204 No Content
+front --> user : Redireciona para / (tela de login)
+
+legend right
+  |= Observação |= Detalhe |
+  | Back-end | Implementado na issue #42 (ADR-009) |
+  | Front-end | Chamada HTTP a /auth/logout e /auth/me prevista na issue #43 |
+endlegend
+@enduml

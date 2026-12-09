@@ -9,7 +9,8 @@ Esta pasta reúne a documentação de cada funcionalidade do **FeedBerry**, com 
 
 | Funcionalidade | Perfis | Status | Issue |
 |----------------|--------|--------|-------|
-| [Login (back-end e integração)](login.md) | Publicador / Receptor | Em revisão | #9, #16, #13 |
+| [Login (back-end e integração)](login.md) | Publicador / Receptor | Em revisão | #9, #16, #13, #42 |
+| [Envio e consulta de feedback](envio-de-feedback.md) | Publicador / Receptor | Em revisão (só o back-end) | #50, #51 |
 | [Home do publicador](home-publicador.md) | Publicador | Somente front-end (dados de exemplo) | #15 |
 | [Home do receptor](home-receptor.md) | Receptor | Somente front-end (dados de exemplo) | #15 |
 | [Tela de login](tela-de-login.md) | Publicador / Receptor | Em revisão (integrada à API) | #6, #16 |

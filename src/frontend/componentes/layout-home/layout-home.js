@@ -37,11 +37,17 @@ export function atualizarConteudo(raiz, html) {
  * @param {{ urlLogin?: string }} [opcoes]  para onde o Sair leva (padrão: ../index.html)
  */
 export function ativarLayoutHome(raiz, { urlLogin = '../index.html' } = {}) {
-  // Sair apaga a identidade guardada no login (ainda não há sessão no back-end).
+  // Sair encerra a sessão no servidor. Só então volta para o login; se falhar, fica na home com um aviso.
   ativarCabecalho(raiz, {
-    aoSair: () => {
-      sair();
-      location.assign(urlLogin);
+    aoSair: async () => {
+      try {
+        await sair();
+      } catch (erro) {
+        // Com 401 a própria API já levou para o login com o aviso de sessão expirada.
+        if (erro.status !== 401) mostrarToast(erro.message);
+        return;
+      }
+      location.replace(urlLogin); // replace: o Voltar do navegador não reabre a home
     },
   });
 

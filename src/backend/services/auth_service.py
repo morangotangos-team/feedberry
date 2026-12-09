@@ -1,4 +1,4 @@
-"""Regras do login: valida os dados e confere as credenciais."""
+"""Regras do login: valida os dados, confere as credenciais e diz quem está na sessão."""
 
 import re
 
@@ -6,6 +6,7 @@ from .security import simular_verificacao, verificar_senha
 
 PERFIS_VALIDOS = ("publicador", "receptor")
 MENSAGEM_CREDENCIAIS_INVALIDAS = "E-mail ou senha inválidos."
+MENSAGEM_SESSAO_EXPIRADA = "Sessão expirada. Entre novamente."
 
 _FORMATO_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -43,7 +44,26 @@ class AuthService:
             raise CredenciaisInvalidas()
 
         return {
+            "id": usuario["id"],
             "nome": usuario["nome"],
             "email": usuario["email"],
             "perfil": usuario["perfil"],
         }
+
+    def usuario_da_sessao(self, usuario_id, perfil):
+        """Devolve o usuário (id, nome, e-mail e perfil) dono da sessão, ou None.
+
+        None quando a conta não existe mais, foi desativada ou mudou de
+        perfil depois do login: nos três casos a sessão deixa de valer.
+        """
+        if usuario_id is None:
+            return None
+        usuario = self.repositorio.buscar_por_id(usuario_id)
+        if usuario is None or usuario["perfil"] != perfil:
+            return None
+        return usuario
+
+
+def dados_publicos(usuario: dict) -> dict:
+    """O que a API devolve sobre o usuário: nome, e-mail e perfil (sem o id)."""
+    return {"nome": usuario["nome"], "email": usuario["email"], "perfil": usuario["perfil"]}

@@ -144,7 +144,7 @@ def test_corpo_que_nao_e_json_retorna_erro_de_validacao(client):
 
 
 def test_requisicao_grande_demais_e_recusada(client):
-    resposta = fazer_login(client, "publicador@exemplo.com", "x" * 20_000, "publicador")
+    resposta = fazer_login(client, "publicador@exemplo.com", "x" * 70_000, "publicador")
 
     assert resposta.status_code == 413
 

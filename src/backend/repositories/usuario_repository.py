@@ -7,7 +7,7 @@ de login não mudem.
 
 from sqlalchemy import select
 
-from extensions import db
+from extensions import ConexaoBanco
 from models import Papel, Usuario
 
 # ADR-006: no MVP, publicador é o líder e receptor é o colaborador. O login
@@ -21,7 +21,7 @@ PERFIL_POR_PAPEL = {
 
 class UsuarioRepository:
     def __init__(self, sessao=None):
-        self.sessao = sessao if sessao is not None else db.session
+        self.sessao = sessao if sessao is not None else ConexaoBanco.obter().sessao
 
     def buscar_por_email(self, email: str):
         """Devolve o usuário ativo com esse e-mail (sem diferenciar maiúsculas) ou None.
@@ -35,9 +35,30 @@ class UsuarioRepository:
         )
         if usuario is None:
             return None
+        return {**self._dados(usuario), "senha_hash": usuario.senha_hash}
+
+    def buscar_por_id(self, usuario_id: int):
+        """Devolve o usuário ativo com esse id ou None, no formato de
+        buscar_por_email, mas sem o hash da senha.
+
+        Usado pela sessão (ADR-009): o cookie guarda só o id, e a cada
+        requisição o usuário é lido de novo. Assim, quem foi desativado
+        depois de entrar perde o acesso na hora.
+        """
+        if not isinstance(usuario_id, int) or isinstance(usuario_id, bool):
+            return None
+        usuario = self.sessao.scalar(
+            select(Usuario).where(Usuario.id == usuario_id, Usuario.ativo.is_(True))
+        )
+        if usuario is None:
+            return None
+        return self._dados(usuario)
+
+    @staticmethod
+    def _dados(usuario: Usuario) -> dict:
         return {
+            "id": usuario.id,
             "nome": usuario.nome,
             "email": usuario.email,
             "perfil": PERFIL_POR_PAPEL[usuario.papel],
-            "senha_hash": usuario.senha_hash,
         }

@@ -5,9 +5,9 @@ Modelo de dados do **FeedBerry**, derivado do domínio levantado nos requisitos:
 | | |
 |---|---|
 | **Issue** | [#13](https://github.com/morangotangos-team/feedberry/issues/13) |
-| **Decisão de tecnologia** | [ADR-007: ORM e banco de dados](../ADRs/ADR-007-orm-e-banco-de-dados.md) |
-| **Código** | `src/backend/models/`, `src/backend/migrations/`, `src/backend/seeds.py` |
-| **Última atualização** | 2026-11-16 |
+| **Decisão de tecnologia** | [ADR-007: ORM e banco de dados](../ADRs/ADR-007-orm-e-banco-de-dados.md), [ADR-010: Singleton na conexão](../ADRs/ADR-010-singleton-na-conexao-com-o-banco.md) |
+| **Código** | `src/backend/extensions.py`, `src/backend/models/`, `src/backend/migrations/`, `src/backend/seeds.py` |
+| **Última atualização** | 2026-12-08 |
 
 ---
 
@@ -56,6 +56,28 @@ python -m pytest                            # o teste de migração acusa se o m
 ```
 
 A migração vai no **mesmo PR** da mudança do modelo. Nunca edite uma migração que já foi mesclada na `develop`: crie outra.
+
+### Como acessar o banco no código
+
+O gerenciador do banco é um **Singleton** ([ADR-010](../ADRs/ADR-010-singleton-na-conexao-com-o-banco.md)): existe uma instância só, a `ConexaoBanco`, em `src/backend/extensions.py`.
+
+1. **Modelo novo:** herde de `db.Model`, com `from extensions import db`. O `db` é um apelido para `ConexaoBanco.obter().db`.
+2. **Repositório novo:** receba a sessão por parâmetro e, se não vier nenhuma, use a do Singleton:
+
+   ```python
+   from extensions import ConexaoBanco
+
+   class FeedbackRepository:
+       def __init__(self, sessao=None):
+           self.sessao = sessao if sessao is not None else ConexaoBanco.obter().sessao
+   ```
+
+3. **Testes:** use a *fixture* `sessao` do `tests/conftest.py`. Cada teste tem um app e um banco em memória próprios.
+
+O que **não** fazer:
+
+- Criar outro `SQLAlchemy()`. Os modelos registrados nele não aparecem no outro, e as migrações deixam de enxergar as tabelas. O teste `test_codigo_cria_um_unico_sqlalchemy` acusa.
+- Guardar a sessão de verdade (`db.session()`) em uma variável de módulo ou atributo de classe. A sessão é uma por requisição; guardada assim, ela passaria a ser dividida entre usuários.
 
 ### Começar do zero
 
@@ -201,7 +223,7 @@ Regras que ficam na **camada de serviço** (não no banco), porque dependem de m
 - O `lider_id` de uma equipe aponta para alguém com `papel = LIDER`.
 - No feedback `LIDER_PARA_COLABORADOR`, o autor é líder do destinatário (e vice-versa no `COLABORADOR_PARA_LIDER`).
 
-> ⚠️ O SQLite só confere chaves estrangeiras com `PRAGMA foreign_keys=ON`. A aplicação liga isso em toda conexão (`extensions.py`). Quem abrir o arquivo `.db` em outra ferramenta (ex.: DB Browser for SQLite) precisa ligar o PRAGMA para ter as mesmas garantias.
+> ⚠️ O SQLite só confere chaves estrangeiras com `PRAGMA foreign_keys=ON`. A aplicação liga isso em toda conexão (`extensions.py`, junto da `ConexaoBanco`). Quem abrir o arquivo `.db` em outra ferramenta (ex.: DB Browser for SQLite) precisa ligar o PRAGMA para ter as mesmas garantias.
 
 ---
 
@@ -241,3 +263,4 @@ Pontos da [#13](https://github.com/morangotangos-team/feedberry/issues/13) que a
 | 2026-11-18 | Fernando | Caminho do hash de senha atualizado para `services/security.py` (ADR-008) |
 | 2026-11-18 | Fernando | Perfil do login × papel decidido para o MVP (ADR-006), com o que muda no canal líder ↔ gestor |
 | 2026-11-18 | Fernando | Seed cria também o Usuário de Validação (`SEED_SENHA_VALIDACAO`), usado pelo grupo nos testes pela tela |
+| 2026-12-08 | Fernando | Seção "Como acessar o banco no código": Singleton `ConexaoBanco` (issue #62, ADR-010) |

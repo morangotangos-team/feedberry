@@ -6,11 +6,14 @@ Modo debug (só na sua máquina): defina FLASK_DEBUG=1 antes de rodar.
 Banco de dados: flask db upgrade (cria ou atualiza o esquema).
 """
 
+import secrets
+
 from flask import Flask
 
-from config import PASTA_BACKEND, PASTA_FRONTEND, Config
-from controllers import auth_bp
-from extensions import db, migrate
+from config import PASTA_FRONTEND, Config
+from controllers import auth_bp, feedback_bp
+from controllers.sessao import proteger_paginas_dos_perfis
+from extensions import ConexaoBanco
 
 
 def create_app(config_extra=None):
@@ -21,18 +24,30 @@ def create_app(config_extra=None):
     if config_extra:
         app.config.update(config_extra)
 
+    if not app.config.get("SECRET_KEY"):
+        # Sem SECRET_KEY no ambiente, gera uma chave só para este processo.
+        # Nunca há chave fixa no código; o preço é que reiniciar o servidor
+        # derruba todas as sessões (ADR-009).
+        app.config["SECRET_KEY"] = secrets.token_hex(32)
+        app.logger.warning(
+            "SECRET_KEY não definida: usando uma chave aleatória. As sessões "
+            "acabam quando o servidor reinicia. Defina SECRET_KEY fora do "
+            "desenvolvimento."
+        )
+
     # Mantém acentos legíveis nas respostas JSON.
     app.json.ensure_ascii = False
 
-    db.init_app(app)
-    # render_as_batch: o SQLite não altera colunas nem constraints com ALTER
-    # TABLE; no modo batch o Alembic recria a tabela quando precisa.
-    migrate.init_app(app, db, directory=str(PASTA_BACKEND / "migrations"), render_as_batch=True)
+    # Banco e migrações pelo ponto de acesso único (Singleton, ADR-010).
+    ConexaoBanco.obter().iniciar(app)
 
     # Registra os modelos no metadata, para o Flask-Migrate enxergar as tabelas.
     import models  # noqa: F401
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(feedback_bp)
+    # Páginas de /publicador/ e /receptor/ só abrem com a sessão do perfil.
+    app.before_request(proteger_paginas_dos_perfis)
 
     @app.get("/")
     def tela_de_login():

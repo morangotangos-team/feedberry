@@ -1,0 +1,78 @@
+@startuml dcmp-backend-repositories
+' Diagrama UML de Componentes (DCmp) - Pacote src/backend/repositories/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/backend/repositories/
+
+package "src/backend/repositories/" {
+  component "usuario_repository.py\n(UsuarioRepository,\nPERFIL_POR_PAPEL)" as u_repo
+  component "feedback_repository.py\n(FeedbackRepository)" as fb_repo <<proposto>>
+  component "ponto_melhoria_repository.py\n(PontoMelhoriaRepository)" as pm_repo <<proposto>>
+  component "meta_repository.py\n(MetaRepository)" as meta_repo <<proposto>>
+  component "lembrete_repository.py\n(LembreteRepository)" as lemb_repo <<proposto>>
+  component "equipe_repository.py\n(EquipeRepository)" as eq_repo <<proposto>>
+}
+
+interface "IUsuarioRepository\n(buscar_por_email, buscar_por_id)" as i_urepo
+interface "SQLAlchemy ORM\n(extensions.db + models/)" as i_orm
+database "Banco de Dados\n(SQLite / PostgreSQL)" as db
+
+i_urepo - u_repo
+u_repo ..> i_orm : select(Usuario) ativo=True
+fb_repo ..> i_orm : [proposto]
+pm_repo ..> i_orm : [proposto]
+meta_repo ..> i_orm : [proposto]
+lemb_repo ..> i_orm : [proposto]
+eq_repo ..> i_orm : [proposto]
+i_orm --> db
+
+legend right
+  |= Elemento |= Significado |
+  | Responsabilidade (ADR-007/008) | Isolar consultas ORM e tradução Papel -> perfil (ADR-006) |
+  | Regra de negócio | Usuários inativos (ativo=False) são filtrados como inexistentes |
+  | <<proposto>> | Repositórios das demais entidades já modeladas em models/ |
+endlegend
+@enduml
