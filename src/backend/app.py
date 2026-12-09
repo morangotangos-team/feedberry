@@ -10,10 +10,10 @@ import secrets
 
 from flask import Flask
 
-from config import PASTA_BACKEND, PASTA_FRONTEND, Config
+from config import PASTA_FRONTEND, Config
 from controllers import auth_bp, feedback_bp
 from controllers.sessao import proteger_paginas_dos_perfis
-from extensions import db, migrate
+from extensions import ConexaoBanco
 
 
 def create_app(config_extra=None):
@@ -38,10 +38,8 @@ def create_app(config_extra=None):
     # Mantém acentos legíveis nas respostas JSON.
     app.json.ensure_ascii = False
 
-    db.init_app(app)
-    # render_as_batch: o SQLite não altera colunas nem constraints com ALTER
-    # TABLE; no modo batch o Alembic recria a tabela quando precisa.
-    migrate.init_app(app, db, directory=str(PASTA_BACKEND / "migrations"), render_as_batch=True)
+    # Banco e migrações pelo ponto de acesso único (Singleton, ADR-010).
+    ConexaoBanco.obter().iniciar(app)
 
     # Registra os modelos no metadata, para o Flask-Migrate enxergar as tabelas.
     import models  # noqa: F401

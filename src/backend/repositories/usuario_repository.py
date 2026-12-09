@@ -7,7 +7,7 @@ de login não mudem.
 
 from sqlalchemy import select
 
-from extensions import db
+from extensions import ConexaoBanco
 from models import Papel, Usuario
 
 # ADR-006: no MVP, publicador é o líder e receptor é o colaborador. O login
@@ -21,7 +21,7 @@ PERFIL_POR_PAPEL = {
 
 class UsuarioRepository:
     def __init__(self, sessao=None):
-        self.sessao = sessao if sessao is not None else db.session
+        self.sessao = sessao if sessao is not None else ConexaoBanco.obter().sessao
 
     def buscar_por_email(self, email: str):
         """Devolve o usuário ativo com esse e-mail (sem diferenciar maiúsculas) ou None.

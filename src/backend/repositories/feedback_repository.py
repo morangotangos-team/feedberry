@@ -8,7 +8,7 @@ como no UsuarioRepository, para que o service não dependa do ORM.
 from sqlalchemy import func, select
 from sqlalchemy.orm import joinedload, selectinload
 
-from extensions import db
+from extensions import ConexaoBanco
 from models import Equipe, Feedback, Papel, PontoMelhoria, StatusPontoMelhoria, Usuario
 
 # Pontos que ainda pedem atenção de quem recebeu o feedback.
@@ -17,7 +17,7 @@ STATUS_EM_ABERTO = (StatusPontoMelhoria.ABERTO, StatusPontoMelhoria.EM_ANDAMENTO
 
 class FeedbackRepository:
     def __init__(self, sessao=None):
-        self.sessao = sessao if sessao is not None else db.session
+        self.sessao = sessao if sessao is not None else ConexaoBanco.obter().sessao
 
     def listar_colaboradores_da_equipe(self, lider_id: int) -> list[dict]:
         """Colaboradores ativos da equipe que essa pessoa lidera (id e nome).

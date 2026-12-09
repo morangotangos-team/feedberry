@@ -22,7 +22,7 @@ Cada camada do back-end fica em uma pasta própria, no mesmo nível:
 src/backend/
 ├── app.py                         # cria a aplicação (create_app) e registra os blueprints
 ├── config.py                      # configurações
-├── extensions.py                  # instâncias do SQLAlchemy e do Flask-Migrate
+├── extensions.py                  # ConexaoBanco: SQLAlchemy e Flask-Migrate, instância única (ADR-010)
 ├── controllers/
 │   └── auth_controller.py         # HTTP: blueprint, lê o JSON e monta a resposta
 ├── services/
