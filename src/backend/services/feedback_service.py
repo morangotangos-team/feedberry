@@ -1,6 +1,7 @@
-"""Regras do feedback do líder para o colaborador.
+"""Regras do envio e da consulta de feedbacks.
 
-- Envio, com os pontos de melhoria (RF03, RF04; UC03, UC04; issue #50).
+- Envio (RF03, RF04, RF12, RF13; issue #50). É o contexto do padrão
+  Strategy: o tipo de envio vem de services/estrategias_envio.py (ADR-011).
 - Consulta dos enviados, pelo líder, e dos recebidos, pelo colaborador
   (RF09; UC09; issue #51).
 
@@ -11,10 +12,12 @@ import re
 import unicodedata
 from datetime import timezone
 
-from models import TipoFeedback
-
-PERFIL_PUBLICADOR = "publicador"
-PERFIL_RECEPTOR = "receptor"
+from .estrategias_envio import (
+    MENSAGEM_PERFIL_NAO_ENVIA,
+    PERFIL_PUBLICADOR,
+    PERFIL_RECEPTOR,
+    EstrategiaEnvioFeedback,
+)
 
 MAX_CARACTERES_CONTEUDO = 2000
 MAX_PONTOS = 10
@@ -24,13 +27,11 @@ LIMITE_PADRAO = 20
 LIMITE_MAXIMO = 50
 _SO_DIGITOS = re.compile(r"^[0-9]+$")
 
+# Opção A da revisão do PR #70: no MVP, só o publicador envia pela API.
 MENSAGEM_SO_PUBLICADOR = "Só o publicador pode enviar feedbacks."
 MENSAGEM_SO_PUBLICADOR_CONSULTA = "Só o publicador pode consultar os feedbacks enviados."
 MENSAGEM_SO_RECEPTOR_CONSULTA = "Só o receptor pode consultar os feedbacks recebidos."
 MENSAGEM_LIMITE_INVALIDO = f"O limite deve ser um número de 1 a {LIMITE_MAXIMO}."
-# A mesma mensagem para destinatário vazio, inexistente, inativo, de outra
-# equipe ou o próprio líder: assim a API não revela quem existe.
-MENSAGEM_DESTINATARIO_INVALIDO = "Escolha um colaborador da sua equipe."
 
 
 class ErroDeValidacao(Exception):
@@ -41,34 +42,53 @@ class AcessoNegado(Exception):
     """A conta logada não tem o perfil que a ação exige (403)."""
 
 
+class SemEstrategia(Exception):
+    """Envio chamado sem definir a estratégia antes."""
+
+
 class FeedbackService:
-    def __init__(self, repositorio):
+    """Contexto do Strategy (ADR-011): usa a estratégia de envio que recebe."""
+
+    def __init__(self, repositorio, estrategia: EstrategiaEnvioFeedback | None = None):
         self.repositorio = repositorio
+        self.estrategia = estrategia
+
+    def definir_estrategia(self, estrategia: EstrategiaEnvioFeedback) -> None:
+        """Troca a estratégia de envio."""
+        self.estrategia = estrategia
+
+    def _estrategia_atual(self) -> EstrategiaEnvioFeedback:
+        if self.estrategia is None:
+            raise SemEstrategia("Defina a estratégia de envio com definir_estrategia().")
+        return self.estrategia
 
     def listar_destinatarios(self, usuario: dict) -> list[dict]:
-        """Colaboradores ativos da equipe do líder, em ordem alfabética."""
-        _exigir_perfil(usuario, PERFIL_PUBLICADOR, MENSAGEM_SO_PUBLICADOR)
-        colaboradores = self.repositorio.listar_colaboradores_da_equipe(usuario["id"])
-        return sorted(colaboradores, key=lambda c: (_chave_alfabetica(c["nome"]), c["id"]))
+        """Para quem a pessoa logada pode enviar, em ordem alfabética."""
+        estrategia = self._estrategia_atual()
+        _exigir_perfil(usuario, estrategia.perfil, MENSAGEM_PERFIL_NAO_ENVIA)
+        pessoas = estrategia.destinatarios(self.repositorio, usuario["id"])
+        return sorted(pessoas, key=lambda c: (_chave_alfabetica(c["nome"]), c["id"]))
 
     def enviar(self, usuario: dict, dados: dict) -> dict:
-        """Valida e grava um feedback do líder logado para um colaborador da equipe.
+        """Valida e grava o feedback. O que depende do tipo vem da estratégia.
 
-        `tipo` e `anonimo` não são lidos de `dados`: o feedback do líder é
-        sempre LIDER_PARA_COLABORADOR e identificado.
+        `tipo` e `autor_id` nunca vêm de `dados`: o autor é o usuário da sessão.
         """
-        _exigir_perfil(usuario, PERFIL_PUBLICADOR, MENSAGEM_SO_PUBLICADOR)
+        estrategia = self._estrategia_atual()
+        _exigir_perfil(usuario, estrategia.perfil, MENSAGEM_PERFIL_NAO_ENVIA)
 
-        destinatario_id = self._validar_destinatario(usuario["id"], dados.get("destinatario_id"))
+        destinatario_id = self._validar_destinatario(
+            usuario["id"], dados.get("destinatario_id"), estrategia
+        )
         conteudo = _validar_conteudo(dados.get("conteudo"))
-        descricoes = _validar_pontos(dados.get("pontos_melhoria"))
+        descricoes = _validar_pontos(
+            dados.get("pontos_melhoria"), obrigatorios=estrategia.exige_pontos_melhoria
+        )
 
         feedback = self.repositorio.gravar(
-            tipo=TipoFeedback.LIDER_PARA_COLABORADOR,
-            autor_id=usuario["id"],
+            **estrategia.montar(usuario["id"]),
             destinatario_id=destinatario_id,
             conteudo=conteudo,
-            anonimo=False,
             descricoes=descricoes,
         )
         return feedback_para_resposta(feedback, ENVIADO)
@@ -97,13 +117,16 @@ class FeedbackService:
             "resumo": self.repositorio.resumir_recebidos(usuario["id"]),
         }
 
-    def _validar_destinatario(self, lider_id: int, destinatario_id) -> int:
+    def _validar_destinatario(
+        self, autor_id: int, destinatario_id, estrategia: EstrategiaEnvioFeedback
+    ) -> int:
+        mensagem = estrategia.mensagem_destinatario_invalido
         # bool é subclasse de int no Python: true não pode virar o id 1.
         if not isinstance(destinatario_id, int) or isinstance(destinatario_id, bool):
-            raise ErroDeValidacao(MENSAGEM_DESTINATARIO_INVALIDO)
-        ids_da_equipe = {c["id"] for c in self.repositorio.listar_colaboradores_da_equipe(lider_id)}
-        if destinatario_id not in ids_da_equipe:
-            raise ErroDeValidacao(MENSAGEM_DESTINATARIO_INVALIDO)
+            raise ErroDeValidacao(mensagem)
+        validos = {p["id"] for p in estrategia.destinatarios(self.repositorio, autor_id)}
+        if destinatario_id not in validos:
+            raise ErroDeValidacao(mensagem)
         return destinatario_id
 
 
@@ -135,8 +158,10 @@ def _validar_conteudo(conteudo) -> str:
     return conteudo
 
 
-def _validar_pontos(pontos) -> list[str]:
+def _validar_pontos(pontos, obrigatorios: bool = True) -> list[str]:
     if pontos is None or pontos == []:
+        if not obrigatorios:
+            return []
         raise ErroDeValidacao("Registre pelo menos um ponto de melhoria.")
     if not isinstance(pontos, list):
         raise ErroDeValidacao("Envie os pontos de melhoria em uma lista.")
