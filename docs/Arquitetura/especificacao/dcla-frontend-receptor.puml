@@ -67,13 +67,9 @@ class "componentes/" as componentes <<pacote>> {
 class "utils/plural.js" as plural_js <<módulo>> {
   + plural(n, singular, pluralForma) : string
 }
-class "Cliente de /feedbacks/*" as fb_cli <<proposto>> {
-  GET /feedbacks/recebidos
-}
 
 home_js ..> auth_js : obterUsuarioLogado()
 home_js ..> mock_js : dados de exemplo
 home_js ..> componentes
 home_js ..> plural_js
-home_js ..> fb_cli : <<proposto>>
 @enduml

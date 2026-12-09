@@ -52,17 +52,10 @@ package "src/frontend/servicos/" {
     + status : int
     + ErroDeApi(mensagem, status)
   }
-  class "FeedbackCliente" as fb_cli <<proposto>> {
-    + listarDestinatarios() : Promise
-    + enviarFeedback(dados) : Promise
-    + consultarEnviados(limite) : Promise
-    + consultarRecebidos(limite) : Promise
-  }
 }
 class Error
 
 auth_js ..> api_js : requisitar()
-fb_cli ..> api_js : requisitar()
 api_js ..> ErroDeApi : <<lança>>
 Error <|-- ErroDeApi
 @enduml
