@@ -2,8 +2,8 @@
 
 - **Status:** Proposto
 - **Data:** 2026-12-09
-- **Quem decidiu:** Enzo e Matheus (apresentação do padrão Strategy na disciplina), a confirmar com o grupo no PR
-- **Origem:** apresentação "Padrão de projeto Strategy" (Enzo e Matheus); PR desta branch (`feature/enzoghislotti-strategy-envio-feedback`)
+- **Quem decidiu:** Enzo e Matheus (apresentação do padrão Strategy na disciplina). Fernando (gerente de projetos) confirmou na revisão do PR #70 que, no MVP, só o envio do líder fica exposto na API (opção A)
+- **Origem:** apresentação "Padrão de projeto Strategy" (Enzo e Matheus); [PR #70](https://github.com/morangotangos-team/feedberry/pull/70)
 - **Relacionados:** [ADR-006](ADR-006-perfil-da-conta.md) (perfil da conta), [ADR-008](ADR-008-camadas-do-backend-em-pastas.md) (camadas do back-end), [ADR-010](ADR-010-singleton-na-conexao-com-o-banco.md) (Singleton, o outro padrão de projeto do back-end)
 
 ## Contexto
@@ -29,7 +29,7 @@ O envio de feedback segue o padrão de projeto **Strategy** (GAMMA et al., 2000)
 | **Strategy** (interface) | `EstrategiaEnvioFeedback` (classe abstrata): `perfil`, `exige_pontos_melhoria`, `mensagem_destinatario_invalido`, `destinatarios(repositorio, autor_id)` e `montar(autor_id)` |
 | **Estratégias concretas** | `EnvioLiderParaColaborador`, `EnvioColaboradorParaLider` e `EnvioAnonimoParaLider` |
 | **Contexto** | `FeedbackService` (`services/feedback_service.py`): recebe a estratégia com `definir_estrategia()` (ou no construtor) e, em `enviar` e `listar_destinatarios`, só chama os métodos dela, sem nenhum `if` de tipo |
-| **Cliente** | `feedback_controller.py`: chama `escolher_estrategia(perfil, anonimo)` com o perfil da sessão e o `anonimo` do corpo, e entrega a estratégia ao contexto |
+| **Cliente** | `feedback_controller.py`: confere se o perfil tem o envio liberado (`PERFIS_COM_ENVIO_NA_API`), chama `escolher_estrategia(perfil, anonimo)` com o perfil da sessão e o `anonimo` do corpo, e entrega a estratégia ao contexto |
 
 ```mermaid
 classDiagram
@@ -72,11 +72,23 @@ O que cada estratégia define:
 
 O que continua no contexto, porque vale para todos os tipos: o conteúdo (obrigatório, até 2000 caracteres), o formato dos pontos (lista, até 10, cada um com até 300 caracteres), a gravação em uma transação só e o formato da resposta (`feedback_para_resposta`).
 
+### Envio exposto na API no MVP
+
+O grupo decidiu que o MVP é só o **envio do líder** e o **recebimento do colaborador** ([ADR-006](ADR-006-perfil-da-conta.md): "o colaborador não publica"). Por isso, as três estratégias existem e são testadas, mas a API só expõe a do líder:
+
+| Estratégia | Existe no código | Exposta na API no MVP |
+|---|---|---|
+| `EnvioLiderParaColaborador` | Sim | **Sim** (`POST /feedbacks` e `GET /feedbacks/destinatarios`) |
+| `EnvioColaboradorParaLider` | Sim | **Não**: o receptor recebe `403` |
+| `EnvioAnonimoParaLider` | Sim | **Não**: o receptor recebe `403` |
+
+O bloqueio fica no cliente (`feedback_controller.py`), na tupla `PERFIS_COM_ENVIO_NA_API = ("publicador",)`, e vem **antes** de `escolher_estrategia`. Assim o receptor recebe sempre `403` com "Só o publicador pode enviar feedbacks.", como antes do padrão, e nunca um `400` com as regras de um envio que ainda não existe. Para liberar o RF12 e o RF13 depois, basta incluir `"receptor"` na tupla (e criar a tela).
+
 ### Regras da escolha (cliente)
 
 - **Publicador:** sempre `EnvioLiderParaColaborador`. Um `anonimo` no corpo é ignorado, como já era antes (RN04 de `envio-de-feedback.md`).
-- **Receptor:** `EnvioAnonimoParaLider` só com o booleano `true`. Ausente ou `false` dá `EnvioColaboradorParaLider`. Qualquer outro valor (`"true"`, `1`, `"sim"`) é recusado com `400`, em vez de virar "identificado" sem querer e expor quem queria ficar anônimo.
-- **Outro perfil:** `403`.
+- **Receptor** (quando for liberado na API): `EnvioAnonimoParaLider` só com o booleano `true`. Ausente ou `false` dá `EnvioColaboradorParaLider`. Qualquer outro valor (`"true"`, `1`, `"sim"`) é recusado com `400`, em vez de virar "identificado" sem querer e expor quem queria ficar anônimo.
+- **Outro perfil:** `403`. No MVP, o receptor também recebe `403`, antes da escolha (ver "Envio exposto na API no MVP").
 - O contexto confere de novo se o perfil da sessão é o da estratégia (`AcessoNegado`), para que um erro no cliente nunca deixe um receptor usar a estratégia do líder.
 
 ### Por que Strategy e não State
@@ -88,14 +100,15 @@ A escolha do tipo é **externa**: quem decide é a pessoa que envia (o perfil de
 - **Positivas:**
   - Um tipo novo de feedback é uma classe nova em `estrategias_envio.py` e uma linha em `escolher_estrategia`. O `FeedbackService` não muda (princípio aberto/fechado).
   - Cada estratégia é testada sozinha. O teste `test_trocar_a_estrategia_muda_o_envio_sem_mudar_o_contexto` usa o mesmo `FeedbackService` com duas estratégias.
-  - O back-end passa a atender o RF12 e o RF13: `POST /feedbacks` e `GET /feedbacks/destinatarios` funcionam para o receptor, que envia ao líder da própria equipe, identificado ou anônimo.
-  - O anonimato fica garantido em três lugares: na estratégia (`autor_id` `None`), no banco (`CHECK autor_conforme_anonimato`) e na resposta (`feedback_para_resposta`, que nunca devolve o autor de um anônimo).
+  - O RF12 e o RF13 já têm a regra de negócio pronta e testada no service (`EnvioColaboradorParaLider` e `EnvioAnonimoParaLider`). Quando o grupo decidir liberá-los, a mudança no back-end é uma linha no controller.
+  - O contrato da API não mudou: as mesmas rotas, os mesmos status e as mesmas mensagens de antes do padrão.
+  - O anonimato, quando for liberado, fica garantido em três lugares: na estratégia (`autor_id` `None`), no banco (`CHECK autor_conforme_anonimato`) e na resposta (`feedback_para_resposta`, que nunca devolve o autor de um anônimo).
 - **Negativas:**
   - Mais um arquivo e mais classes para entender um envio. Quem lê o `enviar` precisa abrir a estratégia para saber, por exemplo, se os pontos são obrigatórios.
-  - Mudança de contrato: o receptor recebia `403` em `POST /feedbacks` e `GET /feedbacks/destinatarios`. Agora recebe `201`/`200`, e destinatário inválido dá `400` com "Escolha o líder da sua equipe.". A mensagem "Só o publicador pode enviar feedbacks." deixou de existir.
+  - Há código e testes de duas estratégias que a API ainda não usa. É o preço de deixá-las prontas para depois do MVP.
 - **A observar:**
-  - O [ADR-006](ADR-006-perfil-da-conta.md) diz que, no MVP, "o colaborador não publica". Este ADR acrescenta só a **API** do RF12 e do RF13. Continua sem **tela**: a home do receptor ainda não tem o botão de enviar (pendência 3 da matriz de rastreabilidade). O grupo precisa confirmar no PR se a API entra já no MVP.
-  - O líder ainda não **lê** o que o colaborador enviou: `GET /feedbacks/recebidos` é só do receptor (RN11 de `envio-de-feedback.md`). Quando o líder puder receber, a consulta precisa aceitar o publicador.
+  - Liberar o RF12 e o RF13 depende de o grupo tirar o bloqueio do receptor, de uma tela de envio na home do receptor (pendência 3 da matriz de rastreabilidade) e das dúvidas 4 e 5 da análise dos artefatos (alcance do anonimato e quem vê os feedbacks).
+  - O líder também não **lê** feedbacks recebidos: `GET /feedbacks/recebidos` é só do receptor (RN11 de `envio-de-feedback.md`). Quando o líder puder receber, a consulta precisa aceitar o publicador.
   - Feedback anônimo não aparece em nenhuma lista de "enviados", porque o autor não é gravado. É o comportamento esperado pelo RNF04.
 
 ## Alternativas consideradas
