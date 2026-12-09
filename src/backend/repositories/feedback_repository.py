@@ -38,6 +38,29 @@ class FeedbackRepository:
         )
         return [{"id": usuario.id, "nome": usuario.nome} for usuario in colaboradores]
 
+    def listar_lider_do_colaborador(self, colaborador_id: int) -> list[dict]:
+        """O líder ativo da equipe dessa pessoa (id e nome), em uma lista.
+
+        A lista tem no máximo um item. Fica vazia quando a pessoa não tem
+        equipe, a equipe não tem líder, o líder está inativo ou a pessoa é o
+        próprio líder. É uma lista para ter o mesmo formato de
+        listar_colaboradores_da_equipe (as duas são usadas pelas estratégias
+        de envio, ADR-011).
+        """
+        equipe_do_colaborador = (
+            select(Usuario.equipe_id).where(Usuario.id == colaborador_id).scalar_subquery()
+        )
+        lider = self.sessao.scalar(
+            select(Usuario)
+            .join(Equipe, Equipe.lider_id == Usuario.id)
+            .where(
+                Equipe.id == equipe_do_colaborador,
+                Usuario.id != colaborador_id,
+                Usuario.ativo.is_(True),
+            )
+        )
+        return [] if lider is None else [{"id": lider.id, "nome": lider.nome}]
+
     def gravar(self, tipo, autor_id, destinatario_id, conteudo, anonimo, descricoes) -> dict:
         """Grava o feedback e os pontos de melhoria na mesma transação.
 

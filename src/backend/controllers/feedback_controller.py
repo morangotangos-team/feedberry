@@ -1,7 +1,10 @@
 """Controller dos feedbacks: recebe a requisição HTTP e monta a resposta.
 
 Rotas:
-- GET /feedbacks/destinatarios e POST /feedbacks: envio (issue #50).
+- GET /feedbacks/destinatarios e POST /feedbacks: envio (issue #50). Este
+  controller é o cliente do padrão Strategy (ADR-011): escolhe a estratégia
+  de envio pelo perfil da sessão e pelo `anonimo` do corpo, e a entrega ao
+  FeedbackService com definir_estrategia().
 - GET /feedbacks/enviados e GET /feedbacks/recebidos: consulta (issue #51).
 
 Não tem regra de negócio (fica em services/) nem acessa o banco (fica em
@@ -11,6 +14,7 @@ repositories/).
 from flask import Blueprint, g, jsonify, request
 
 from repositories.feedback_repository import FeedbackRepository
+from services.estrategias_envio import EstrategiaInvalida, PerfilSemEstrategia, escolher_estrategia
 from services.feedback_service import AcessoNegado, ErroDeValidacao, FeedbackService
 
 from .respostas import metodo_nao_permitido
@@ -27,8 +31,10 @@ def _servico() -> FeedbackService:
 @login_obrigatorio
 def listar_destinatarios():
     try:
-        destinatarios = _servico().listar_destinatarios(g.usuario)
-    except AcessoNegado as erro:
+        servico = _servico()
+        servico.definir_estrategia(escolher_estrategia(g.usuario["perfil"]))
+        destinatarios = servico.listar_destinatarios(g.usuario)
+    except (AcessoNegado, PerfilSemEstrategia) as erro:
         return jsonify(sucesso=False, mensagem=str(erro)), 403
     return jsonify(sucesso=True, destinatarios=destinatarios), 200
 
@@ -41,10 +47,13 @@ def enviar():
         return jsonify(sucesso=False, mensagem="Envie o feedback em JSON."), 400
 
     try:
-        feedback = _servico().enviar(g.usuario, dados)
-    except AcessoNegado as erro:
+        # Cliente do Strategy: cria a estratégia e entrega ao contexto.
+        servico = _servico()
+        servico.definir_estrategia(escolher_estrategia(g.usuario["perfil"], dados.get("anonimo")))
+        feedback = servico.enviar(g.usuario, dados)
+    except (AcessoNegado, PerfilSemEstrategia) as erro:
         return jsonify(sucesso=False, mensagem=str(erro)), 403
-    except ErroDeValidacao as erro:
+    except (ErroDeValidacao, EstrategiaInvalida) as erro:
         return jsonify(sucesso=False, mensagem=str(erro)), 400
 
     return jsonify(sucesso=True, feedback=feedback), 201
