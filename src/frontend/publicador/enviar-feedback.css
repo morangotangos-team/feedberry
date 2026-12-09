@@ -1,0 +1,41 @@
+/* Tela de envio de feedback do PUBLICADOR (issue #52).
+   Cores e fontes vêm de ../estilos/tokens.css; o layout vem do componente layout-home. */
+
+.envio{display:grid;gap:24px;max-width:680px}
+.envio h1,.envio__titulo{font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800}
+.envio__titulo{margin-bottom:20px}
+.envio__sub{margin:10px 0 0;color:var(--muted)}
+.envio__dica{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.envio__carregando{color:var(--muted);font-weight:600}
+
+/* campos */
+.campo{display:grid;gap:8px;min-width:0}
+fieldset.campo{border:0;margin:0;padding:0}
+.rotulo{font:700 1.05rem var(--display);display:block;padding:0}
+.campo__topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.campo__contador{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.envio select,.envio textarea,.envio input{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px}
+.envio textarea{resize:vertical;min-height:140px}
+.envio [aria-invalid=true]{border-color:var(--berry)}
+.campo__erro{color:var(--berry-ink);font-weight:600;font-size:.92rem;margin:0}
+.campo__erro:empty{display:none}
+
+/* pontos de melhoria */
+.pontos__lista{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:14px}
+.ponto{display:grid;gap:6px}
+.ponto__rotulo{font-weight:600;font-size:.92rem}
+.ponto__linha{display:flex;gap:8px;align-items:center}
+.ponto__linha input{flex:1;min-width:0}
+.ponto__linha .btn{flex:none}
+.pontos > .btn{justify-self:start}
+
+/* erro da API e ações */
+.envio__erro-api{color:var(--berry-ink);font-weight:600;margin:0}
+.envio__erro-api:empty{display:none}
+.envio__acoes{display:flex;gap:12px;flex-wrap:wrap}
+.envio__acoes .btn[disabled]{opacity:.7;cursor:wait;transform:none}
+
+@media (max-width:520px){
+  .ponto__linha{flex-direction:column;align-items:stretch}
+  .envio__acoes .btn{flex:1}
+}

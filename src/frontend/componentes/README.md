@@ -29,7 +29,7 @@ Ao criar um componente novo, adicione o `.css` dele ali.
 | `saudacao` | "Olá, {nome}!", texto, botões e morango com sementes | `saudacao({ nome, texto, acoes, sementes })` |
 | `secao` | Título de bloco com link opcional ("Ver todos") | `secao({ titulo, link, conteudo })` |
 | `card-resumo` | Número grande + rótulo; faixa de resumo | `cardResumo({ valor, rotulo })`, `blocoResumo(itens)` |
-| `card-feedback` | Card de feedback, modo enviado ou recebido (anônimo mostra "Anônimo") | `cardFeedback(f, { modo })`, `listaFeedbacks(lista, { modo, limite, vazio })` |
+| `card-feedback` | Card de feedback do MVP: nome, início da mensagem, data e quantidade de pontos de melhoria; modo enviado ou recebido (anônimo mostra "Anônimo") | `cardFeedback(f, { modo })`, `listaFeedbacks(lista, { modo, limite, vazio })` |
 | `card-meta-ponto` | Item com título, status e prazo (metas e pontos de melhoria) | `cardMetaPonto(item)`, `listaMetasPontos(itens, { vazio })` |
 | `lista-lembretes` | Lembretes por data | `listaLembretes(itens, { vazio })` |
 | `estado-vazio` | Mensagem quando a lista não tem itens | `estadoVazio({ titulo, texto, acao })` |
@@ -43,25 +43,27 @@ Os componentes `layout-home`, `saudacao`, `secao`, `avatar`, `berry` e `toast` n
 
 ### `cardFeedback(feedback, { modo })`
 
+O card recebe os campos **com os nomes da API** (issue #52) e mostra só o que o banco guarda.
+
 ```js
 import { cardFeedback } from '../componentes/card-feedback/card-feedback.js';
 
 cardFeedback({
   id: 2,
   autor: null,                      // anônimo: a API não deve enviar o autor
-  destinatario: { nome: 'Paula' },
-  tipo: 'ideia',                    // 'elogio' | 'construtivo' | 'ideia'
-  competencias: ['Colaboração'],
-  mensagem: 'Que tal fazer uma demonstração do protótipo?',
-  data: '2026-11-10',               // 'AAAA-MM-DD' ou data e hora
+  destinatario: { id: 7, nome: 'Paula' },
+  conteudo: 'Que tal fazer uma demonstração do protótipo?',
+  criado_em: '2026-11-10T14:30:00', // 'AAAA-MM-DD' ou data e hora
   anonimo: true,
-  agradecido: false,                // só no modo 'recebido'
+  pontos_melhoria: [{ id: 1, descricao: 'Apresentar o protótipo', status: 'ABERTO' }],
 }, { modo: 'recebido' });           // 'enviado' | 'recebido'
 ```
 
 - `modo: 'enviado'` → "Para {destinatário}" (e "enviado como anônimo" se `anonimo`).
-- `modo: 'recebido'` → "De {autor}" e botão **Agradecer** (`data-acao="agradecer"`, `data-id`). Se `anonimo`, mostra **"Anônimo"** com avatar neutro e **não lê** o autor.
-- `listaFeedbacks` ordena do mais novo para o mais antigo e mostra 4 por padrão (`limite: null` mostra todos).
+- `modo: 'recebido'` → "De {autor}". Se `anonimo`, mostra **"Anônimo"** com avatar neutro e **não lê** o autor.
+- O card mostra o **início da mensagem** (até 160 caracteres, cortando no fim de uma palavra), a **data relativa** ("há 2 dias") e a **quantidade de pontos de melhoria** ("1 ponto de melhoria", "2 pontos de melhoria").
+- O card **não** tem tipo (elogio, construtivo, ideia), competências nem botão Agradecer: o banco não guarda essas informações.
+- `listaFeedbacks` ordena por `criado_em`, do mais novo para o mais antigo, e mostra 4 por padrão (`limite: null` mostra todos).
 
 ### `cardMetaPonto({ titulo, status, prazo, subtitulo })`
 
@@ -76,7 +78,8 @@ Cada item: `{ id, titulo, subtitulo?, data: 'AAAA-MM-DD' }`. Mostra a data em um
 ```js
 menu([
   { id: 'painel', rotulo: 'Painel', icone: '🏡', href: 'home.html' },
-  { id: 'enviar', rotulo: 'Enviar', icone: '✍️', href: '#' },   // '#' = tela ainda não existe
+  { id: 'enviar', rotulo: 'Enviar', icone: '✍️', href: 'enviar-feedback.html' },
+  { id: 'enviados', rotulo: 'Enviados', icone: '🚀', href: '#' },   // '#' = tela ainda não existe
 ], { atual: 'painel' });
 ```
 

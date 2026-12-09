@@ -15,15 +15,21 @@ import { dataRelativa } from '../utils/datas.js';
 export const usuario = { id: 2, nome: 'Paula', papel: 'Desenvolvedora' };
 
 /**
- * Feedbacks que o usuário recebeu (UC09, UC10).
- * tipo: 'elogio' | 'construtivo' | 'ideia'
+ * Feedbacks que o usuário recebeu (UC09, UC10), no formato da API (issue #52):
+ * conteudo, criado_em, autor, anonimo e pontos_melhoria [{ id, descricao, status }].
+ * A home do receptor usa estes dados até a issue #53 ligar a tela à API.
  */
 export const feedbacksRecebidos = [
-  { id: 1, autor: { nome: 'Fernando' }, tipo: 'elogio',      competencias: ['Entrega', 'Criatividade'], mensagem: 'Sua proposta de tela inicial ficou linda e muito clara. Parabéns pelo capricho!', data: dataRelativa(-1), anonimo: false, agradecido: false },
-  { id: 2, autor: null,                 tipo: 'ideia',       competencias: ['Colaboração'],             mensagem: 'Que tal fazer uma demonstração rápida do seu protótipo para o time todo? Todo mundo ia aprender com o seu processo.', data: dataRelativa(-2), anonimo: true,  agradecido: false },
-  { id: 3, autor: { nome: 'Samara' },   tipo: 'construtivo', competencias: ['Comunicação'],             mensagem: 'Nas últimas revisões, compartilhar a tela antes da reunião ajudaria a gente a acompanhar melhor o que você mostra.', data: dataRelativa(-4), anonimo: false, agradecido: true },
-  { id: 4, autor: { nome: 'Matheus' },  tipo: 'elogio',      competencias: ['Autonomia'],               mensagem: 'Valeu por resolver o problema do layout sem precisar de ninguém. Aprendi bastante olhando a sua solução.', data: dataRelativa(-7), anonimo: false, agradecido: true },
-  { id: 5, autor: { nome: 'Enzo' },     tipo: 'ideia',       competencias: ['Criatividade'],            mensagem: 'Podemos pensar em um mural de conquistas da equipe na página inicial. Combina com o seu estilo!', data: dataRelativa(-10), anonimo: false, agradecido: false },
+  { id: 1, autor: { nome: 'Fernando' }, conteudo: 'Sua proposta de tela inicial ficou linda e muito clara. Parabéns pelo capricho!', criado_em: dataRelativa(-1), anonimo: false,
+    pontos_melhoria: [{ id: 1, descricao: 'Compartilhar a tela antes das reuniões', status: 'EM_ANDAMENTO' }] },
+  { id: 2, autor: null, conteudo: 'Que tal fazer uma demonstração rápida do seu protótipo para o time todo? Todo mundo ia aprender com o seu processo.', criado_em: dataRelativa(-2), anonimo: true,
+    pontos_melhoria: [{ id: 2, descricao: 'Apresentar o protótipo para o time', status: 'ABERTO' }] },
+  { id: 3, autor: { nome: 'Samara' }, conteudo: 'Nas últimas revisões, compartilhar a tela antes da reunião ajudaria a gente a acompanhar melhor o que você mostra.', criado_em: dataRelativa(-4), anonimo: false,
+    pontos_melhoria: [{ id: 3, descricao: 'Avisar mudanças de prazo com antecedência', status: 'ABERTO' }, { id: 4, descricao: 'Escrever descrições nos pull requests', status: 'CONCLUIDO' }] },
+  { id: 4, autor: { nome: 'Matheus' }, conteudo: 'Valeu por resolver o problema do layout sem precisar de ninguém. Aprendi bastante olhando a sua solução.', criado_em: dataRelativa(-7), anonimo: false,
+    pontos_melhoria: [{ id: 5, descricao: 'Documentar a solução do layout', status: 'ABERTO' }] },
+  { id: 5, autor: { nome: 'Enzo' }, conteudo: 'Podemos pensar em um mural de conquistas da equipe na página inicial. Combina com o seu estilo!', criado_em: dataRelativa(-10), anonimo: false,
+    pontos_melhoria: [{ id: 6, descricao: 'Esboçar o mural de conquistas', status: 'ABERTO' }] },
 ];
 
 /**
