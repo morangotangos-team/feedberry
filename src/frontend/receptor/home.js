@@ -13,11 +13,15 @@ import { listaMetasPontos } from '../componentes/card-meta-ponto/card-meta-ponto
 import { mostrarToast } from '../componentes/toast/toast.js';
 import { plural } from '../utils/plural.js';
 import { usuario as usuarioExemplo, feedbacksRecebidos, metas, pontosMelhoria, lembretes } from './dados-mock.js';
-import { usuarioLogado } from '../servicos/auth.js';
+import { obterUsuarioLogado } from '../servicos/auth.js';
 
-/* Quem entrou pelo login (identidade devolvida pela API). Sem login, ficam os dados de exemplo. */
-const logado = usuarioLogado();
-const usuario = logado ? { ...usuarioExemplo, nome: logado.nome, papel: 'Receptor' } : usuarioExemplo;
+const PERFIL = 'receptor';
+/* Caminhos a partir de receptor/home.html. */
+const LOGIN = '../index.html';
+const HOME_DE_CADA_PERFIL = { publicador: '../publicador/home.html', receptor: 'home.html' };
+
+/* Quem entrou, confirmado pelo servidor antes de montar a tela (issue #43). */
+let usuario = null;
 
 /* Telas deste perfil. href "#" = tela que será criada em outra issue
    (o clique mostra "Tela em construção"). Troque pelo caminho real quando existir. */
@@ -91,17 +95,44 @@ function desenhar() {
   atualizarConteudo(raiz, montarConteudo());
 }
 
-raiz.innerHTML = layoutHome({ usuario, itensMenu: ITENS_MENU, paginaAtual: 'painel', homeHref: ROTAS.painel });
-desenhar();
-ativarLayoutHome(raiz);
-
-raiz.addEventListener('click', (evento) => {
-  const botao = evento.target.closest('[data-acao="agradecer"]');
-  if (!botao) return;
-  const feedback = feedbacksRecebidos.find((f) => String(f.id) === botao.dataset.id);
-  if (!feedback) return;
-  // TODO(back-end): registrar o agradecimento na API; só então marcar como agradecido.
-  feedback.agradecido = true;
+/* Monta a tela com o nome real de quem entrou. Só roda depois da resposta do servidor. */
+function montarTela(logado) {
+  usuario = { ...usuarioExemplo, nome: logado.nome, papel: 'Receptor' };
+  raiz.innerHTML = layoutHome({ usuario, itensMenu: ITENS_MENU, paginaAtual: 'painel', homeHref: ROTAS.painel });
   desenhar();
-  mostrarToast('Agradecimento enviado');
-});
+  ativarLayoutHome(raiz);
+
+  raiz.addEventListener('click', (evento) => {
+    const botao = evento.target.closest('[data-acao="agradecer"]');
+    if (!botao) return;
+    const feedback = feedbacksRecebidos.find((f) => String(f.id) === botao.dataset.id);
+    if (!feedback) return;
+    // TODO(back-end): registrar o agradecimento na API; só então marcar como agradecido.
+    feedback.agradecido = true;
+    desenhar();
+    mostrarToast('Agradecimento enviado');
+  });
+}
+
+/* Confere a sessão no servidor antes de mostrar qualquer coisa da home (issue #43).
+   replace (e não assign) para o Voltar do navegador não voltar para cá. */
+async function iniciar() {
+  let logado;
+  try {
+    logado = await obterUsuarioLogado();
+  } catch {
+    location.replace(LOGIN); // sem conexão: não dá para confirmar quem entrou
+    return;
+  }
+  if (!logado) {
+    location.replace(`${LOGIN}?sessao=expirada`);
+    return;
+  }
+  if (logado.perfil !== PERFIL) {
+    location.replace(HOME_DE_CADA_PERFIL[logado.perfil] ?? LOGIN);
+    return;
+  }
+  montarTela(logado);
+}
+
+iniciar();
