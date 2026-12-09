@@ -79,7 +79,7 @@ Aparecem em vermelho, acima do botão **Enviar**. **Nada do que você digitou se
 | Situação | Mensagem (exemplo) | O que fazer |
 | --- | --- | --- |
 | O servidor recusou os dados (ex.: o colaborador não está mais na sua equipe) | A mensagem explica o motivo, por exemplo "Escolha um colaborador da sua equipe." | Siga o que a mensagem diz. Se a pessoa saiu da equipe, recarregue a página para atualizar a lista. |
-| Você não tem permissão para enviar | Este perfil não pode enviar feedbacks. | Confirme que entrou pelo **Acesso do publicador** com a sua conta de líder. |
+| Você não tem permissão para enviar | Só o publicador pode enviar feedbacks. | Confirme que entrou pelo **Acesso do publicador** com a sua conta de líder. |
 | Sem internet ou servidor fora do ar | Não foi possível conectar ao FeedBerry. Verifique sua conexão. | Confira a conexão e clique em **Enviar** de novo. |
 | Falha inesperada | Não foi possível concluir agora. Tente novamente em instantes. | Espere um pouco e tente de novo. Se continuar, avise quem cuida do FeedBerry. |
 | Sessão expirada | Sua sessão expirou. Entre novamente. (na tela de login) | Entre de novo. O feedback que estava sendo escrito **não** fica salvo: será preciso escrevê-lo outra vez. |
