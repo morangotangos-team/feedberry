@@ -6,8 +6,4 @@
 .card-feedback__anonimo{font-size:.82rem;color:var(--muted)}
 .card-feedback p{margin:6px 0 12px;overflow-wrap:anywhere}
 .card-feedback footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.card-feedback__ok{margin-left:auto;color:var(--leaf);font-weight:600;font-size:.88rem}
-.card-feedback footer .btn{margin-left:auto}
-.chip--elogio{--c:var(--elogio)}
-.chip--construtivo{--c:var(--construtivo)}
-.chip--ideia{--c:var(--ideia)}
+.card-feedback__pontos{color:var(--muted);font-size:.88rem;font-weight:600}

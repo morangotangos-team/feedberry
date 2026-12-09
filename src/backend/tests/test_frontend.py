@@ -140,3 +140,122 @@ def test_login_js_mostra_o_aviso_e_leva_quem_ja_tem_sessao():
     # a caixa só aparece depois de conferir a sessão (sem o formulário piscar)
     assert "setAttribute('aria-busy', 'true')" in codigo
     assert codigo.count("removeAttribute('aria-busy')") == 2
+
+
+# ---------- tela de envio de feedback (issue #52) ----------
+# As páginas de /publicador/ pedem sessão (#42), então os testes leem os arquivos
+# direto do disco, como os da #43.
+
+
+def _todos_os_js():
+    return sorted(PASTA_FRONTEND.rglob("*.js"))
+
+
+@pytest.mark.parametrize(
+    "caminho", ["/publicador/enviar-feedback.html", "/publicador/enviar-feedback.js", "/publicador/enviar-feedback.css"]
+)
+def test_tela_de_envio_sem_sessao_redireciona_para_o_login(client, caminho):
+    resposta = client.get(caminho)
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/"
+
+
+def test_formulario_de_envio_usa_post():
+    # Como no login (#36): se o JavaScript falhar, nada do que foi digitado vai para a URL.
+    html = _ler_do_front("publicador/enviar-feedback.html")
+    formularios = re.findall(r"<form\b[^>]*>", html)
+
+    assert len(formularios) == 1
+    assert re.search(r'\bmethod="post"', formularios[0], re.IGNORECASE)
+    assert "novalidate" in formularios[0]
+
+
+def test_formulario_de_envio_tem_rotulos_e_area_de_erro_acessiveis():
+    html = _ler_do_front("publicador/enviar-feedback.html")
+
+    for campo in ("campo-destinatario", "campo-conteudo"):
+        assert f'<label class="rotulo" for="{campo}">' in html
+    assert "<legend" in html  # pontos de melhoria agrupados em um fieldset
+    assert re.search(r'<p class="envio__erro-api" role="alert" data-erro-api></p>', html)
+    assert 'maxlength="2000"' in html
+    assert ">0/2000<" in html
+    assert 'href="home.html"' in html  # Cancelar volta para a home
+
+
+def test_tela_de_envio_segue_a_protecao_das_homes():
+    codigo = _ler_do_front("publicador/enviar-feedback.js")
+
+    assert "obterUsuarioLogado()" in codigo
+    assert "sessao=expirada" not in codigo  # sem sessão ao abrir: pode ser quem nunca entrou
+    assert "location.replace(LOGIN)" in codigo
+    assert "paginaAtual: 'enviar'" in codigo  # item Enviar ativo no menu
+
+
+def test_tela_de_envio_tem_os_limites_do_back_end():
+    codigo = _ler_do_front("publicador/enviar-feedback.js")
+
+    assert "conteudo: 2000" in codigo
+    assert "pontoMelhoria: 300" in codigo
+    assert "minPontos: 1" in codigo
+    assert "maxPontos: 10" in codigo
+
+
+def test_tela_de_envio_evita_envio_duplo_e_escapa_o_texto_da_api():
+    codigo = _ler_do_front("publicador/enviar-feedback.js")
+
+    assert "if (enviando) return;" in codigo
+    assert "'Enviando...'" in codigo
+    assert "escaparHtml(d.nome)" in codigo
+    assert "Feedback enviado para ${nome}." in codigo
+
+
+def test_servico_de_feedback_usa_as_rotas_do_contrato():
+    codigo = _ler_do_front("servicos/feedback.js")
+
+    assert "from './api.js'" in codigo
+    assert "'/feedbacks/destinatarios'" in codigo
+    assert "'/feedbacks'" in codigo
+    assert "/feedbacks/enviados?" in codigo
+    for campo in ("destinatario_id", "conteudo", "pontos_melhoria"):
+        assert campo in codigo
+
+
+def test_nenhum_fetch_fora_de_servicos_api_js():
+    com_fetch = [
+        str(arquivo.relative_to(PASTA_FRONTEND))
+        for arquivo in _todos_os_js()
+        if re.search(r"\bfetch\(", arquivo.read_text(encoding="utf-8"))
+    ]
+
+    assert [c.replace("\\", "/") for c in com_fetch] == ["servicos/api.js"]
+
+
+def test_publicador_nao_importa_de_receptor():
+    for arquivo in (PASTA_FRONTEND / "publicador").glob("*.js"):
+        assert "receptor/" not in "\n".join(
+            linha for linha in arquivo.read_text(encoding="utf-8").splitlines() if linha.startswith("import")
+        ), arquivo.name
+
+
+def test_home_do_publicador_usa_a_tela_de_envio_e_os_enviados_da_api():
+    home = _ler_do_front("publicador/home.js")
+    mock = _ler_do_front("publicador/dados-mock.js")
+
+    assert "enviar: 'enviar-feedback.html'" in home
+    assert "listarEnviados({ limite: 4 })" in home
+    assert "resumo.pontos_melhoria_em_aberto" in home
+    assert "feedbacksEnviados" not in home
+    assert "feedbacksEnviados" not in mock
+
+
+def test_card_de_feedback_do_mvp_nao_mostra_tipo_competencias_nem_agradecer():
+    js = _ler_do_front("componentes/card-feedback/card-feedback.js")
+    css = _ler_do_front("componentes/card-feedback/card-feedback.css")
+
+    for removido in ("TIPOS", "competencias", "agradecer", "Agradecer", "feedback.tipo"):
+        assert removido not in js
+    assert "chip--" not in css
+    for campo in ("conteudo", "criado_em", "pontos_melhoria"):
+        assert f"feedback.{campo}" in js
+    assert "ponto de melhoria" in js

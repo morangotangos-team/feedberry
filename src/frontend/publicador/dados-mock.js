@@ -1,5 +1,6 @@
 /* ==========================================================================
    Dados de exemplo da home do PUBLICADOR (issue #15). Nada aqui vem do back-end.
+   Os feedbacks enviados e o resumo já vêm da API (servicos/feedback.js, issue #52).
    Quando a API existir, troque este arquivo por chamadas de rede que devolvam
    dados NESTE MESMO FORMATO — a home.js não precisa mudar.
 
@@ -10,18 +11,6 @@ import { dataRelativa } from '../utils/datas.js';
 
 /** Quem está logado. */
 export const usuario = { id: 1, nome: 'Fernando', papel: 'Gerente de Projetos' };
-
-/**
- * Feedbacks que o usuário enviou (UC10).
- * tipo: 'elogio' | 'construtivo' | 'ideia'
- */
-export const feedbacksEnviados = [
-  { id: 1, destinatario: { nome: 'Paula' },   tipo: 'elogio',      competencias: ['Entrega', 'Criatividade'], mensagem: 'Sua proposta de tela inicial ficou linda e muito clara. Parabéns pelo capricho!', data: dataRelativa(-1), anonimo: false },
-  { id: 2, destinatario: { nome: 'Enzo' },    tipo: 'construtivo', competencias: ['Comunicação'],             mensagem: 'Seus commits estão ótimos, mas faltam descrições nos pull requests. Isso ajudaria a revisão.', data: dataRelativa(-4), anonimo: false },
-  { id: 3, destinatario: { nome: 'Samara' },  tipo: 'ideia',       competencias: ['Colaboração'],             mensagem: 'Que tal apresentar a sua solução de testes para o time na próxima sprint? Pode ajudar muita gente.', data: dataRelativa(-6), anonimo: false },
-  { id: 4, destinatario: { nome: 'Aimê' },    tipo: 'elogio',      competencias: ['Autonomia'],               mensagem: 'Gostei de como você conduziu a decisão sobre a arquitetura da API sem precisar de ajuda.', data: dataRelativa(-9), anonimo: false },
-  { id: 5, destinatario: { nome: 'Matheus' }, tipo: 'elogio',      competencias: ['Entrega'],                 mensagem: 'A organização do backlog ficou excelente. Dá para saber exatamente o que vem a seguir.', data: dataRelativa(-12), anonimo: false },
-];
 
 /** Retornos agendados e lembretes de acompanhamento (UC06, UC14). */
 export const retornosAgendados = [
