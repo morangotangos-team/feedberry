@@ -1,0 +1,30 @@
+/* Modal do detalhe do feedback (issue #53). Cores vêm de estilos/tokens.css. */
+.detalhe-dialogo{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:28px;background:var(--surface);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.detalhe-dialogo::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent)}
+html:has(.detalhe-dialogo[open]){overflow:hidden}
+
+.detalhe-feedback{padding:28px clamp(18px,4vw,32px) 32px;display:grid;gap:24px}
+.detalhe-feedback__topo{display:flex;align-items:center;gap:14px}
+.detalhe-feedback__quem{flex:1;min-width:0}
+.detalhe-feedback__quem h2{font-size:1.4rem;overflow-wrap:anywhere}
+.detalhe-feedback__data{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.detalhe-feedback__fechar{flex:none;align-self:flex-start}
+
+.detalhe-feedback__bloco h3{font-size:1.05rem;margin-bottom:10px}
+.detalhe-feedback__quantidade{color:var(--muted);font:600 .9rem var(--body)}
+.detalhe-feedback__mensagem{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+
+.detalhe-feedback__pontos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.detalhe-feedback__ponto{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.detalhe-feedback__ponto .chip{flex:none;white-space:nowrap}
+.detalhe-feedback__sem-pontos{margin:0;color:var(--muted)}
+
+.detalhe-feedback__status{--c:var(--muted)}
+.detalhe-feedback__status--aberto{--c:var(--status-aberto)}
+.detalhe-feedback__status--em-andamento{--c:var(--status-andamento)}
+.detalhe-feedback__status--concluido{--c:var(--status-concluido)}
+
+@media (max-width:520px){
+  .detalhe-feedback .avatar--lg{width:48px;height:48px;font-size:1.2rem}
+  .detalhe-feedback__ponto{flex-direction:column;gap:6px}
+}
