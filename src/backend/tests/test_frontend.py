@@ -114,8 +114,8 @@ def test_home_so_monta_a_tela_depois_de_confirmar_a_sessao(caminho):
     codigo = _ler_do_front(caminho)
 
     assert "obterUsuarioLogado()" in codigo
-    assert "sessao=expirada" in codigo
-    assert "location.replace(" in codigo  # o Voltar não reabre a home
+    assert "sessao=expirada" not in codigo  # sem sessão ao abrir: pode ser quem nunca entrou
+    assert "location.replace(LOGIN)" in codigo  # o Voltar não reabre a home
     assert "usuarioLogado" not in codigo  # leitura antiga do navegador
 
 
@@ -137,3 +137,6 @@ def test_login_js_mostra_o_aviso_e_leva_quem_ja_tem_sessao():
 
     assert "'Sua sessão expirou. Entre novamente.'" in codigo
     assert "obterUsuarioLogado()" in codigo
+    # a caixa só aparece depois de conferir a sessão (sem o formulário piscar)
+    assert "setAttribute('aria-busy', 'true')" in codigo
+    assert codigo.count("removeAttribute('aria-busy')") == 2
