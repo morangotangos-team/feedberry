@@ -131,13 +131,21 @@ if (new URLSearchParams(location.search).get('sessao') === 'expirada') {
 }
 
 // Quem já tem sessão vai direto para a home do perfil. Sem sessão (ou sem conexão), fica no formulário.
+// A caixa fica escondida (aria-busy) até a resposta, para o formulário não piscar antes do redirecionamento.
+const caixa = document.querySelector('.login__caixa');
+caixa.setAttribute('aria-busy', 'true');
 obterUsuarioLogado()
   .then((usuario) => {
     const home = usuario && PERFIS[usuario.perfil]?.home;
-    if (home) location.replace(home);
+    if (home) {
+      location.replace(home);
+      return;
+    }
+    caixa.removeAttribute('aria-busy');
   })
   .catch(() => {
     /* sem conexão: o formulário continua, e o envio mostra a mensagem de erro */
+    caixa.removeAttribute('aria-busy');
   });
 
 document.querySelectorAll('form[data-perfil]').forEach((form) => {
