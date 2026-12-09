@@ -4,14 +4,16 @@
    - mostra/oculta a senha;
    - valida e-mail e senha no navegador, com as mesmas regras do back-end;
    - envia as credenciais para POST /auth/login e, se der certo, leva para a
-     home do perfil devolvido pela API.
+     home do perfil devolvido pela API;
+   - quem já tem sessão vai direto para a home; com ?sessao=expirada, mostra o aviso
+     (issue #43).
    ========================================================================== */
 import { berry, berrySprite } from '../componentes/berry/berry.js';
 import { marca } from '../componentes/cabecalho/cabecalho.js';
 import { mostrarToast } from '../componentes/toast/toast.js';
 import { alternarTema, atualizarBotoesTema } from '../utils/tema.js';
 import { validarLogin } from '../utils/validacao.js';
-import { login } from '../servicos/auth.js';
+import { login, obterUsuarioLogado } from '../servicos/auth.js';
 
 const PERFIS = {
   publicador: { titulo: 'Acesso do publicador', home: 'publicador/home.html' },
@@ -101,7 +103,7 @@ function mostrarErro(form, mensagem, campo) {
 /* ---------- envio para a API ---------- */
 /**
  * Envia as credenciais para POST /auth/login.
- * Sucesso: guarda a identidade devolvida e leva para a home do perfil.
+ * Sucesso: leva para a home do perfil devolvido pela API.
  * Falha: mostra a mensagem devolvida pela API (ou uma mensagem de conexão).
  *
  * @param {HTMLFormElement} form
@@ -114,7 +116,7 @@ async function aoEnviarLogin(form, { perfil, email, senha, lembrar }) {
   botao.textContent = 'Entrando...';
   try {
     const usuario = await login(email, senha, perfil, { lembrar });
-    location.assign(PERFIS[usuario.perfil].home);
+    location.replace(PERFIS[usuario.perfil].home); // replace: o Voltar não cai de novo no login
   } catch (erro) {
     if (erro.status === 401) form.elements.senha.value = ''; // credenciais inválidas: limpa a senha
     mostrarErro(form, erro.message, erro.status === 401 ? 'senha' : undefined);
@@ -122,6 +124,29 @@ async function aoEnviarLogin(form, { perfil, email, senha, lembrar }) {
     botao.textContent = textoOriginal;
   }
 }
+
+/* ---------- sessão: aviso de expirada e entrada direta ---------- */
+if (new URLSearchParams(location.search).get('sessao') === 'expirada') {
+  document.querySelector('[data-aviso]').textContent = 'Sua sessão expirou. Entre novamente.';
+}
+
+// Quem já tem sessão vai direto para a home do perfil. Sem sessão (ou sem conexão), fica no formulário.
+// A caixa fica escondida (aria-busy) até a resposta, para o formulário não piscar antes do redirecionamento.
+const caixa = document.querySelector('.login__caixa');
+caixa.setAttribute('aria-busy', 'true');
+obterUsuarioLogado()
+  .then((usuario) => {
+    const home = usuario && PERFIS[usuario.perfil]?.home;
+    if (home) {
+      location.replace(home);
+      return;
+    }
+    caixa.removeAttribute('aria-busy');
+  })
+  .catch(() => {
+    /* sem conexão: o formulário continua, e o envio mostra a mensagem de erro */
+    caixa.removeAttribute('aria-busy');
+  });
 
 document.querySelectorAll('form[data-perfil]').forEach((form) => {
   form.addEventListener('input', () => limparErro(form));

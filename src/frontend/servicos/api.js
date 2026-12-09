@@ -20,6 +20,11 @@ export class ErroDeApi extends Error {
 const SEM_CONEXAO = 'Não foi possível conectar ao FeedBerry. Verifique sua conexão.';
 const GRANDE_DEMAIS = 'Os dados enviados são grandes demais.';
 const ERRO_GENERICO = 'Não foi possível concluir agora. Tente novamente em instantes.';
+const SESSAO_EXPIRADA = 'Sua sessão expirou. Entre novamente.';
+
+/* Estas rotas tratam o 401 na própria tela: senha errada no login e "sem sessão"
+   ao abrir a tela de login. Nas demais, um 401 quer dizer sessão expirada (issue #43). */
+const CAMINHOS_SEM_REDIRECIONAMENTO_401 = ['/auth/login', '/auth/me'];
 
 /** Lê o corpo como JSON só quando o servidor disse que é JSON. */
 async function lerJson(resposta) {
@@ -35,9 +40,11 @@ async function lerJson(resposta) {
 /**
  * Faz uma requisição à API, na mesma origem da página (ADR-005).
  *
+ * Um 401 fora do login e de /auth/me leva para a tela de login com o aviso de sessão expirada.
+ *
  * @param {string} caminho  ex.: '/auth/login'
  * @param {{ metodo?: string, corpo?: object }} [opcoes]
- * @returns {Promise<object>} o JSON da resposta de sucesso
+ * @returns {Promise<object | null>} o JSON da resposta de sucesso; null quando não há corpo (204)
  * @throws {ErroDeApi}
  */
 export async function requisitar(caminho, { metodo = 'GET', corpo } = {}) {
@@ -50,6 +57,13 @@ export async function requisitar(caminho, { metodo = 'GET', corpo } = {}) {
     });
   } catch {
     throw new ErroDeApi(SEM_CONEXAO, 0);
+  }
+
+  if (resposta.status === 204) return null; // ex.: POST /auth/logout não devolve corpo
+
+  if (resposta.status === 401 && !CAMINHOS_SEM_REDIRECIONAMENTO_401.includes(caminho)) {
+    location.replace(new URL('../index.html?sessao=expirada', location.href).href);
+    throw new ErroDeApi(SESSAO_EXPIRADA, 401);
   }
 
   const json = await lerJson(resposta);
