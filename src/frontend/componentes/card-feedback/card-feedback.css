@@ -7,3 +7,4 @@
 .card-feedback p{margin:6px 0 12px;overflow-wrap:anywhere}
 .card-feedback footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .card-feedback__pontos{color:var(--muted);font-size:.88rem;font-weight:600}
+.card-feedback__ver{margin-left:auto}

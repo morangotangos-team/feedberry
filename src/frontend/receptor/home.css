@@ -1,4 +1,6 @@
 /* Estilos exclusivos da home do RECEPTOR.
    Cores e fontes vêm de ../estilos/tokens.css; o resto vem dos componentes.
-   Hoje todo o visual desta home vem dos componentes compartilhados; use este
-   arquivo apenas para o que for só do receptor. */
+   Use este arquivo apenas para o que for só do receptor. */
+
+/* "Carregando feedbacks recebidos..." enquanto a API responde (issue #53). */
+.carregando{margin:0;padding:24px 0;color:var(--muted);font-weight:600}

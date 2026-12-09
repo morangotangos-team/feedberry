@@ -259,3 +259,109 @@ def test_card_de_feedback_do_mvp_nao_mostra_tipo_competencias_nem_agradecer():
     for campo in ("conteudo", "criado_em", "pontos_melhoria"):
         assert f"feedback.{campo}" in js
     assert "ponto de melhoria" in js
+
+
+# ---------- feedbacks recebidos na home do receptor (issue #53) ----------
+# Também leem os arquivos direto do disco: as páginas de /receptor/ pedem sessão (#42).
+
+
+def test_servico_de_feedback_lista_os_recebidos_pela_rota_do_contrato():
+    codigo = _ler_do_front("servicos/feedback.js")
+
+    assert "export async function listarRecebidos({ limite = 4 } = {})" in codigo
+    assert "/feedbacks/recebidos?" in codigo
+    assert "pontos_melhoria_em_aberto" in codigo
+
+
+def test_receptor_nao_importa_de_publicador():
+    for arquivo in (PASTA_FRONTEND / "receptor").glob("*.js"):
+        assert "publicador/" not in "\n".join(
+            linha for linha in arquivo.read_text(encoding="utf-8").splitlines() if linha.startswith("import")
+        ), arquivo.name
+
+
+def test_home_do_receptor_usa_os_recebidos_da_api():
+    home = _ler_do_front("receptor/home.js")
+    mock = _ler_do_front("receptor/dados-mock.js")
+
+    assert "listarRecebidos({ limite: 4 })" in home
+    assert "resumo.pontos_melhoria_em_aberto" in home
+    assert "valor: resumo ? total" in home  # "recebidos" do resumo vem de resumo.total
+    # recebidos e pontos de melhoria saíram dos dados de exemplo; metas e lembretes ficaram
+    for removido in ("feedbacksRecebidos", "pontosMelhoria"):
+        assert removido not in home
+        assert removido not in mock
+    for ficou in ("export const metas", "export const lembretes"):
+        assert ficou in mock
+    assert "agradecer" not in home  # o card do MVP não tem mais Agradecer (#52)
+
+
+def test_home_do_receptor_tem_carregando_erro_e_estado_vazio():
+    home = _ler_do_front("receptor/home.js")
+
+    assert '<p class="carregando" role="status">Carregando feedbacks recebidos...</p>' in home
+    assert '<div role="alert">' in home
+    assert "'Não foi possível carregar os feedbacks recebidos'" in home
+    assert "'Você ainda não recebeu feedbacks'" in home
+    assert "'Quando o seu líder enviar, eles aparecem aqui.'" in home
+    assert "if (erro.status === 401) return;" in home  # a API já levou para o login
+    assert ".carregando{" in _ler_do_front("receptor/home.css")
+
+
+def test_home_do_receptor_abre_o_detalhe_pelo_botao_do_card():
+    home = _ler_do_front("receptor/home.js")
+    card = _ler_do_front("componentes/card-feedback/card-feedback.js")
+
+    assert "verDetalhe: true" in home
+    assert "[data-acao=\"ver-feedback\"]" in home
+    assert "abrirDetalheFeedback(feedback, { modo: 'recebido', origem: botao })" in home
+    # o botão é um <button> de verdade (abre pelo teclado) e só aparece quando pedido
+    assert "verDetalhe = false" in card
+    assert '<button class="btn ghost sm card-feedback__ver" type="button" data-acao="ver-feedback"' in card
+    assert 'aria-haspopup="dialog"' in card
+
+
+def test_status_dos_pontos_e_traduzido_em_um_so_lugar():
+    status = _ler_do_front("utils/status.js")
+
+    assert "ABERTO: 'Em aberto'" in status
+    assert "EM_ANDAMENTO: 'Em andamento'" in status
+    assert "CONCLUIDO: 'Concluído'" in status
+    # nenhum outro arquivo monta a sua própria tabela de tradução dos valores da API
+    for arquivo in _todos_os_js():
+        if arquivo.name == "status.js":
+            continue
+        codigo = arquivo.read_text(encoding="utf-8")
+        assert not re.search(r"\b(ABERTO|EM_ANDAMENTO|CONCLUIDO)\s*:", codigo), arquivo.name
+
+
+def test_detalhe_do_feedback_e_um_dialog_acessivel():
+    js = _ler_do_front("componentes/detalhe-feedback/detalhe-feedback.js")
+
+    assert "document.createElement('dialog')" in js
+    assert ".showModal()" in js  # modal: o foco fica dentro dele
+    assert "setAttribute('aria-labelledby', ID_TITULO)" in js
+    assert 'data-acao="fechar-detalhe"' in js and ">Fechar</button>" in js
+    assert "addEventListener('close'" in js  # Esc e Fechar passam pelo evento close
+    assert "origem.focus()" in js  # o foco volta para o card
+
+
+def test_detalhe_do_feedback_nao_testa_o_perfil_e_escapa_o_texto():
+    js = _ler_do_front("componentes/detalhe-feedback/detalhe-feedback.js")
+
+    for proibido in (".perfil", "perfil ===", "perfil !==", "'receptor'", "'publicador'", "fetch(", "servicos/"):
+        assert proibido not in js
+    for campo in ("feedback.conteudo", "ponto.descricao", "titulo", "dataCompleta(feedback.criado_em)"):
+        assert f"escaparHtml({campo})" in js
+    assert "from '../../utils/status.js'" in js
+    # anônimo: nunca lê o autor (UC13)
+    assert "feedback.anonimo ? null : feedback.autor?.nome" in js
+    assert "'Feedback anônimo'" in js
+
+
+def test_detalhe_do_feedback_esta_no_css_e_no_readme_dos_componentes():
+    assert '@import url("./detalhe-feedback/detalhe-feedback.css");' in _ler_do_front("componentes/componentes.css")
+    readme = _ler_do_front("componentes/README.md")
+    assert "`detalhe-feedback`" in readme
+    assert "abrirDetalheFeedback" in readme
+    assert "status.js" in readme

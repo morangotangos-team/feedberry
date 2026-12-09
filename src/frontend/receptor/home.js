@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Home do RECEPTOR (issue #15) · só front-end, dados de dados-mock.js.
+   Home do RECEPTOR (issue #15). "Recebidos recentemente" e o resumo vêm da API
+   (issue #53); metas e lembretes ainda vêm de dados-mock.js. "Ver feedback" abre
+   o detalhe em um <dialog> na própria home (componentes/detalhe-feedback).
    Regra: este arquivo importa apenas de ../componentes, ../servicos, ../utils e do próprio
    dados-mock.js. Nunca da pasta de outro perfil.
    ========================================================================== */
@@ -8,12 +10,14 @@ import { saudacao } from '../componentes/saudacao/saudacao.js';
 import { blocoResumo } from '../componentes/card-resumo/card-resumo.js';
 import { secao } from '../componentes/secao/secao.js';
 import { listaFeedbacks } from '../componentes/card-feedback/card-feedback.js';
+import { abrirDetalheFeedback } from '../componentes/detalhe-feedback/detalhe-feedback.js';
+import { estadoVazio } from '../componentes/estado-vazio/estado-vazio.js';
 import { listaLembretes } from '../componentes/lista-lembretes/lista-lembretes.js';
 import { listaMetasPontos } from '../componentes/card-meta-ponto/card-meta-ponto.js';
-import { mostrarToast } from '../componentes/toast/toast.js';
 import { plural } from '../utils/plural.js';
-import { usuario as usuarioExemplo, feedbacksRecebidos, metas, pontosMelhoria, lembretes } from './dados-mock.js';
+import { usuario as usuarioExemplo, metas, lembretes } from './dados-mock.js';
 import { obterUsuarioLogado } from '../servicos/auth.js';
+import { listarRecebidos } from '../servicos/feedback.js';
 
 const PERFIL = 'receptor';
 /* Caminhos a partir de receptor/home.html. */
@@ -22,6 +26,10 @@ const HOME_DE_CADA_PERFIL = { publicador: '../publicador/home.html', receptor: '
 
 /* Quem entrou, confirmado pelo servidor antes de montar a tela (issue #43). */
 let usuario = null;
+
+/* Feedbacks recebidos (GET /feedbacks/recebidos, issue #53).
+   situacao: 'carregando' | 'pronto' | 'erro'. */
+let recebidos = { situacao: 'carregando', feedbacks: [], resumo: null, mensagem: '' };
 
 /* Telas deste perfil. href "#" = tela que será criada em outra issue
    (o clique mostra "Tela em construção"). Troque pelo caminho real quando existir. */
@@ -43,33 +51,49 @@ const ITENS_MENU = [
 
 const raiz = document.getElementById('raiz');
 
+/* Conteúdo do bloco "Recebidos recentemente": carregando, erro, vazio ou a lista. */
+function conteudoRecebidos() {
+  if (recebidos.situacao === 'carregando') {
+    return '<p class="carregando" role="status">Carregando feedbacks recebidos...</p>';
+  }
+  if (recebidos.situacao === 'erro') {
+    return `<div role="alert">${estadoVazio({ titulo: 'Não foi possível carregar os feedbacks recebidos', texto: recebidos.mensagem })}</div>`;
+  }
+  return listaFeedbacks(recebidos.feedbacks, {
+    modo: 'recebido',
+    verDetalhe: true,
+    vazio: { titulo: 'Você ainda não recebeu feedbacks', texto: 'Quando o seu líder enviar, eles aparecem aqui.' },
+  });
+}
+
 function montarConteudo() {
-  const recebidos = feedbacksRecebidos.length;
+  const resumo = recebidos.situacao === 'pronto' ? recebidos.resumo : null;
+  const total = resumo?.total ?? 0;
   const metasEmAndamento = metas.filter((m) => m.status === 'em-andamento').length;
-  const pontosAbertos = pontosMelhoria.filter((p) => p.status !== 'concluido').length;
+  // Sem resposta da API ainda (ou com erro), o resumo mostra "…" ou "—" no lugar do número.
+  const semNumero = recebidos.situacao === 'carregando' ? '…' : '—';
 
   return [
     saudacao({
       nome: usuario.nome,
-      texto: `Você tem ${recebidos} ${plural(recebidos, 'feedback', 'feedbacks')} no seu cesto. Cada semente é um retorno que ajuda você a crescer.`,
+      texto: resumo
+        ? `Você tem ${total} ${plural(total, 'feedback', 'feedbacks')} no seu cesto. Cada semente é um retorno que ajuda você a crescer.`
+        : 'Cada semente é um retorno que ajuda você a crescer.',
       acoes: [{ texto: 'Ver histórico', href: ROTAS.historico }],
-      sementes: recebidos,
+      sementes: total,
     }),
 
     blocoResumo([
-      { valor: recebidos, rotulo: 'recebidos' },
+      { valor: resumo ? total : semNumero, rotulo: 'recebidos' },
       { valor: metasEmAndamento, rotulo: 'metas em andamento' },
-      { valor: pontosAbertos, rotulo: 'pontos de melhoria em aberto' },
+      { valor: resumo ? resumo.pontos_melhoria_em_aberto : semNumero, rotulo: 'pontos de melhoria em aberto' },
     ]),
 
     `<div class="home__colunas">${
       secao({
         titulo: 'Recebidos recentemente',
         link: { texto: 'Ver todos', href: ROTAS.recebidos },
-        conteudo: listaFeedbacks(feedbacksRecebidos, {
-          modo: 'recebido',
-          vazio: { titulo: 'Seu cesto está vazio', texto: 'Quando alguém enviar um feedback para você, ele aparece aqui.' },
-        }),
+        conteudo: conteudoRecebidos(),
       }) + secao({
         titulo: 'Lembretes',
         link: { texto: 'Ver todos', href: ROTAS.lembretes },
@@ -95,22 +119,32 @@ function desenhar() {
   atualizarConteudo(raiz, montarConteudo());
 }
 
+/* Busca os recebidos na API. Se falhar, só o bloco mostra o erro; o resto da home continua. */
+async function carregarRecebidos() {
+  try {
+    const { feedbacks, resumo } = await listarRecebidos({ limite: 4 });
+    recebidos = { situacao: 'pronto', feedbacks, resumo, mensagem: '' };
+  } catch (erro) {
+    if (erro.status === 401) return; // a API já levou para o login
+    recebidos = { situacao: 'erro', feedbacks: [], resumo: null, mensagem: erro.message };
+  }
+  desenhar();
+}
+
 /* Monta a tela com o nome real de quem entrou. Só roda depois da resposta do servidor. */
 function montarTela(logado) {
   usuario = { ...usuarioExemplo, nome: logado.nome, papel: 'Receptor' };
   raiz.innerHTML = layoutHome({ usuario, itensMenu: ITENS_MENU, paginaAtual: 'painel', homeHref: ROTAS.painel });
   desenhar();
   ativarLayoutHome(raiz);
+  carregarRecebidos();
 
+  // "Ver feedback": abre o detalhe no modal; ao fechar, o foco volta para este botão.
   raiz.addEventListener('click', (evento) => {
-    const botao = evento.target.closest('[data-acao="agradecer"]');
+    const botao = evento.target.closest('[data-acao="ver-feedback"]');
     if (!botao) return;
-    const feedback = feedbacksRecebidos.find((f) => String(f.id) === botao.dataset.id);
-    if (!feedback) return;
-    // TODO(back-end): registrar o agradecimento na API; só então marcar como agradecido.
-    feedback.agradecido = true;
-    desenhar();
-    mostrarToast('Agradecimento enviado');
+    const feedback = recebidos.feedbacks.find((f) => String(f.id) === botao.dataset.id);
+    if (feedback) abrirDetalheFeedback(feedback, { modo: 'recebido', origem: botao });
   });
 }
 

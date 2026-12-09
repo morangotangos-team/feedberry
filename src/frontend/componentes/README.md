@@ -29,7 +29,8 @@ Ao criar um componente novo, adicione o `.css` dele ali.
 | `saudacao` | "Olá, {nome}!", texto, botões e morango com sementes | `saudacao({ nome, texto, acoes, sementes })` |
 | `secao` | Título de bloco com link opcional ("Ver todos") | `secao({ titulo, link, conteudo })` |
 | `card-resumo` | Número grande + rótulo; faixa de resumo | `cardResumo({ valor, rotulo })`, `blocoResumo(itens)` |
-| `card-feedback` | Card de feedback do MVP: nome, início da mensagem, data e quantidade de pontos de melhoria; modo enviado ou recebido (anônimo mostra "Anônimo") | `cardFeedback(f, { modo })`, `listaFeedbacks(lista, { modo, limite, vazio })` |
+| `card-feedback` | Card de feedback do MVP: nome, início da mensagem, data e quantidade de pontos de melhoria; modo enviado ou recebido (anônimo mostra "Anônimo"); botão **Ver feedback** opcional | `cardFeedback(f, { modo, verDetalhe })`, `listaFeedbacks(lista, { modo, limite, vazio, verDetalhe })` |
+| `detalhe-feedback` | Detalhe de um feedback em um `<dialog>` modal: de quem veio, data completa, mensagem inteira e pontos de melhoria com o status | `abrirDetalheFeedback(f, { modo, origem })`, `detalheFeedback(f, { modo })` |
 | `card-meta-ponto` | Item com título, status e prazo (metas e pontos de melhoria) | `cardMetaPonto(item)`, `listaMetasPontos(itens, { vazio })` |
 | `lista-lembretes` | Lembretes por data | `listaLembretes(itens, { vazio })` |
 | `estado-vazio` | Mensagem quando a lista não tem itens | `estadoVazio({ titulo, texto, acao })` |
@@ -64,6 +65,32 @@ cardFeedback({
 - O card mostra o **início da mensagem** (até 160 caracteres, cortando no fim de uma palavra), a **data relativa** ("há 2 dias") e a **quantidade de pontos de melhoria** ("1 ponto de melhoria", "2 pontos de melhoria").
 - O card **não** tem tipo (elogio, construtivo, ideia), competências nem botão Agradecer: o banco não guarda essas informações.
 - `listaFeedbacks` ordena por `criado_em`, do mais novo para o mais antigo, e mostra 4 por padrão (`limite: null` mostra todos).
+- `verDetalhe: true` (issue #53) põe no card o botão **Ver feedback** (`data-acao="ver-feedback"` e `data-id`). O card não abre nada sozinho: quem usa trata o clique, normalmente com `abrirDetalheFeedback`. Sem a opção, o card fica como antes (é o caso da home do publicador).
+
+### `abrirDetalheFeedback(feedback, { modo, origem })`
+
+Abre o feedback em um `<dialog>` modal na própria página, sem trocar de tela (issue #53). Recebe o feedback **com os nomes da API**, o mesmo objeto do card, e **não testa o perfil**: o que muda vai em `modo`, como no card. Por isso o publicador pode reaproveitá-lo depois.
+
+```js
+import { abrirDetalheFeedback } from '../componentes/detalhe-feedback/detalhe-feedback.js';
+
+raiz.addEventListener('click', (evento) => {
+  const botao = evento.target.closest('[data-acao="ver-feedback"]');
+  if (!botao) return;
+  const feedback = feedbacks.find((f) => String(f.id) === botao.dataset.id);
+  if (feedback) abrirDetalheFeedback(feedback, { modo: 'recebido', origem: botao });
+});
+```
+
+- `modo: 'recebido'` → título "Feedback de {autor}". Se `anonimo`, mostra **"Feedback anônimo"** com o avatar neutro ("?") e **não lê** o autor.
+- `modo: 'enviado'` → título "Feedback para {destinatário}".
+- Mostra a **data completa** ("Enviado em 8 de dezembro de 2026, às 11:30"), a **mensagem inteira** (com as quebras de linha) e a **lista de pontos de melhoria** com o status de cada um. O texto do status vem de `utils/status.js`.
+- `origem`: quem recebe o foco quando o modal fecha (o botão "Ver feedback"). Sem ela, volta para o elemento que estava com o foco.
+- Texto vindo da API passa por `escaparHtml`.
+
+**Acessibilidade (RNF06):** `showModal()` deixa o resto da página inerte, então o foco fica dentro do modal; ele abre com o foco no botão **Fechar**; fecha com **Esc**, com **Fechar** ou clicando fora da caixa; ao fechar, o foco volta para o card. O título do modal é o nome dele para o leitor de tela (`aria-labelledby`). No celular a caixa ocupa quase a tela toda e rola por dentro.
+
+`detalheFeedback(feedback, { modo })` devolve só o HTML do conteúdo, se você precisar dele em outro lugar.
 
 ### `cardMetaPonto({ titulo, status, prazo, subtitulo })`
 
@@ -112,7 +139,8 @@ Veja `publicador/home.js` e `receptor/home.js`.
 | Arquivo | Para quê |
 | --- | --- |
 | `escapar-html.js` | `escaparHtml(texto)` evita injeção de HTML |
-| `datas.js` | `tempoRelativo` ("há 2 dias"), `formatarData` ("12/11/2026"), `partesDoDia`, `dataRelativa` (só para mocks) |
+| `datas.js` | `tempoRelativo` ("há 2 dias"), `formatarData` ("12/11/2026"), `dataCompleta` ("8 de dezembro de 2026, às 11:30"), `partesDoDia`, `dataRelativa` (só para mocks) |
+| `status.js` | Único lugar que traduz o status dos pontos de melhoria da API: `textoDoStatus('ABERTO')` → "Em aberto", `EM_ANDAMENTO` → "Em andamento", `CONCLUIDO` → "Concluído"; `classeDoStatus` dá o nome da cor do selo |
 | `plural.js` | `plural(n, 'feedback', 'feedbacks')` |
 | `tema.js` | alternar tema claro/escuro e lembrar a escolha |
 | `tema-inicial.js` | script comum, no `<head>`, que aplica o tema antes da página aparecer |

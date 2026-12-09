@@ -38,6 +38,19 @@ export function formatarData(data) {
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+/**
+ * Data completa, por extenso: "8 de dezembro de 2026, às 11:30".
+ * Data só com dia ("AAAA-MM-DD") fica sem o horário: "8 de dezembro de 2026".
+ */
+export function dataCompleta(data) {
+  const d = paraData(data);
+  if (Number.isNaN(d.getTime())) return '';
+  const dia = d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(data))) return dia;
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${dia}, às ${hora}`;
+}
+
 /** { dia: "12", mes: "nov" } — usado no selo de data dos lembretes. */
 export function partesDoDia(data) {
   const d = paraData(data);
