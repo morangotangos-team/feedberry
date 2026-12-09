@@ -1,0 +1,75 @@
+@startuml dseq-consulta-e-lembrete-proposto
+' Diagrama UML de Sequência entre Componentes - Consulta de Histórico e Lembretes [PROPOSTO]
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam sequence {
+  ParticipantBackgroundColor #FCE4EC
+  ParticipantBorderColor #C2185B
+  ParticipantFontStyle bold
+  ActorBackgroundColor #FFF8FA
+  ActorBorderColor #C2185B
+  LifeLineBorderColor #C2185B
+  GroupBorderColor #C2185B
+  GroupBackgroundColor #FFF8FA
+  DividerBackgroundColor #FCE4EC
+  DividerBorderColor #C2185B
+}
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+
+title Diagrama de Sequência (DSeq) — Consulta de Histórico e Agendamento de Retorno [PROPOSTO]
+
+actor "Usuário\n(Líder ou Colaborador)" as user
+participant "home.js / telas [proposto]\n(frontend/)" as front
+participant "servicos/* [proposto]\n+ api.js" as serv_fe
+participant "sessao.py\n(@login_obrigatorio)" as sess
+participant "feedback / meta /\nlembrete_controller [proposto]" as ctrl
+participant "Feedback / Meta /\nLembreteService [proposto]" as serv_be
+participant "Repositories [proposto]\n+ models/" as repo
+
+== 1. Carregamento do painel e histórico (UC09, UC10, UC11) ==
+user -> front : Abre Home ou Histórico
+front -> serv_fe : carregarResumoEHistorico()
+serv_fe -> sess : HTTP GET /feedbacks, /metas, /lembretes (cookie)
+sess -> ctrl : valida sessão (g.usuario)
+ctrl -> serv_be : listar_para_usuario(g.usuario)
+serv_be -> repo : consulta Feedback, PontoMelhoria,\nMetaDesenvolvimento e Lembrete
+repo --> serv_be : registros filtrados por destinatário/equipe
+note over serv_be
+  Feedbacks anônimos já não possuem autor_id
+  no banco; API devolve autor = null.
+end note
+serv_be --> ctrl : listas consolidadas
+ctrl --> serv_fe : HTTP 200 (JSON)
+serv_fe --> front : dados reais (substitui dados-mock.js)
+front --> user : Renderiza cards via componentes compartilhados
+
+== 2. Agendamento de retorno / lembrete pelo líder (UC06, UC14) ==
+user -> front : Agenda data e mensagem de retorno\nsobre feedback ou meta
+front -> serv_fe : agendarLembrete(feedback_id/meta_id, data_agendada, mensagem)
+serv_fe -> sess : HTTP POST /lembretes (JSON + cookie)
+sess -> ctrl : valida sessão (perfil = publicador)
+ctrl -> serv_be : agendar(agendado_por=g.usuario, dados)
+serv_be -> repo : persiste Lembrete (status = PENDENTE)
+repo --> serv_be : lembrete salvo
+serv_be --> ctrl : lembrete criado
+ctrl --> serv_fe : HTTP 201 Created
+serv_fe --> front : confirmação
+front --> user : Exibe lembrete na lista de próximos retornos
+
+legend right
+  |= Status |= Referência |
+  | <<proposto>> | Fluxo absorvido da issue #18 (substituirá dados-mock.js) |
+  | Requisitos | RF06 (UC06), RF09 (UC09), RF10 (UC10), RF11 (UC11), RF14 (UC14) |
+endlegend
+@enduml

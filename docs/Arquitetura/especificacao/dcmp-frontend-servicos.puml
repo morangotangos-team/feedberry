@@ -1,0 +1,77 @@
+@startuml dcmp-frontend-servicos
+' Diagrama UML de Componentes (DCmp) - Pacote src/frontend/servicos/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/frontend/servicos/
+
+package "src/frontend/servicos/" {
+  component "api.js\n(requisitar, ErroDeApi)" as api
+  component "auth.js\n(login, usuarioLogado, sair)" as auth
+  component "feedback.js\n(enviar, listar, agradecer)" as fb <<proposto>>
+  component "metas.js\n(listar, criar, atualizar)" as metas <<proposto>>
+  component "lembretes.js\n(agendar, listar)" as lemb <<proposto>>
+
+  auth --> api : POST /auth/login\n(e /auth/logout, /auth/me [proposto #43])
+  fb --> api : /feedbacks/* [proposto]
+  metas --> api : /metas/* [proposto]
+  lemb --> api : /lembretes/* [proposto]
+}
+
+interface "IAuthCliente" as i_auth
+interface "IApiHttp" as i_api
+interface "API REST FeedBerry\n(mesma origem - ADR-005)" as i_rest
+
+i_auth - auth
+i_api - api
+api ..> i_rest : fetch() JSON + cookie de sessão
+
+legend right
+  |= Elemento |= Significado |
+  | api.js | Única porta de saída HTTP do front-end (issue #16) |
+  | auth.js | Implementado; integração de logout/me com cookie prevista na #43 |
+  | <<proposto>> | Clientes HTTP das funcionalidades futuras (RF03–RF14) |
+endlegend
+@enduml

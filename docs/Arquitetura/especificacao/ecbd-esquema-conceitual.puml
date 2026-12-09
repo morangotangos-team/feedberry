@@ -1,0 +1,150 @@
+@startuml ecbd-esquema-conceitual
+' Esquema Conceitual de Banco de Dados (ECBD) - Diagrama de Classes de Dados sem operações (issue #46)
+' Sem tipos físicos de banco (tipos e tamanhos ficam no Esquema Operacional da issue #40).
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam linetype ortho
+hide circle
+hide empty methods
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  FontStyle bold
+  AttributeFontSize 11
+}
+skinparam enum {
+  BackgroundColor #FFF8FA
+  BorderColor #880E4F
+  HeaderBackgroundColor #F8BBD0
+  FontStyle bold
+  AttributeFontSize 10
+}
+
+title Esquema Conceitual de Banco de Dados (ECBD) — Pacote src/backend/models/
+
+class Usuario {
+  nome
+  email <<único>>
+  senha_hash
+  papel : Papel
+  ativo
+  tentativas_login_falhas
+  criado_em
+}
+
+class Equipe {
+  nome <<único>>
+  criado_em
+}
+
+class Feedback {
+  tipo : TipoFeedback
+  conteudo
+  anonimo
+  criado_em
+}
+
+class PontoMelhoria {
+  descricao
+  status : StatusPontoMelhoria
+  atualizado_em
+}
+
+class MetaDesenvolvimento {
+  titulo
+  descricao
+  prazo
+  status : StatusMeta
+  criada_em
+  atualizada_em
+}
+
+class Lembrete {
+  data_agendada
+  mensagem
+  status : StatusLembrete
+  enviado_em
+}
+
+enum Papel {
+  COLABORADOR
+  LIDER
+}
+
+enum TipoFeedback {
+  LIDER_PARA_COLABORADOR
+  COLABORADOR_PARA_LIDER
+}
+
+enum StatusPontoMelhoria {
+  ABERTO
+  EM_ANDAMENTO
+  CONCLUIDO
+}
+
+enum StatusMeta {
+  NAO_INICIADA
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+enum StatusLembrete {
+  PENDENTE
+  ENVIADO
+  CANCELADO
+}
+
+' Associações conceituais
+Equipe "0..1" -- "0..*" Usuario : possui membros >
+Equipe "0..1" -- "0..1" Usuario : é liderada por >
+
+Usuario "0..1" -- "0..*" Feedback : escreve (autor) >
+Usuario "1" -- "0..*" Feedback : recebe (destinatário) >
+
+Feedback "1" *-- "0..*" PontoMelhoria : registra >
+
+Usuario "1" -- "0..*" MetaDesenvolvimento : possui (colaborador) >
+Usuario "1" -- "0..*" MetaDesenvolvimento : define (líder) >
+PontoMelhoria "0..1" -- "0..*" MetaDesenvolvimento : origina >
+
+Usuario "1" -- "0..*" Lembrete : agenda >
+Usuario "1" -- "0..*" Lembrete : recebe >
+Feedback "0..1" -- "0..*" Lembrete : referencia >
+MetaDesenvolvimento "0..1" -- "0..*" Lembrete : referencia >
+
+note bottom of Feedback
+  Regras conceituais:
+  • Autor não pode ser igual ao destinatário.
+  • Feedback anônimo só ocorre de colaborador para líder
+    e não armazena vínculo com o autor (0..1).
+end note
+
+note bottom of Lembrete
+  Regra conceitual:
+  • Todo lembrete referencia ao menos
+    um Feedback ou uma MetaDesenvolvimento.
+end note
+
+legend right
+  |= Notação |= Significado |
+  | Classe sem operações | Entidade conceitual de negócio (sem PK/FK ou tipos SQL) |
+  | <<único>> | Atributo com unicidade garantida no domínio |
+  | Composição (*--) | PontoMelhoria existe apenas vinculado ao Feedback |
+  | Enumeração (enum) | Conjunto fechado de valores permitidos pelo domínio |
+endlegend
+@enduml

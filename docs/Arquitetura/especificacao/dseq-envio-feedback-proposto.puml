@@ -1,0 +1,82 @@
+@startuml dseq-envio-feedback-proposto
+' Diagrama UML de Sequência entre Componentes - Envio de Feedback [PROPOSTO] (UC03, UC04, UC12, UC13)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam sequence {
+  ParticipantBackgroundColor #FCE4EC
+  ParticipantBorderColor #C2185B
+  ParticipantFontStyle bold
+  ActorBackgroundColor #FFF8FA
+  ActorBorderColor #C2185B
+  LifeLineBorderColor #C2185B
+  GroupBorderColor #C2185B
+  GroupBackgroundColor #FFF8FA
+  DividerBackgroundColor #FCE4EC
+  DividerBorderColor #C2185B
+}
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+
+title Diagrama de Sequência (DSeq) — Envio de Feedback e Pontos de Melhoria [PROPOSTO]
+
+actor "Usuário\n(Líder ou Colaborador)" as user
+participant "Tela Enviar [proposto]\n(publicador/ ou receptor/)" as tela
+participant "feedback.js [proposto]\n(frontend/servicos)" as fb_js
+participant "api.js\n(frontend/servicos)" as api_js
+participant "sessao.py\n(backend/controllers)" as sess
+participant "feedback_controller [proposto]\n(backend/controllers)" as fb_c
+participant "FeedbackService [proposto]\n(backend/services)" as fb_s
+participant "FeedbackRepository [proposto]\n(backend/repositories)" as fb_r
+participant "models.Feedback /\nPontoMelhoria" as mod
+
+user -> tela : Preenche destinatário, conteúdo,\npontos de melhoria (ou anonimato)
+tela -> fb_js : enviarFeedback(payload)
+fb_js -> api_js : requisitar('/feedbacks', POST, payload)
+api_js -> sess : HTTP POST /feedbacks (JSON + cookie)
+sess -> sess : @login_obrigatorio valida sessão e define g.usuario
+
+alt Sessão expirada ou ausente
+  sess --> api_js : HTTP 401 Sessão expirada
+  api_js --> tela : Redireciona para login
+else Sessão válida
+  sess -> fb_c : encaminha requisição com g.usuario
+  fb_c -> fb_s : registrar_feedback(autor=g.usuario, payload)
+
+  alt Regra violada (ex.: auto-feedback, texto vazio ou anônimo pelo líder)
+    fb_s --> fb_c : ErroDeValidacao
+    fb_c --> api_js : HTTP 400 {"sucesso": false, "mensagem": ...}
+    api_js --> tela : Exibe mensagem de validação
+  else Dados válidos
+    note over fb_s
+      Se anonimo = true (UC13):
+      • exige tipo = COLABORADOR_PARA_LIDER
+      • define autor_id = None antes de persistir
+    end note
+    fb_s -> fb_r : salvar_com_pontos(feedback, pontos_melhoria)
+    fb_r -> mod : persiste Feedback e PontoMelhoria (transação única)
+    mod --> fb_r : registros gravados
+    fb_r --> fb_s : feedback criado
+    fb_s --> fb_c : resumo do feedback
+    fb_c --> api_js : HTTP 201 Created (JSON)
+    api_js --> fb_js : resposta JSON
+    fb_js --> tela : confirma envio
+    tela --> user : Exibe toast de sucesso e atualiza lista
+  end
+end
+
+legend right
+  |= Status |= Referência |
+  | <<proposto>> | Fluxo absorvido da issue #18; implementação prevista na #50 |
+  | Requisitos | RF03 (UC03), RF04 (UC04), RF12 (UC12), RF13 (UC13) |
+endlegend
+@enduml

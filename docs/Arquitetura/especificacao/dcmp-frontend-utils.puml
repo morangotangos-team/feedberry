@@ -1,0 +1,76 @@
+@startuml dcmp-frontend-utils
+' Diagrama UML de Componentes (DCmp) - Pacote src/frontend/utils/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/frontend/utils/
+
+package "src/frontend/utils/" {
+  component "validacao.js\n(validarLogin, FORMATO_EMAIL)" as val
+  component "escapar-html.js\n(escaparHtml)" as esc
+  component "datas.js\n(tempoRelativo, formatarData,\npartesDoDia, dataRelativa)" as dat
+  component "plural.js\n(plural)" as plu
+  component "tema.js\n(alternarTema, atualizarBotoesTema)" as tem
+  component "tema-inicial.js\n(aplica tema no <head>)" as temi
+}
+
+interface "IValidacaoLogin" as i_val
+interface "ISanitizacaoHTML" as i_esc
+interface "IFormatacaoDatasPlural" as i_dat
+interface "ITemaUI" as i_tem
+
+i_val - val
+i_esc - esc
+i_dat - dat
+i_dat - plu
+i_tem - tem
+i_tem - temi
+
+legend right
+  |= Característica |= Detalhe |
+  | Dependências externas | Nenhuma (JavaScript puro + APIs nativas do navegador) |
+  | Alinhamento | validacao.js replica as regras de services/auth_service.py |
+endlegend
+@enduml
