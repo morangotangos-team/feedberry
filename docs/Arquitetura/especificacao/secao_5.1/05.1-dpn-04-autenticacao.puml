@@ -1,0 +1,74 @@
+@startuml 05.1-dpn-04-autenticacao
+' DPN-04: Diagrama UML de Atividades do processo de negócio "Autenticação" (TO-BE, com o FeedBerry)
+' Parte III, Seção 5.1 (Nível 1). Caso de uso: UC01 (UC02 estende UC01).
+' Baseado no fluxograma de login (CT01 a CT06):
+'   docs/Artefatos_Requisitos/Diagrama_Fluxograma_PaginaLogin/feedberry-login.drawio.pdf
+' Código: src/frontend/login/login.js, src/backend/controllers/auth_controller.py,
+'         src/backend/services/auth_service.py, src/backend/controllers/sessao.py
+' Fonte editável: renderize com PlantUML (https://plantuml.com) ou extensão PlantUML do VS Code.
+
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam swimlane {
+  BorderColor #C2185B
+  TitleFontStyle bold
+}
+
+title DPN-04 · Autenticação no FeedBerry (TO-BE)
+
+|Usuário (líder ou colaborador)|
+start
+repeat
+  :Escolhe o perfil (Publicador ou Receptor),
+  informa e-mail e senha e, se quiser,
+  marca "Manter conectado" [UC01];
+  |Navegador (src/frontend/login/)|
+  if (Campos preenchidos e e-mail válido?) then (não)
+    :Mostra o erro e põe o foco no campo
+    (CT02, CT03);
+  else (sim)
+    |Servidor Flask (POST /auth/login)|
+    :Confere e-mail de conta ativa, senha
+    (hash scrypt) e perfil [UC01];
+    if (Credenciais válidas?) then (sim)
+      #EEEEEE:Zera tentativas_login_falhas
+      (proposto);
+      :Cria a sessão: cookie assinado,
+      HttpOnly, SameSite=Lax (ADR-009);
+      |Navegador (src/frontend/login/)|
+      :Abre a home do perfil
+      (publicador/ ou receptor/) (CT01);
+      stop
+    else (não)
+      #EEEEEE:Soma 1 em tentativas_login_falhas
+      (proposto);
+      if (3 tentativas erradas seguidas?) then (sim)
+        #EEEEEE:Bloqueia a conta por um tempo e
+        envia e-mail de recuperação
+        (CT06 · proposto, dúvida 9);
+        stop
+      else (não)
+        |Navegador (src/frontend/login/)|
+        :Recebe 401 "E-mail ou senha inválidos."
+        (mesma mensagem para qualquer erro · RNF03),
+        mostra o erro e limpa a senha;
+      endif
+    endif
+  endif
+  |Usuário (líder ou colaborador)|
+repeat while (Tentar de novo?) is (sim) not (não)
+stop
+
+legend right
+  |= Marcação |= Significado |
+  | [UCnn] | caso de uso executado na atividade |
+  | CTnn | caso de teste do fluxograma de login |
+  | fundo cinza | atividade proposta, ainda não implementada |
+endlegend
+@enduml

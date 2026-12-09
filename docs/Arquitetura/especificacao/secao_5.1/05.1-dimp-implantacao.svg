@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1060" viewBox="0 0 1540 1060">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker><marker id="seta-aberta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#444444" stroke-width="1.5"/></marker></defs>
+<rect x="0" y="0" width="1540" height="1060" fill="#ffffff"/>
+<text x="770.0" y="36.0" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#000">DImp · Diagrama de implantação do FeedBerry</text>
+<text x="770.0" y="60.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#555">Parte III · Seção 5.1 (Nível 1) · nomes iguais aos do código em src/ (develop, 2026-12-08)</text>
+<circle cx="100" cy="240" r="9" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<path d="M100,249 V273 M86,257 H114 M100,273 L89,290 M100,273 L111,290" fill="none" stroke="#222" stroke-width="1.4"/>
+<text x="100.0" y="308.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">Líder / Gestor</text>
+<text x="100.0" y="323.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">(perfil publicador)</text>
+<circle cx="100" cy="460" r="9" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<path d="M100,469 V493 M86,477 H114 M100,493 L89,510 M100,493 L111,510" fill="none" stroke="#222" stroke-width="1.4"/>
+<text x="100.0" y="528.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">Colaborador</text>
+<text x="100.0" y="543.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">(perfil receptor)</text>
+<polygon points="170,170 180,160 510,160 500,170" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<polygon points="500,170 510,160 510,540 500,550" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<rect x="170.0" y="170.0" width="330.0" height="380.0" rx="0" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="335.0" y="188.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#444">«device»</text>
+<text x="335.0" y="204.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Computador ou celular</text>
+<text x="335.0" y="220.2" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">do usuário</text>
+<polygon points="190,240 198,232 488,232 480,240" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<polygon points="480,240 488,232 488,517 480,525" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<rect x="190.0" y="240.0" width="290.0" height="285.0" rx="0" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="335.0" y="258.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#444">«executionEnvironment»</text>
+<text x="335.0" y="274.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Navegador web</text>
+<rect x="205.0" y="300.0" width="260.0" height="200.0" rx="0" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<path d="M445,306 h9 l5,5 v12 h-14 z M454,306 v5 h5" fill="#fff" stroke="#444444" stroke-width="1"/>
+<text x="215.0" y="318.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000">src/frontend/</text>
+<text x="215.0" y="335.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">index.html (tela de login)</text>
+<text x="215.0" y="349.3" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">login/</text>
+<text x="215.0" y="363.6" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">publicador/ (home do líder)</text>
+<text x="215.0" y="377.9" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">receptor/ (home do colaborador)</text>
+<text x="215.0" y="392.2" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">componentes/</text>
+<text x="215.0" y="406.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">servicos/api.js · servicos/auth.js</text>
+<text x="215.0" y="420.8" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">estilos/ · utils/</text>
+<text x="215.0" y="435.1" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000"></text>
+<text x="215.0" y="449.4" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">HTML, CSS e JS sem framework</text>
+<text x="215.0" y="463.7" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">(módulos ES · ADR-001)</text>
+<polygon points="680,110 690,100 1190,100 1180,110" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<polygon points="1180,110 1190,100 1190,860 1180,870" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<rect x="680.0" y="110.0" width="500.0" height="760.0" rx="0" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="930.0" y="128.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#444">«device»</text>
+<text x="930.0" y="144.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Servidor de aplicação</text>
+<polygon points="700,175 708,167 1168,167 1160,175" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<polygon points="1160,175 1168,167 1168,712 1160,720" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<rect x="700.0" y="175.0" width="460.0" height="545.0" rx="0" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="930.0" y="193.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#444">«executionEnvironment»</text>
+<text x="930.0" y="209.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Python 3 + Flask 3.1</text>
+<text x="930.0" y="226.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">src/backend/app.py (create_app) · config.py · extensions.py</text>
+<rect x="715.0" y="255.0" width="430.0" height="148.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.1"/>
+<text x="725.0" y="271.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#C2185B">Apresentação</text>
+<rect x="725.0" y="282.0" width="260.0" height="110.0" rx="0" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<path d="M965,288 h9 l5,5 v12 h-14 z M974,288 v5 h5" fill="#fff" stroke="#444444" stroke-width="1"/>
+<text x="735.0" y="300.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000">controllers/</text>
+<text x="735.0" y="317.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">auth_controller.py</text>
+<text x="735.0" y="330.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">  POST /auth/login · POST /auth/logout</text>
+<text x="735.0" y="343.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">  GET /auth/me</text>
+<text x="735.0" y="356.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">sessao.py (sessão e páginas protegidas)</text>
+<rect x="993.0" y="282.0" width="142.0" height="110.0" rx="0" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<path d="M1115,288 h9 l5,5 v12 h-14 z M1124,288 v5 h5" fill="#fff" stroke="#444444" stroke-width="1"/>
+<text x="1003.0" y="300.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000">estáticos</text>
+<text x="1003.0" y="317.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">entrega src/frontend/</text>
+<text x="1003.0" y="330.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">(static_folder)</text>
+<text x="1003.0" y="343.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">ADR-005</text>
+<rect x="715.0" y="415.0" width="430.0" height="90.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.1"/>
+<text x="725.0" y="431.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#C2185B">Negócio</text>
+<rect x="725.0" y="440.0" width="410.0" height="55.0" rx="0" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<path d="M1115,446 h9 l5,5 v12 h-14 z M1124,446 v5 h5" fill="#fff" stroke="#444444" stroke-width="1"/>
+<text x="735.0" y="458.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000">services/</text>
+<text x="735.0" y="475.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">auth_service.py · security.py (hash scrypt, ADR-004)</text>
+<rect x="715.0" y="517.0" width="430.0" height="190.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.1"/>
+<text x="725.0" y="533.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#C2185B">Persistência</text>
+<rect x="725.0" y="543.0" width="410.0" height="55.0" rx="0" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<path d="M1115,549 h9 l5,5 v12 h-14 z M1124,549 v5 h5" fill="#fff" stroke="#444444" stroke-width="1"/>
+<text x="735.0" y="561.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000">repositories/</text>
+<text x="735.0" y="578.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">usuario_repository.py</text>
+<rect x="725.0" y="610.0" width="410.0" height="85.0" rx="0" fill="#FFFFFF" stroke="#444444" stroke-width="1.2"/>
+<path d="M1115,616 h9 l5,5 v12 h-14 z M1124,616 v5 h5" fill="#fff" stroke="#444444" stroke-width="1"/>
+<text x="735.0" y="628.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000">models/ (SQLAlchemy ORM)</text>
+<text x="735.0" y="645.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">usuario · equipe · feedback · ponto_melhoria</text>
+<text x="735.0" y="658.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">meta_desenvolvimento · lembrete</text>
+<text x="735.0" y="671.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#000">migrations/ (Flask-Migrate / Alembic)</text>
+<path d="M755,759 A100.0,9 0 0 0 955,759 V841 A100.0,9 0 0 1 755,841 Z" fill="#fff" stroke="#444444" stroke-width="1.3"/>
+<ellipse cx="855.0" cy="759" rx="100.0" ry="9" fill="#fff" stroke="#444444" stroke-width="1.3"/>
+<text x="855.0" y="786.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000">SQLite</text>
+<text x="855.0" y="800.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000">instance/feedberry.db</text>
+<text x="855.0" y="814.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000">(desenvolvimento)</text>
+<polygon points="1300,150 1310,140 1500,140 1490,150" fill="#F5F5F5" stroke="#777" stroke-width="1.3" stroke-dasharray="6,4"/>
+<polygon points="1490,150 1500,140 1500,250 1490,260" fill="#F5F5F5" stroke="#777" stroke-width="1.3" stroke-dasharray="6,4"/>
+<rect x="1300.0" y="150.0" width="190.0" height="110.0" rx="0" fill="#F5F5F5" stroke="#777" stroke-width="1.3" stroke-dasharray="6,4"/>
+<text x="1395.0" y="168.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#444">«proposto»</text>
+<text x="1395.0" y="184.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">Serviço de</text>
+<text x="1395.0" y="199.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">notificação (e-mail)</text>
+<text x="1395.0" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#444">lembretes · RF14</text>
+<polygon points="1300,700 1310,690 1500,690 1490,700" fill="#F5F5F5" stroke="#777" stroke-width="1.3" stroke-dasharray="6,4"/>
+<polygon points="1490,700 1500,690 1500,800 1490,810" fill="#F5F5F5" stroke="#777" stroke-width="1.3" stroke-dasharray="6,4"/>
+<rect x="1300.0" y="700.0" width="190.0" height="110.0" rx="0" fill="#F5F5F5" stroke="#777" stroke-width="1.3" stroke-dasharray="6,4"/>
+<text x="1395.0" y="718.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#444">«proposto»</text>
+<text x="1395.0" y="734.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">Servidor</text>
+<text x="1395.0" y="749.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">PostgreSQL</text>
+<text x="1395.0" y="788.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#444">por configuração</text>
+<polygon points="200,700 210,690 480,690 470,700" fill="#F5F5F5" stroke="#777" stroke-width="1.3"/>
+<polygon points="470,700 480,690 480,780 470,790" fill="#F5F5F5" stroke="#777" stroke-width="1.3"/>
+<rect x="200.0" y="700.0" width="270.0" height="90.0" rx="0" fill="#F5F5F5" stroke="#777" stroke-width="1.3"/>
+<text x="335.0" y="718.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#444">«externo»</text>
+<text x="335.0" y="734.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#000">Google Fonts</text>
+<text x="335.0" y="768.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#444">fonts.googleapis.com</text>
+<polyline points="118.0,262.0 190.0,300.0" fill="none" stroke="#444444" stroke-width="1.3"/>
+<rect x="142.9" y="261.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="155.0" y="272.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222" font-style="italic">usa</text>
+<polyline points="118.0,482.0 190.0,470.0" fill="none" stroke="#444444" stroke-width="1.3"/>
+<rect x="142.9" y="457.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="155.0" y="468.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222" font-style="italic">usa</text>
+<polyline points="500.0,345.0 700.0,345.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="520.5" y="251.0" width="159.1" height="79.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="600.0" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">HTTP/HTTPS</text>
+<text x="600.0" y="274.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">mesma origem (ADR-005)</text>
+<text x="600.0" y="287.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">GET das telas (HTML, CSS, JS)</text>
+<text x="600.0" y="299.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">fetch + JSON em /auth/*</text>
+<text x="600.0" y="312.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">cookie de sessão assinado</text>
+<text x="600.0" y="324.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">(ADR-009)</text>
+<polyline points="335.0,550.0 335.0,700.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="338.0" y="641.0" width="130.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="342.0" y="652.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222">HTTPS (fontes das telas)</text>
+<polyline points="855.0,392.0 855.0,440.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="855.0,495.0 855.0,543.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="855.0,598.0 855.0,610.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="855.0,695.0 855.0,750.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="858.0" y="716.0" width="178.1" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="862.0" y="727.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222">SQL via SQLAlchemy (arquivo local)</text>
+<polyline points="1135.0,652.0 1240.0,652.0 1240.0,755.0 1300.0,755.0" fill="none" stroke="#444444" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#seta)"/>
+<rect x="1324.7" y="661.0" width="140.6" height="29.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1395.0" y="672.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">SQL via SQLAlchemy · TCP</text>
+<text x="1395.0" y="684.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">DATABASE_URL (ADR-007)</text>
+<polyline points="1160.0,205.0 1300.0,205.0" fill="none" stroke="#444444" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#seta)"/>
+<rect x="1216.3" y="217.0" width="57.3" height="54.0" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1245.0" y="228.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">envio dos</text>
+<text x="1245.0" y="240.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">lembretes</text>
+<text x="1245.0" y="253.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">(protocolo</text>
+<text x="1245.0" y="265.5" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">a definir)</text>
+<polyline points="1395.0,150.0 1395.0,92.0 16.0,92.0 16.0,265.0 82.0,265.0" fill="none" stroke="#444444" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#seta)"/>
+<polyline points="16.0,265.0 16.0,485.0 82.0,485.0" fill="none" stroke="#444444" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#seta)"/>
+<rect x="567.2" y="77.0" width="305.6" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="720.0" y="88.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="middle" fill="#222">e-mail de lembrete e aviso de novo feedback (proposto · RF14)</text>
+<rect x="30.0" y="900.0" width="1480.0" height="140.0" rx="0" fill="#FAFAFA" stroke="#999" stroke-width="1.2"/>
+<text x="44.0" y="920.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000">Legenda</text>
+<text x="44.0" y="944.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Caixa 3D</text>
+<text x="230.0" y="944.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">nó: «device» (máquina) ou «executionEnvironment» (ambiente de execução)</text>
+<text x="44.0" y="963.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Retângulo com folha</text>
+<text x="230.0" y="963.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">artefato: pasta ou arquivo do repositório, com o nome igual ao do código</text>
+<text x="44.0" y="982.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Faixa rosa</text>
+<text x="230.0" y="982.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">camada do back-end (Apresentação → Negócio → Persistência · ADR-003, ADR-008), como no Anexo I do enunciado</text>
+<text x="44.0" y="1001.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Linha cheia</text>
+<text x="230.0" y="1001.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">comunicação que já existe no código, com o protocolo no rótulo</text>
+<text x="44.0" y="1020.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Linha e caixa tracejadas</text>
+<text x="230.0" y="1020.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">«proposto»: ainda não implementado (notificação dos lembretes RF14; PostgreSQL sem driver no requirements.txt)</text>
+</svg>
