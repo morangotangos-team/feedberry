@@ -120,7 +120,9 @@ async function iniciar() {
     return;
   }
   if (!logado) {
-    location.replace(`${LOGIN}?sessao=expirada`);
+    // Sem sessão ao abrir a home: pode ser quem nunca entrou, então vai ao login sem o aviso de
+    // "sessão expirou". O aviso fica para o 401 no meio do uso (servicos/api.js).
+    location.replace(LOGIN);
     return;
   }
   if (logado.perfil !== PERFIL) {
