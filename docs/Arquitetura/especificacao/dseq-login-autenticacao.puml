@@ -1,0 +1,93 @@
+@startuml dseq-login-autenticacao
+' Diagrama UML de Sequência entre Componentes - Login e Criação de Sessão (UC01 / RF01)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam sequence {
+  ParticipantBackgroundColor #FCE4EC
+  ParticipantBorderColor #C2185B
+  ParticipantFontStyle bold
+  ActorBackgroundColor #FFF8FA
+  ActorBorderColor #C2185B
+  LifeLineBorderColor #C2185B
+  GroupBorderColor #C2185B
+  GroupBackgroundColor #FFF8FA
+  DividerBackgroundColor #FCE4EC
+  DividerBorderColor #C2185B
+}
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+
+title Diagrama de Sequência (DSeq) — Login e Criação de Sessão (UC01 / RF01)
+
+actor "Usuário\n(Publicador ou Receptor)" as user
+participant "login.js\n(frontend/login)" as login_js
+participant "validacao.js\n(frontend/utils)" as val_js
+participant "auth.js\n(frontend/servicos)" as auth_js
+participant "api.js\n(frontend/servicos)" as api_js
+participant "auth_controller\n(backend/controllers)" as auth_c
+participant "AuthService\n(backend/services)" as auth_s
+participant "UsuarioRepository\n(backend/repositories)" as u_repo
+participant "security.py\n(backend/services)" as sec
+participant "sessao.py\n(backend/controllers)" as sess
+
+user -> login_js : Preenche e-mail, senha, perfil\ne envia formulário
+login_js -> val_js : validarLogin({email, senha})
+
+alt Dados inválidos no navegador
+  val_js --> login_js : {campo, mensagem}
+  login_js --> user : Exibe erro inline e foca campo
+else Dados válidos
+  val_js --> login_js : null
+  login_js -> auth_js : login(email, senha, perfil, {lembrar})
+  auth_js -> api_js : requisitar('/auth/login', POST, corpo)
+  api_js -> auth_c : HTTP POST /auth/login (JSON)
+
+  auth_c -> auth_s : autenticar(email, senha, perfil)
+  auth_s -> u_repo : buscar_por_email(email)
+  u_repo --> auth_s : usuário ativo + senha_hash (ou None)
+
+  alt Usuário inexistente ou desativado
+    auth_s -> sec : simular_verificacao(senha)
+    sec --> auth_s : tempo constante (anti-enumeração)
+    auth_s --> auth_c : CredenciaisInvalidas
+    auth_c --> api_js : HTTP 401 {"sucesso": false, "mensagem": ...}
+    api_js --> auth_js : lança ErroDeApi(401)
+    auth_js --> login_js : rejeita Promise
+    login_js --> user : Limpa senha e exibe mensagem genérica
+  else Usuário encontrado
+    auth_s -> sec : verificar_senha(senha_hash, senha)
+    sec --> auth_s : booleano (scrypt)
+
+    alt Senha incorreta ou perfil divergente
+      auth_s --> auth_c : CredenciaisInvalidas
+      auth_c --> api_js : HTTP 401
+      api_js --> login_js : ErroDeApi(401)
+      login_js --> user : Exibe "E-mail ou senha inválidos."
+    else Credenciais válidas
+      auth_s --> auth_c : {id, nome, email, perfil}
+      auth_c -> sess : iniciar_sessao(usuario, lembrar)
+      sess --> auth_c : grava usuario_id e perfil no cookie assinado
+      auth_c --> api_js : HTTP 200 + Set-Cookie (HttpOnly, SameSite=Lax)\n{"sucesso": true, "usuario": {nome, email, perfil}}
+      api_js --> auth_js : JSON de resposta
+      auth_js --> login_js : grava identidade no storage e retorna usuario
+      login_js --> user : Redireciona para /<perfil>/home.html
+    end
+  end
+end
+
+legend right
+  |= Observação |= Detalhe |
+  | Status | Implementado (issues #6, #9, #13, #16, #42) |
+  | Nota #43 | auth_controller já aceita lembrar: true; envio pelo auth.js será ligado na #43 |
+endlegend
+@enduml

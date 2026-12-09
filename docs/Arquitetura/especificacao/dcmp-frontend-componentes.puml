@@ -1,0 +1,95 @@
+@startuml dcmp-frontend-componentes
+' Diagrama UML de Componentes (DCmp) - Pacote src/frontend/componentes/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/frontend/componentes/
+
+package "src/frontend/componentes/" {
+  component "layout-home" as layout
+  component "cabecalho" as cab
+  component "menu" as menu
+  component "saudacao" as saud
+  component "secao" as sec
+  component "card-resumo" as cres
+  component "card-feedback" as cfb
+  component "card-meta-ponto" as cmp
+  component "lista-lembretes" as llem
+  component "estado-vazio" as evaz
+  component "avatar" as ava
+  component "berry" as ber
+  component "toast" as toa
+
+  layout --> cab
+  layout --> menu
+  layout --> ber
+  layout --> toa
+  cab --> ber
+  cab --> ava
+  saud --> ber
+  cfb --> ava
+  cfb --> evaz
+  cmp --> evaz
+  llem --> evaz
+}
+
+interface "IComponentesCompartilhados\n(funções HTML + ativadores)" as i_comp
+interface "IUtils\n(escapar-html, datas, tema)" as i_utils
+interface "IAuthCliente\n(servicos/auth.js :: sair)" as i_auth
+
+i_comp - layout
+layout ..> i_auth : sair()
+cab ..> i_utils : escaparHtml(), tema
+cfb ..> i_utils : escaparHtml(), datas
+cmp ..> i_utils : escaparHtml(), datas
+llem ..> i_utils : escaparHtml(), datas
+
+legend right
+  |= Elemento |= Significado |
+  | Regra (ADR-002) | Componentes não testam perfil; variações entram por parâmetro |
+  | Segurança | Todo texto dinâmico passa por escaparHtml() contra XSS |
+  | Estilos | Agregados em componentes.css com tokens de estilos/tokens.css |
+endlegend
+@enduml
