@@ -27,6 +27,8 @@ LIMITE_PADRAO = 20
 LIMITE_MAXIMO = 50
 _SO_DIGITOS = re.compile(r"^[0-9]+$")
 
+# Opção A da revisão do PR #70: no MVP, só o publicador envia pela API.
+MENSAGEM_SO_PUBLICADOR = "Só o publicador pode enviar feedbacks."
 MENSAGEM_SO_PUBLICADOR_CONSULTA = "Só o publicador pode consultar os feedbacks enviados."
 MENSAGEM_SO_RECEPTOR_CONSULTA = "Só o receptor pode consultar os feedbacks recebidos."
 MENSAGEM_LIMITE_INVALIDO = f"O limite deve ser um número de 1 a {LIMITE_MAXIMO}."
