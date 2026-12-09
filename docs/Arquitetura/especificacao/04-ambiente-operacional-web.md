@@ -7,13 +7,13 @@ Seção 4 do documento da Parte III (Arquitetura e Desenho Detalhado). Explica o
 | **Issue** | [#45](https://github.com/morangotangos-team/feedberry/issues/45) |
 | **Autor** | Enzo Guntijo Ghislotti |
 | **Revisora** | Paula Silvério de Castro |
-| **Base** | Branch `develop` em 2026-12-08 (depois do merge do PR [#55](https://github.com/morangotangos-team/feedberry/pull/55), sessão no back-end) |
-| **Fontes** | Código em `src/` · [ADRs](../ADRs/README.md) (ADR-001, ADR-003, ADR-005, ADR-007, ADR-008 e ADR-009) · [Login](../../Funcionalidades/login.md) · capturas HTTP feitas no servidor local em 2026-12-08 |
-| **Última atualização** | 2026-12-08 |
+| **Base** | Branch `develop` em 2026-12-09 (depois dos merges dos PRs [#61](https://github.com/morangotangos-team/feedberry/pull/61), API de feedback; [#63](https://github.com/morangotangos-team/feedberry/pull/63), Singleton do banco; [#64](https://github.com/morangotangos-team/feedberry/pull/64) e [#65](https://github.com/morangotangos-team/feedberry/pull/65), sessão no front-end) |
+| **Fontes** | Código em `src/` · [ADRs](../ADRs/README.md) (ADR-001, ADR-003, ADR-005, ADR-007, ADR-008, ADR-009 e ADR-010) · [Login](../../Funcionalidades/login.md) · capturas HTTP feitas no servidor local em 2026-12-08 |
+| **Última atualização** | 2026-12-09 |
 
 > **Convenção:** o que **não existe** no código aparece marcado como **«proposto»**. Os caminhos de código são relativos a `src/`.
 >
-> **Capturas:** as mensagens HTTP desta seção são **reais**. Foram capturadas em 2026-12-08 com o servidor rodando na máquina do autor (`python app.py`, Werkzeug 3.1.9, Python 3.12.15, Flask 3.1.3), com o `curl -v` (que mostra a mensagem exatamente como ela passa pela conexão) e com o navegador. A senha do usuário de teste foi trocada por `********`; o resto está como veio do servidor.
+> **Capturas:** as mensagens HTTP desta seção são **reais**. Foram capturadas em 2026-12-08 com o servidor rodando na máquina do autor (`python app.py`, Werkzeug 3.1.9, Python 3.12.15, Flask 3.1.3), com o `curl -v` (que mostra a mensagem exatamente como ela passa pela conexão) e com o navegador. A senha do usuário de teste foi trocada por `********`; o resto está como veio do servidor. Os PRs que entraram na `develop` depois das capturas (#61, #63, #64 e #65) não mudaram as respostas do login, da sessão e do logout; o texto em volta das capturas foi atualizado para o código de 2026-12-09.
 >
 > **Diagramas:** as Figuras 4.1, 4.2 e 4.4 são escritas em Mermaid dentro deste arquivo, que o GitHub desenha direto na página. As Figuras 4.3a e 4.3b são imagens SVG nesta mesma pasta, feitas com a skill diagram-design.
 
@@ -60,10 +60,10 @@ A Tabela 4.1 resume o papel de cada componente e onde ele aparece no FeedBerry.
 
 | Componente | Software (hoje) | Papel no processamento | Onde aparece no FeedBerry |
 |------------|-----------------|------------------------|---------------------------|
-| Navegador | Qualquer navegador moderno (Chrome, Edge, Firefox) | Faz as requisições HTTP, guarda e devolve o cookie, interpreta HTML e CSS, executa o JavaScript e desenha a tela | `frontend/index.html`, `frontend/login/login.js`, `frontend/servicos/api.js` (`fetch`) |
+| Navegador | Qualquer navegador moderno (Chrome, Edge, Firefox) | Faz as requisições HTTP, guarda e devolve o cookie, interpreta HTML e CSS, executa o JavaScript e desenha a tela | `frontend/index.html`, `frontend/login/login.js`, `frontend/servicos/auth.js`, `frontend/servicos/api.js` (`fetch`) |
 | Servidor web | Servidor de desenvolvimento do **Werkzeug** | Escuta a porta TCP, lê a mensagem HTTP, monta o ambiente WSGI e devolve a resposta em bytes | `backend/app.py` (`create_app().run()`) |
 | Servidor de aplicação | **Flask** sobre o mesmo Werkzeug | Roteia a URL, executa o código da aplicação (camadas), cria a sessão e gera a resposta | `backend/app.py`, `backend/controllers/`, `backend/services/`, `backend/repositories/` |
-| Banco de dados | **SQLite** (desenvolvimento e testes); **PostgreSQL** por configuração | Guarda usuários, equipes, feedbacks e metas | `backend/models/`, `backend/config.py` (`DATABASE_URL`), [ADR-007](../ADRs/ADR-007-orm-e-banco-de-dados.md) |
+| Banco de dados | **SQLite** (desenvolvimento e testes); **PostgreSQL** por configuração | Guarda usuários, equipes, feedbacks e metas | `backend/models/`, `backend/extensions.py` (`ConexaoBanco`), `backend/config.py` (`DATABASE_URL`), [ADR-007](../ADRs/ADR-007-orm-e-banco-de-dados.md), [ADR-010](../ADRs/ADR-010-singleton-na-conexao-com-o-banco.md) |
 
 ### 4.1.1 Navegador
 
@@ -71,9 +71,10 @@ O navegador é o **cliente** da aplicação. No login, ele:
 
 1. pede `GET /` e recebe o `index.html`;
 2. lê o HTML, encontra os `<link>` e o `<script type="module">` e pede cada CSS e cada módulo JavaScript (`login/login.js`, que importa `servicos/auth.js`, que importa `servicos/api.js`);
-3. executa o `login.js`, que valida os campos e chama `requisitar('/auth/login', { metodo: 'POST', ... })` em `servicos/api.js`, que usa o `fetch`;
-4. recebe a resposta com o cabeçalho `Set-Cookie`, **guarda o cookie** e passa a mandá-lo em toda requisição seguinte para o mesmo endereço;
-5. troca de página (`location.assign('publicador/home.html')`), pede a home e monta a tela com os componentes JavaScript.
+3. executa o `login.js`, que primeiro pergunta ao servidor se já existe sessão (`GET /auth/me`): quem já entrou vai direto para a home; sem sessão (401), o formulário aparece;
+4. no envio, o `login.js` valida os campos e chama o `login()` de `servicos/auth.js`, que chama `requisitar('/auth/login', { metodo: 'POST', ... })` em `servicos/api.js`, que usa o `fetch`;
+5. recebe a resposta com o cabeçalho `Set-Cookie`, **guarda o cookie** e passa a mandá-lo em toda requisição seguinte para o mesmo endereço;
+6. troca de página (`location.replace('publicador/home.html')`, para o Voltar não cair de novo no login), pede a home, confere a sessão com `GET /auth/me` e monta a tela com os componentes JavaScript.
 
 O FeedBerry não usa framework no front-end ([ADR-001](../ADRs/ADR-001-frontend-sem-framework.md)): o navegador recebe arquivos HTML, CSS e JS do jeito que estão em `src/frontend/`, sem etapa de build.
 
@@ -138,6 +139,8 @@ O servidor de aplicação fala com o banco pelo **ORM SQLAlchemy** ([ADR-007](..
 
 - sem `DATABASE_URL`, usa SQLite em `src/backend/instance/feedberry.db` (pasta fora do Git);
 - com `DATABASE_URL=postgresql://...`, usa PostgreSQL, sem mudar código (RNF08).
+
+O acesso ao banco tem um ponto único: a classe `ConexaoBanco`, em `backend/extensions.py` ([ADR-010](../ADRs/ADR-010-singleton-na-conexao-com-o-banco.md), padrão Singleton). O `create_app()` chama `ConexaoBanco.obter().iniciar(app)`. Só o gerenciador é único: a sessão do SQLAlchemy continua sendo uma por requisição, e as conexões vêm do *pool* do *engine*.
 
 No login, o `UsuarioRepository.buscar_por_email` gera um único `SELECT` na tabela `usuario`. Nas páginas protegidas, o `buscar_por_id` faz uma busca pela chave primária a cada requisição (Seção 4.4).
 
@@ -204,13 +207,13 @@ Lendo os quadros:
 
 - **Linha inicial:** o método `POST` e o caminho `/auth/login` decidem qual função do Flask atende (`login()` em `controllers/auth_controller.py`). A resposta `200 OK` diz que deu certo.
 - **`Content-Type: application/json`:** na requisição, avisa que o corpo é JSON; o controller lê com `request.get_json()`. Na resposta, o `servicos/api.js` só tenta ler o corpo como JSON quando o servidor manda esse cabeçalho (`lerJson`).
-- **`Content-Length`:** tamanho do corpo em bytes. O Flask recusa corpos acima de 16 KB (`MAX_CONTENT_LENGTH`) com 413.
+- **`Content-Length`:** tamanho do corpo em bytes. O Flask recusa corpos acima de 64 KB (`MAX_CONTENT_LENGTH`) com 413. O limite era de 16 KB e subiu com a API de feedback (PR #61): um feedback válido tem até 5.000 caracteres, que com acentos e emojis passam de 16 KB.
 - **`Set-Cookie` / `Cookie`:** é como o servidor entrega a sessão e como o navegador a devolve. Os atributos estão explicados na Seção 4.4.
 - **`Vary: Cookie`:** o Flask avisa a caches intermediários que a resposta muda conforme o cookie, para que a resposta de um usuário não seja entregue a outro.
 - **`Connection: close`:** o servidor de desenvolvimento fecha a conexão TCP depois de cada resposta; cada requisição abre uma conexão nova.
 - **Corpo:** o JSON tem só nome, e-mail e perfil (`dados_publicos`), nunca o `id` nem o hash da senha.
 
-No navegador, a mesma troca acontece pelo `fetch` do `servicos/api.js`. O navegador acrescenta cabeçalhos próprios (como `User-Agent` do navegador, `Origin`, `Accept-Language` e os `Sec-Fetch-*`), que podem ser vistos no DevTools, na aba **Rede** (*Network*), clicando na requisição `login`. Um detalhe observado no navegador: o `servicos/auth.js` de hoje **ainda não envia** o campo `lembrar` (envia só `email`, `senha` e `perfil`). Isso está no escopo da issue [#43](https://github.com/morangotangos-team/feedberry/issues/43) (Seção 4.4.4).
+No navegador, a mesma troca acontece pelo `fetch` do `servicos/api.js`. O navegador acrescenta cabeçalhos próprios (como `User-Agent` do navegador, `Origin`, `Accept-Language` e os `Sec-Fetch-*`), que podem ser vistos no DevTools, na aba **Rede** (*Network*), clicando na requisição `login`. O corpo enviado pelo `servicos/auth.js` é o mesmo do Quadro 4.1: `email`, `senha`, `perfil` e `lembrar`, com o valor da caixa "Manter conectado" (issue [#43](https://github.com/morangotangos-team/feedberry/issues/43), Seção 4.4.4).
 
 ### 4.2.3 Métodos usados
 
@@ -218,9 +221,9 @@ No navegador, a mesma troca acontece pelo `fetch` do `servicos/api.js`. O navega
 
 | Método | Significado (RFC 9110) | Onde o FeedBerry usa |
 |--------|------------------------|----------------------|
-| `GET` | Pedir uma representação de um recurso, sem efeito colateral | Páginas (`/`, `/publicador/home.html`), CSS, JS e `GET /auth/me` |
-| `POST` | Enviar dados para o servidor processar | `POST /auth/login` (credenciais) e `POST /auth/logout` (encerra a sessão) |
-| `PUT`, `PATCH`, `DELETE` | Substituir, alterar parcialmente e apagar | Ainda não usados. Nas rotas `/auth/*`, respondem **405** |
+| `GET` | Pedir uma representação de um recurso, sem efeito colateral | Páginas (`/`, `/publicador/home.html`), CSS, JS, `GET /auth/me` e as consultas de feedback (`GET /feedbacks/destinatarios`, `/feedbacks/enviados` e `/feedbacks/recebidos`) |
+| `POST` | Enviar dados para o servidor processar | `POST /auth/login` (credenciais), `POST /auth/logout` (encerra a sessão) e `POST /feedbacks` (envio de feedback) |
+| `PUT`, `PATCH`, `DELETE` | Substituir, alterar parcialmente e apagar | Ainda não usados. Nas rotas `/auth/*` e `/feedbacks/*`, respondem **405** |
 
 ### 4.2.4 Por que o login é `POST` e não `GET`
 
@@ -250,21 +253,23 @@ O `POST` sozinho não criptografa nada: em HTTP sem TLS, o corpo também viaja e
 
 ### 4.2.5 Códigos de status
 
-O código de status é o número de três dígitos da linha inicial da resposta. O primeiro dígito diz a classe: **2xx** sucesso, **3xx** redirecionamento, **4xx** erro do cliente e **5xx** erro do servidor. A Tabela 4.4 lista os códigos que o FeedBerry devolve, **todos observados** no servidor local.
+O código de status é o número de três dígitos da linha inicial da resposta. O primeiro dígito diz a classe: **2xx** sucesso, **3xx** redirecionamento, **4xx** erro do cliente e **5xx** erro do servidor. A Tabela 4.4 lista os códigos que o FeedBerry devolve. Os do login e da sessão foram **observados** no servidor local; o **201** e o **403**, que vieram com a API de feedback (PR #61), são conferidos pelos testes automáticos (`backend/tests/test_feedback_envio.py` e `test_feedback_consulta.py`).
 
 **Tabela 4.4:** Códigos de status do FeedBerry
 
 | Status | Quando o FeedBerry devolve | Onde no código | O que o front-end faz |
 |--------|----------------------------|----------------|-----------------------|
-| **200 OK** | Página, CSS ou JS encontrado; login aceito; `GET /auth/me` com sessão válida | `app.py` (`tela_de_login`, arquivos estáticos), `auth_controller.py` | Desenha a página ou usa o JSON |
-| **204 No Content** | `POST /auth/logout`, com ou sem sessão (corpo vazio) | `auth_controller.py` (`logout`) | — (tela de logout é da #43) |
+| **200 OK** | Página, CSS ou JS encontrado; login aceito; `GET /auth/me` com sessão válida; consultas de feedback | `app.py` (`tela_de_login`, arquivos estáticos), `auth_controller.py`, `feedback_controller.py` | Desenha a página ou usa o JSON |
+| **201 Created** | `POST /feedbacks` com um feedback válido; o corpo traz o feedback criado | `feedback_controller.py` (`enviar`) | — (a tela de envio de feedback ainda não chama a API) |
+| **204 No Content** | `POST /auth/logout`, com ou sem sessão (corpo vazio) | `auth_controller.py` (`logout`) | O botão **Sair** (`sair()` em `servicos/auth.js`) volta para o login; o `api.js` não tenta ler o corpo |
 | **302 Found** | Página de `/publicador/` ou `/receptor/` **sem sessão** (`Location: /`) ou com **perfil errado** (`Location: /publicador/home.html`, por exemplo) | `controllers/sessao.py` (`proteger_paginas_dos_perfis`) | O navegador segue o `Location` sozinho |
 | **304 Not Modified** | O navegador pede de novo um CSS ou JS que já tem, mandando `If-None-Match` com o `ETag`, e o arquivo não mudou | Werkzeug (`send_static_file`), que manda `Cache-Control: no-cache` e `ETag` | Reusa a cópia do cache, sem baixar de novo |
-| **400 Bad Request** | Corpo que não é JSON; e-mail ou senha vazios; e-mail em formato errado; perfil inválido | `auth_controller.py`, `auth_service.py` (`ErroDeValidacao`) | Mostra a `mensagem` do JSON no formulário |
-| **401 Unauthorized** | Login com credenciais erradas (mesma mensagem para qualquer causa, RNF03); `/auth/me` sem sessão, com sessão de conta desativada ou com **cookie adulterado** | `auth_controller.py`, `sessao.py` (`login_obrigatorio`) | Mostra a mensagem e limpa a senha |
+| **400 Bad Request** | Corpo que não é JSON; e-mail ou senha vazios; e-mail em formato errado; perfil inválido. No feedback: texto vazio ou longo demais, pontos de melhoria inválidos, destinatário fora da equipe, `limite` inválido | `auth_controller.py`, `auth_service.py`, `feedback_controller.py`, `feedback_service.py` (`ErroDeValidacao`) | Mostra a `mensagem` do JSON no formulário |
+| **401 Unauthorized** | Login com credenciais erradas (mesma mensagem para qualquer causa, RNF03); `/auth/me` ou rota de `/feedbacks` sem sessão, com sessão de conta desativada ou com **cookie adulterado** | `auth_controller.py`, `sessao.py` (`login_obrigatorio`) | No login, mostra a mensagem e limpa a senha. No `/auth/me`, o `auth.js` entende "ninguém logado". Nas outras chamadas, o `api.js` leva para `index.html?sessao=expirada`, que avisa que a sessão expirou |
+| **403 Forbidden** | Rota de feedback chamada pelo perfil errado (ex.: um receptor pedindo `/feedbacks/destinatarios` ou enviando um feedback) | `feedback_controller.py`, `feedback_service.py` (`AcessoNegado`) | Mostra a `mensagem` do JSON |
 | **404 Not Found** | Arquivo que não existe (ex.: `/nao-existe.html`) | Werkzeug | — |
-| **405 Method Not Allowed** | Método errado em `/auth/login`, `/auth/logout` ou `/auth/me`, com o cabeçalho `Allow` | `auth_controller.py` (`_metodo_nao_permitido`) | — |
-| **413 Content Too Large** | Corpo acima de 16 KB (`MAX_CONTENT_LENGTH`) | `config.py`; resposta HTML do Werkzeug, que ainda usa o nome antigo, "Request Entity Too Large" | `api.js` mostra "Os dados enviados são grandes demais." |
+| **405 Method Not Allowed** | Método errado em `/auth/login`, `/auth/logout`, `/auth/me` ou nas rotas de `/feedbacks`, com o cabeçalho `Allow` | `controllers/respostas.py` (`metodo_nao_permitido`), usado por `auth_controller.py` e `feedback_controller.py` | — |
+| **413 Content Too Large** | Corpo acima de 64 KB (`MAX_CONTENT_LENGTH`) | `config.py`; resposta HTML do Werkzeug, que ainda usa o nome antigo, "Request Entity Too Large" | `api.js` mostra "Os dados enviados são grandes demais." |
 | **500 Internal Server Error** | Erro não tratado no servidor. Foi observado ao subir o servidor **sem** ter rodado `flask db upgrade`: a tabela `usuario` não existia | Flask (qualquer exceção não tratada) | `api.js` mostra a mensagem genérica, porque a resposta não é JSON |
 
 Observação de corretude: a RFC 9110 diz que um **401** deve vir com o cabeçalho `WWW-Authenticate`, que indica o esquema de autenticação. O FeedBerry não manda esse cabeçalho, porque a autenticação é por formulário e cookie, não por um esquema HTTP (como Basic ou Bearer). É uma prática comum em APIs com sessão por cookie, mas é um desvio da norma.
@@ -285,7 +290,7 @@ Esta seção segue o usuário do momento em que ele digita o endereço até a ho
 | 5 | Servidor web → aplicação | O Werkzeug lê a mensagem, monta o `environ` do WSGI e chama a aplicação Flask | O objeto `request` do Flask |
 | 6 | Processamento na aplicação | O Flask roda o `before_request` (`proteger_paginas_dos_perfis`), escolhe a rota pelo método e pelo caminho e executa as camadas: **controller** (`auth_controller.login`) → **service** (`AuthService.autenticar`, valida e confere o hash scrypt) → **repository** (`UsuarioRepository.buscar_por_email`) → **ORM** → **banco** (`SELECT ... FROM usuario`) | Um usuário autenticado (ou uma exceção que vira 400 ou 401) |
 | 7 | Geração da resposta | O controller grava o id e o perfil na sessão (`iniciar_sessao`) e devolve o JSON. Ao fim da requisição, o Flask assina a sessão e põe o `Set-Cookie`; o Werkzeug escreve a resposta e fecha a conexão (`Connection: close`) | A resposta HTTP do Quadro 4.2 |
-| 8 | Renderização no cliente | Para **HTML**: o navegador monta o DOM, pede cada CSS e módulo JS, aplica os estilos e executa o JS, que monta a tela com os componentes (`layoutHome`, `saudacao`, `secao`...). Para **JSON**: o `login.js` lê o resultado e chama `location.assign('publicador/home.html')`, o que começa um ciclo novo, do passo 1, para a home | A tela desenhada para o usuário |
+| 8 | Renderização no cliente | Para **HTML**: o navegador monta o DOM, pede cada CSS e módulo JS, aplica os estilos e executa o JS, que monta a tela com os componentes (`layoutHome`, `saudacao`, `secao`...). Para **JSON**: o `login.js` lê o resultado e chama `location.replace('publicador/home.html')`, o que começa um ciclo novo, do passo 1, para a home | A tela desenhada para o usuário |
 
 Medições feitas no navegador, com a API `performance` (Navigation Timing), ao abrir a home do publicador logo depois do login, no servidor local: conexão TCP em **0,9 ms**, primeiro byte da resposta em **2,5 ms** depois do envio, **40** arquivos pedidos (CSS e módulos JS), `DOMContentLoaded` em **215 ms** e carga completa em **1,2 s**. A maior parte do tempo de carga é das fontes externas e da quantidade de módulos, não do servidor. São números de uma máquina de desenvolvimento, só para ilustrar a ordem de grandeza de cada etapa.
 
@@ -297,7 +302,7 @@ O carregamento da tela de login (`GET /` e os CSS e JS) segue as etapas 1 a 8 da
 
 ![Figura 4.3b: diagrama de sequência da abertura da home do publicador com o cookie, com o caminho do 200 e o do 302](fig-4-3b-sequencia-home.svg)
 
-**Figura 4.3b:** Abertura da home do publicador. O navegador manda o cookie junto com o pedido; o `before_request` (`sessao.py`) confere a assinatura e relê o usuário no banco pelo id. O fragmento `ALT` mostra os dois resultados: com cookie válido e conta ativa, a página sai com 200; sem cookie, com cookie inválido ou com a conta desativada, a resposta é 302 para `/`. Depois o navegador pede os CSS e módulos JS (200 ou 304) e o `home.js` monta a tela.
+**Figura 4.3b:** Abertura da home do publicador. O navegador manda o cookie junto com o pedido; o `before_request` (`sessao.py`) confere a assinatura e relê o usuário no banco pelo id. O fragmento `ALT` mostra os dois resultados: com cookie válido e conta ativa, a página sai com 200; sem cookie, com cookie inválido ou com a conta desativada, a resposta é 302 para `/`. Depois o navegador pede os CSS e módulos JS (200 ou 304), e o `home.js` confere a sessão com `GET /auth/me` antes de montar a tela (Seção 4.4.4).
 
 > Figuras feitas com a skill [diagram-design](https://github.com/cathrynlavery/diagram-design) (tipo *Sequence*), com as cores do FeedBerry (`src/frontend/estilos/tokens.css`). O fonte editável de cada uma é o `.html` de mesmo nome, nesta pasta.
 
@@ -389,15 +394,18 @@ stateDiagram-v2
 
 **Figura 4.4:** Estados da sessão no FeedBerry e os eventos que mudam o estado.
 
-### 4.4.4 Estado no front-end: o que está no código hoje
+### 4.4.4 Estado no front-end
 
-A sessão do servidor (#42) já está na `develop`, mas a **tela ainda não usa a sessão**. Isso é o escopo da issue [#43](https://github.com/morangotangos-team/feedberry/issues/43), ainda aberta. Hoje:
+Desde a issue [#43](https://github.com/morangotangos-team/feedberry/issues/43) (PRs [#64](https://github.com/morangotangos-team/feedberry/pull/64) e [#65](https://github.com/morangotangos-team/feedberry/pull/65)), as telas usam a sessão do servidor e **não guardam a identidade no navegador**:
 
-- depois do login, o `servicos/auth.js` guarda a identidade (`nome`, `email`, `perfil`) no `sessionStorage` ou no `localStorage` (chave `fb-usuario`), e as homes leem de lá **só para mostrar o nome**. Isso é estado de **apresentação**, não autenticação: quem decide se a página abre é o servidor, pelo cookie;
-- o `auth.js` ainda **não manda** o campo `lembrar` no `POST /auth/login`. Por isso, mesmo com a caixa "Manter conectado" marcada, o servidor cria a sessão **sem** `Expires`, e o "Manter conectado" vale só para o `localStorage`;
-- o botão **Sair** ainda não chama o `POST /auth/logout`.
+- o `servicos/auth.js` não lê o cookie (ele é `HttpOnly`): só pergunta ao servidor quem entrou, com `obterUsuarioLogado()` (`GET /auth/me`), que devolve o usuário ou `null` no 401. A chave `fb-usuario`, que versões antigas guardavam no `sessionStorage` ou no `localStorage`, só é **apagada**, no login e no Sair;
+- o `login()` envia o campo `lembrar` com o valor da caixa "Manter conectado". Com ela marcada, o servidor cria a sessão permanente, e o cookie vem com `Expires` (Tabela 4.7);
+- a **tela de login**, ao abrir, chama `GET /auth/me`: quem já tem sessão vai direto para a home do seu perfil. Enquanto a resposta não chega, a caixa do formulário fica escondida (`aria-busy`), para não piscar antes do redirecionamento;
+- cada **home** chama `GET /auth/me` antes de montar a tela: sem sessão, volta para o login; com o perfil da outra home, vai para a home certa. As trocas de página usam `location.replace`, para o Voltar do navegador não reabrir uma página protegida;
+- o botão **Sair** chama o `POST /auth/logout` (`sair()`) e só depois volta para o login. Se a chamada falhar, a home continua aberta, com um aviso;
+- um **401 no meio do uso** (em qualquer chamada que não seja `/auth/login` nem `/auth/me`) faz o `servicos/api.js` levar para `index.html?sessao=expirada`, que mostra "Sua sessão expirou. Entre novamente."
 
-Mesmo assim, as homes **já estão protegidas pelo servidor**: abrir `/publicador/home.html` sem cookie devolve `302` para `/`, e abrir `/receptor/home.html` com a sessão de um publicador devolve `302` para `/publicador/home.html` (Tabela 4.4).
+São **duas barreiras**. A que garante a segurança é a do servidor: abrir `/publicador/home.html` sem cookie devolve `302` para `/`, e abrir `/receptor/home.html` com a sessão de um publicador devolve `302` para `/publicador/home.html` (Tabela 4.4). A conferência com `GET /auth/me` no JavaScript cuida da experiência: decide o que mostrar e para onde ir sem depender de um recarregamento da página.
 
 ### 4.4.5 Alternativas de manutenção de estado
 
@@ -436,16 +444,16 @@ Depois que o servidor está rodando, o FeedBerry é invocado de quatro formas, c
 
 | Forma | Exemplo real | Quem dispara | Resposta do servidor | Resultado na tela |
 |-------|--------------|--------------|----------------------|-------------------|
-| **Página estática** | `GET /` | O usuário, ao digitar o endereço ou seguir um link | `200`, `Content-Type: text/html`, o `index.html` (5.583 bytes) | O navegador monta o DOM e pede os CSS e JS da página |
+| **Página estática** | `GET /` | O usuário, ao digitar o endereço ou seguir um link | `200`, `Content-Type: text/html`, o `index.html` | O navegador monta o DOM e pede os CSS e JS da página |
 | **Recurso estático** | `GET /login/login.js`; de novo com `If-None-Match` | O navegador, ao ler o HTML | `200` com `ETag`, ou `304 Not Modified` sem corpo | O JS é executado e o CSS aplicado; no 304, a cópia do cache é reusada |
-| **Chamada de API** | `fetch POST /auth/login` (Quadro 4.1); `GET /auth/me` | O JavaScript da página (`servicos/api.js`) | `200` com JSON e `Set-Cookie`; ou `400`/`401` com `{"sucesso": false, "mensagem": ...}` | **Sem recarregar a página**: o JS mostra o erro no formulário ou leva para a home |
+| **Chamada de API** | `fetch POST /auth/login` (Quadro 4.1); `GET /auth/me`; `POST /feedbacks` | O JavaScript da página (`servicos/api.js`) | `200` com JSON e `Set-Cookie`; ou `400`/`401` com `{"sucesso": false, "mensagem": ...}` | **Sem recarregar a página**: o JS mostra o erro no formulário ou leva para a home |
 | **Redirecionamento** | `GET /publicador/home.html` sem cookie | O usuário, ao abrir a home direto pelo endereço | `302 Found` com `Location: /` | O navegador pede `/` sozinho e mostra a tela de login |
 
 A diferença principal está no **tipo de resultado**. Uma página ou um recurso estático devolve um **documento** que o navegador desenha. Uma chamada de API devolve **dados** (JSON), que o JavaScript usa para mudar só uma parte da tela. Um redirecionamento não devolve conteúdo útil: devolve um endereço novo, e o navegador começa outro ciclo (Seção 4.3).
 
 ## 4.6 Pontos em aberto
 
-1. **Front-end da sessão:** usar `GET /auth/me` e `POST /auth/logout` nas telas e mandar o `lembrar` no login (issue [#43](https://github.com/morangotangos-team/feedberry/issues/43)).
+1. **Pasta de onde o servidor é iniciado:** rodar `python src/backend/app.py` da raiz do repositório faz o Flask procurar o banco em `./instance/`, e o login responde 500 (Seção 4.5.1). Hoje a regra é rodar de dentro de `src/backend`; resolver o caminho do banco a partir do próprio `app.py` tiraria essa armadilha.
 2. **HTTPS e servidor de produção «proposto»:** Nginx + Gunicorn (ou Waitress no Windows), `SESSION_COOKIE_SECURE=1` e `SECRET_KEY` fixa no ambiente. Fora do escopo da disciplina até agora.
 3. **Fontes externas:** as telas dependem de `fonts.googleapis.com`. Sem internet, a página abre com as fontes padrão do sistema. Esta é a única origem externa do sistema.
 4. **`WWW-Authenticate` no 401:** desvio da RFC 9110 registrado na Seção 4.2.5. Não muda o funcionamento.
@@ -476,3 +484,4 @@ PALLETS. **Werkzeug Documentation** (3.1.x): Serving WSGI Applications (aviso so
 |------|----------|-----------|
 | 2026-12-08 | Enzo Guntijo Ghislotti | Criação da seção 4 da Parte III (issue #45), com base na `develop` depois do PR #55 (sessão no back-end) |
 | 2026-12-08 | Enzo Guntijo Ghislotti | Figura 4.3 refeita com a skill diagram-design e dividida em 4.3a (login) e 4.3b (home com o cookie) |
+| 2026-12-09 | Fernando Felipe | Atualização para a `develop` depois dos PRs #61, #63, #64 e #65: front-end da sessão (4.1.1, 4.2.2, 4.4.4 e Figura 4.3b), API de feedback nos métodos e códigos de status (Tabelas 4.3 e 4.4), limite de 64 KB, Singleton do banco (4.1.4) e pontos em aberto (4.6) |

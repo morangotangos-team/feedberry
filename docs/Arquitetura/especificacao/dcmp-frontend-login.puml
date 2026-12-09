@@ -1,0 +1,77 @@
+@startuml dcmp-frontend-login
+' Diagrama UML de Componentes (DCmp) - Pacote src/frontend/login/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/frontend/login/
+
+package "src/frontend/login/" {
+  component "index.html\n(raiz src/frontend/)" as html
+  component "login.js" as js
+  component "login.css" as css
+
+  html --> js : carrega módulo ES
+  html --> css : aplica estilos
+}
+
+interface "Tela de Login\n(HTTP GET /)" as i_tela
+interface "IAuthCliente\n(servicos/auth.js)" as i_auth
+interface "IValidacaoLogin\n(utils/validacao.js)" as i_val
+interface "ITemaUI\n(utils/tema.js)" as i_tema
+interface "IComponentesUI\n(berry, cabecalho, toast)" as i_comp
+
+i_tela - html
+js ..> i_auth : login(email, senha, perfil, lembrar)
+js ..> i_val : validarLogin()
+js ..> i_tema : alternarTema() / atualizarBotoesTema()
+js ..> i_comp : berry(), marca(), mostrarToast()
+
+legend right
+  |= Elemento |= Significado |
+  | Pirulito (—o) | Interface fornecida pelo pacote |
+  | Seta tracejada (..>) | Interface requerida de outro pacote |
+  | Escopo | Implementado (UC01 / RF01, issues #6 e #16) |
+endlegend
+@enduml

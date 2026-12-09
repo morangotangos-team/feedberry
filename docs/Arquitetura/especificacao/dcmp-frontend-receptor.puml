@@ -1,0 +1,86 @@
+@startuml dcmp-frontend-receptor
+' Diagrama UML de Componentes (DCmp) - Pacote src/frontend/receptor/ (issue #46)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam LegendBackgroundColor #FFF8FA
+skinparam LegendBorderColor #C2185B
+skinparam LegendFontSize 10
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam component<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package<<proposto>> {
+  BackgroundColor #FAFAFA
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam interface {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+skinparam database {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+}
+
+title Diagrama de Componentes (DCmp) — Pacote src/frontend/receptor/
+
+package "src/frontend/receptor/" {
+  component "home.html" as home_html
+  component "home.js" as home_js
+  component "home.css" as home_css
+  component "dados-mock.js\n(temporário)" as mock
+  component "recebidos.html / recebidos.js\n(RF09)" as recebidos <<proposto>>
+  component "historico.html / historico.js\n(RF10, RF12, RF13)" as historico <<proposto>>
+  component "metas.html / metas.js\n(RF11)" as metas <<proposto>>
+  component "lembretes.html / lembretes.js\n(RF14)" as lembretes <<proposto>>
+
+  home_html --> home_js
+  home_html --> home_css
+  home_js --> mock : lê dados de exemplo
+}
+
+interface "Painel Receptor\n(GET /receptor/home.html)" as i_home
+interface "IComponentesHome\n(layout-home, saudacao, cards...)" as i_comp
+interface "IAuthCliente\n(servicos/auth.js)" as i_auth
+interface "IServicosDominio\n(feedback, metas, lembretes)" as i_dom
+interface "IUtils\n(plural, datas)" as i_utils
+
+i_home - home_html
+home_js ..> i_comp
+home_js ..> i_auth : usuarioLogado()
+home_js ..> i_utils : plural()
+recebidos ..> i_dom : [proposto]
+historico ..> i_dom : [proposto]
+metas ..> i_dom : [proposto]
+lembretes ..> i_dom : [proposto]
+
+legend right
+  |= Elemento |= Significado |
+  | Componente sólido | Implementado na branch develop (issue #15) |
+  | Componente tracejado <<proposto>> | Telas com href="#" no menu, previstas em issues futuras |
+  | Restrição (ADR-002) | Nunca importa módulos de src/frontend/publicador/ |
+endlegend
+@enduml
