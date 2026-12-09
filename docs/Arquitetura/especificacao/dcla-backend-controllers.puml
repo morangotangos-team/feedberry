@@ -1,0 +1,89 @@
+@startuml dcla-backend-controllers
+' DCla - Pacote src/backend/controllers/ (issue #40, seção 5.4.2.7)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/backend/controllers/
+
+package "src/backend/controllers/" {
+  class "auth_controller" as auth_c <<módulo>> {
+    + auth_bp : Blueprint
+    + login() : Response
+    + logout() : Response
+    + usuario_atual() : Response
+    + login_metodo_nao_permitido() : Response
+    + logout_metodo_nao_permitido() : Response
+    + me_metodo_nao_permitido() : Response
+  }
+  class "feedback_controller" as fb_c <<módulo>> {
+    + feedback_bp : Blueprint
+    + listar_destinatarios() : Response
+    + enviar() : Response
+    + consultar_enviados() : Response
+    + consultar_recebidos() : Response
+    + feedbacks_metodo_nao_permitido() : Response
+    + destinatarios_metodo_nao_permitido() : Response
+    + enviados_metodo_nao_permitido() : Response
+    + recebidos_metodo_nao_permitido() : Response
+    - _servico() : FeedbackService
+    - _consultar(consulta) : Response
+  }
+  class "sessao" as sessao <<módulo>> {
+    + PASTAS_DOS_PERFIS : tuple
+    + iniciar_sessao(usuario, lembrar)
+    + encerrar_sessao()
+    + usuario_logado() : dict
+    + resposta_sessao_expirada() : Response
+    + login_obrigatorio(rota) : rota
+    + proteger_paginas_dos_perfis() : Response
+    - _pasta_do_perfil(caminho) : str
+  }
+  class "respostas" as respostas <<módulo>> {
+    + metodo_nao_permitido(permitido) : Response
+  }
+}
+class AuthService
+class UsuarioRepository
+class FeedbackService
+class FeedbackRepository
+
+auth_c ..> sessao : iniciar_sessao()\nencerrar_sessao()\nlogin_obrigatorio
+fb_c ..> sessao : login_obrigatorio
+auth_c ..> respostas : 405
+fb_c ..> respostas : 405
+auth_c ..> AuthService
+auth_c ..> UsuarioRepository : <<cria>>
+sessao ..> AuthService : usuario_da_sessao()
+sessao ..> UsuarioRepository : <<cria>>
+fb_c ..> FeedbackService
+fb_c ..> FeedbackRepository : <<cria>>
+@enduml

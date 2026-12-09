@@ -1,0 +1,79 @@
+@startuml dseqop-enviar-feedback
+' DSeq de operação 3 - FeedbackService.enviar (issue #40, seção 5.4.3; PR #61)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam sequence {
+  ParticipantBackgroundColor #FCE4EC
+  ParticipantBorderColor #C2185B
+  ParticipantFontStyle bold
+  ActorBackgroundColor #FFF8FA
+  ActorBorderColor #C2185B
+  LifeLineBorderColor #C2185B
+  GroupBorderColor #C2185B
+  GroupBackgroundColor #FFF8FA
+}
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+autonumber
+
+title Diagrama de Sequência de Operação (DSeq 3) — FeedbackService.enviar (POST /feedbacks)
+
+actor "Navegador" as nav
+participant "login_obrigatorio" as d
+participant "feedback_controller.enviar()" as c
+participant "FeedbackService" as s
+participant "FeedbackRepository" as r
+database "Banco de dados" as db
+
+nav -> d : POST /feedbacks {destinatario_id, conteudo, pontos_melhoria}
+d -> d : usuario_logado() (DSeq 2)
+alt sem sessão válida
+  d --> nav : 401 "Sessão expirada. Entre novamente."
+end
+d -> c : enviar() com g.usuario
+c -> c : request.get_json(silent=True)
+alt corpo não é um objeto JSON
+  c --> nav : 400 "Envie o feedback em JSON."
+end
+c -> c : _servico() = FeedbackService(FeedbackRepository())
+c -> s : enviar(g.usuario, dados)
+s -> s : _exigir_perfil(usuario, "publicador")
+alt perfil não é publicador
+  s --> c : <<raise>> AcessoNegado
+  c --> nav : 403 "Só o publicador pode enviar feedbacks."
+end
+s -> s : _validar_destinatario(usuario["id"], dados["destinatario_id"])
+s -> r : listar_colaboradores_da_equipe(lider_id)
+r -> db : SELECT usuario JOIN equipe\nWHERE equipe.lider_id = ? AND usuario.id <> ?\nAND papel = COLABORADOR AND ativo
+db --> r : linhas
+r --> s : [{id, nome}]
+alt id não inteiro (ou bool) ou fora da lista
+  s --> c : <<raise>> ErroDeValidacao
+  c --> nav : 400 "Escolha um colaborador da sua equipe."
+end
+s -> s : _validar_conteudo(conteudo)\n_validar_pontos(pontos_melhoria)
+alt conteúdo vazio ou > 2000 caracteres; pontos ausentes,\nfora de lista, > 10, vazios ou > 300 caracteres
+  s --> c : <<raise>> ErroDeValidacao
+  c --> nav : 400 {sucesso: false, mensagem}
+end
+s -> r : gravar(LIDER_PARA_COLABORADOR, autor_id, destinatario_id,\nconteudo, anonimo=False, descricoes)
+r -> db : INSERT INTO feedback (...)
+r -> db : INSERT INTO ponto_melhoria (...) para cada descrição (status ABERTO)
+r -> db : COMMIT
+alt falha na gravação
+  r -> db : ROLLBACK
+  r --> s : <<raise>> exceção (nada fica gravado)
+end
+db --> r : ids (CHECKs conferidos pelo banco)
+r --> s : {id, autor, destinatario, anonimo, conteudo, criado_em, pontos_melhoria}
+s -> s : feedback_para_resposta(feedback, ENVIADO)
+s --> c : {id, destinatario, conteudo, criado_em, pontos_melhoria}
+c --> nav : 201 {sucesso: true, feedback}
+@enduml

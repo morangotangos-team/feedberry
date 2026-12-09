@@ -1,0 +1,93 @@
+@startuml dcla-backend-repositories
+' DCla - Pacote src/backend/repositories/ e extensions.py (issue #40, seção 5.4.2.9)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/backend/repositories/ e conexão com o banco
+
+package "src/backend/repositories/" {
+  class UsuarioRepository {
+    + sessao : Session
+    + UsuarioRepository(sessao = None)
+    + buscar_por_email(email) : dict | None
+    + buscar_por_id(usuario_id) : dict | None
+    - {static} _dados(usuario) : dict
+  }
+  class "usuario_repository" as u_mod <<módulo>> {
+    + PERFIL_POR_PAPEL : dict
+  }
+  class FeedbackRepository {
+    + sessao : Session
+    + FeedbackRepository(sessao = None)
+    + listar_colaboradores_da_equipe(lider_id) : list
+    + gravar(tipo, autor_id, destinatario_id, conteudo, anonimo, descricoes) : dict
+    + listar_enviados(autor_id, limite) : list
+    + listar_recebidos(destinatario_id, limite) : list
+    + resumir_enviados(autor_id) : dict
+    + resumir_recebidos(destinatario_id) : dict
+    - _listar(filtro, limite) : list
+    - _resumir(filtro) : dict
+    - {static} _pessoa(usuario) : dict | None
+    - {static} _dados(feedback) : dict
+  }
+  class "feedback_repository" as f_mod <<módulo>> {
+    + STATUS_EM_ABERTO : tuple
+  }
+}
+package "src/backend/extensions.py" {
+  class ConexaoBanco <<singleton>> {
+    - {static} _instancia : ConexaoBanco
+    - {static} _trava : Lock
+    + db : SQLAlchemy
+    + migrate : Migrate
+    + sessao : scoped_session
+    + {static} obter() : ConexaoBanco
+    + iniciar(app)
+  }
+}
+package "src/backend/models/" {
+  class Usuario
+  class Equipe
+  class Feedback
+  class PontoMelhoria
+}
+
+UsuarioRepository ..> ConexaoBanco : sessão padrão
+FeedbackRepository ..> ConexaoBanco : sessão padrão
+UsuarioRepository ..> u_mod
+FeedbackRepository ..> f_mod
+UsuarioRepository ..> Usuario : consulta
+FeedbackRepository ..> Usuario : consulta
+FeedbackRepository ..> Equipe : consulta
+FeedbackRepository ..> Feedback : grava e consulta
+FeedbackRepository ..> PontoMelhoria : grava e conta
+@enduml

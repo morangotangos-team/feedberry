@@ -1,0 +1,127 @@
+@startuml dcla-backend-models
+' DCla - Pacote src/backend/models/ (issue #40, seção 5.4.2.10)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/backend/models/ (modelo de domínio)
+
+package "src/backend/models/" {
+  class Usuario {
+    + id : int
+    + nome : str
+    + email : str
+    + senha_hash : str
+    + papel : Papel
+    + equipe_id : int
+    + ativo : bool
+    + tentativas_login_falhas : int
+    + criado_em : datetime
+    + desativar()
+    - _normalizar_email(chave, email) : str
+  }
+  class Equipe {
+    + id : int
+    + nome : str
+    + lider_id : int
+    + criado_em : datetime
+  }
+  class Feedback {
+    + id : int
+    + tipo : TipoFeedback
+    + autor_id : int
+    + destinatario_id : int
+    + conteudo : str
+    + anonimo : bool
+    + criado_em : datetime
+  }
+  class PontoMelhoria {
+    + id : int
+    + feedback_id : int
+    + descricao : str
+    + status : StatusPontoMelhoria
+    + atualizado_em : datetime
+  }
+  class MetaDesenvolvimento {
+    + id : int
+    + colaborador_id : int
+    + definida_por_id : int
+    + ponto_melhoria_id : int
+    + titulo : str
+    + descricao : str
+    + prazo : date
+    + status : StatusMeta
+    + criada_em : datetime
+    + atualizada_em : datetime
+  }
+  class Lembrete {
+    + id : int
+    + agendado_por_id : int
+    + destinatario_id : int
+    + feedback_id : int
+    + meta_id : int
+    + data_agendada : datetime
+    + mensagem : str
+    + status : StatusLembrete
+    + enviado_em : datetime
+  }
+  enum Papel {
+    COLABORADOR
+    LIDER
+  }
+  enum TipoFeedback {
+    LIDER_PARA_COLABORADOR
+    COLABORADOR_PARA_LIDER
+  }
+}
+
+Usuario "0..*" --> "0..1" Equipe : equipe / membros
+Equipe "0..1" --> "0..1" Usuario : lider / equipe_liderada
+Feedback "0..*" --> "0..1" Usuario : autor / feedbacks_escritos
+Feedback "0..*" --> "1" Usuario : destinatario / feedbacks_recebidos
+Feedback "1" *-- "0..*" PontoMelhoria : pontos_melhoria
+MetaDesenvolvimento "0..*" --> "0..1" PontoMelhoria : ponto_melhoria / metas
+MetaDesenvolvimento "0..*" --> "1" Usuario : colaborador / metas
+MetaDesenvolvimento "0..*" --> "1" Usuario : definida_por
+Lembrete "0..*" --> "1" Usuario : destinatario / lembretes_recebidos
+Lembrete "0..*" --> "1" Usuario : agendado_por
+Lembrete "0..*" --> "0..1" Feedback : feedback / lembretes
+Lembrete "0..*" --> "0..1" MetaDesenvolvimento : meta / lembretes
+Usuario ..> Papel
+Feedback ..> TipoFeedback
+
+note bottom of PontoMelhoria
+  Todas as classes herdam de db.Model
+  (db = ConexaoBanco.obter().db, ADR-010).
+  StatusPontoMelhoria, StatusMeta e StatusLembrete
+  ficam em models/enums.py (valores no EOBD).
+end note
+@enduml

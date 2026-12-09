@@ -1,0 +1,68 @@
+@startuml dcla-frontend-servicos
+' DCla - Pacote src/frontend/servicos/ (issue #40, seção 5.4.2.5)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/frontend/servicos/
+
+package "src/frontend/servicos/" {
+  class "auth.js" as auth_js <<módulo>> {
+    - CHAVE_ANTIGA : string = "fb-usuario"
+    + login(email, senha, perfil, { lembrar }) : Promise<usuario>
+    + obterUsuarioLogado() : Promise<usuario | null>
+    + sair() : Promise
+    - limparIdentidadeAntiga()
+  }
+  class "api.js" as api_js <<módulo>> {
+    - CAMINHOS_SEM_REDIRECIONAMENTO_401 : array
+    + requisitar(caminho, { metodo, corpo }) : Promise<object | null>
+    - lerJson(resposta) : Promise<object | null>
+  }
+  class ErroDeApi {
+    + name : string = "ErroDeApi"
+    + status : int
+    + ErroDeApi(mensagem, status)
+  }
+  class "FeedbackCliente" as fb_cli <<proposto>> {
+    + listarDestinatarios() : Promise
+    + enviarFeedback(dados) : Promise
+    + consultarEnviados(limite) : Promise
+    + consultarRecebidos(limite) : Promise
+  }
+}
+class Error
+
+auth_js ..> api_js : requisitar()
+fb_cli ..> api_js : requisitar()
+api_js ..> ErroDeApi : <<lança>>
+Error <|-- ErroDeApi
+@enduml

@@ -1,0 +1,64 @@
+@startuml dseqop-usuario-da-sessao
+' DSeq de operação 2 - AuthService.usuario_da_sessao (issue #40, seção 5.4.3)
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam sequence {
+  ParticipantBackgroundColor #FCE4EC
+  ParticipantBorderColor #C2185B
+  ParticipantFontStyle bold
+  ActorBackgroundColor #FFF8FA
+  ActorBorderColor #C2185B
+  LifeLineBorderColor #C2185B
+  GroupBorderColor #C2185B
+  GroupBackgroundColor #FFF8FA
+}
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+autonumber
+
+title Diagrama de Sequência de Operação (DSeq 2) — AuthService.usuario_da_sessao (GET /auth/me)
+
+actor "Navegador" as nav
+participant "login_obrigatorio" as d
+participant "sessao.usuario_logado()" as ses
+participant "AuthService" as s
+participant "UsuarioRepository" as r
+database "Banco de dados" as db
+participant "auth_controller.usuario_atual()" as c
+
+nav -> d : GET /auth/me (Cookie: session)
+d -> ses : usuario_logado()
+alt já calculado nesta requisição (g.usuario_logado)
+  ses --> d : usuário em cache
+else sem usuario_id na sessão
+  ses --> d : None
+else com usuario_id
+  ses -> s : usuario_da_sessao(usuario_id, perfil)
+  s -> r : buscar_por_id(usuario_id)
+  r -> db : SELECT usuario WHERE id = ? AND ativo
+  db --> r : linha ou nada
+  r --> s : dict ou None
+  alt conta inexistente, desativada ou com outro perfil
+    s --> ses : None
+    ses -> ses : encerrar_sessao()
+    ses --> d : None
+  else conta válida
+    s --> ses : {id, nome, email, perfil}
+    ses --> d : usuário
+  end
+end
+alt usuário None
+  d --> nav : 401 "Sessão expirada. Entre novamente."
+else usuário válido
+  d -> d : g.usuario = usuário
+  d -> c : usuario_atual()
+  c --> nav : 200 {sucesso: true, usuario: dados_publicos(g.usuario)}
+end
+@enduml

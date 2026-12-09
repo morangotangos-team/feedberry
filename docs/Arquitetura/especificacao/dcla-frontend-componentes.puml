@@ -1,0 +1,117 @@
+@startuml dcla-frontend-componentes
+' DCla - Pacote src/frontend/componentes/ (issue #40, seção 5.4.2.4)
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam TitleFontSize 14
+skinparam TitleFontStyle bold
+skinparam classAttributeIconSize 0
+skinparam note {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+  FontSize 10
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  HeaderBackgroundColor #FCE4EC
+  StereotypeFontColor #880E4F
+}
+skinparam class<<proposto>> {
+  BackgroundColor #F5F5F5
+  BorderColor #888888
+  BorderStyle dashed
+  FontColor #555555
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+  FontStyle bold
+}
+hide empty members
+
+title Diagrama de Classes (DCla) — Pacote src/frontend/componentes/
+
+package "src/frontend/componentes/" {
+  class "layout-home.js" as layout_home <<módulo>> {
+    + layoutHome({ usuario, itensMenu, paginaAtual, homeHref, conteudo }) : string
+    + atualizarConteudo(raiz, html)
+    + ativarLayoutHome(raiz, { urlLogin })
+  }
+  class "cabecalho.js" as cabecalho <<módulo>> {
+    + marca({ href }) : string
+    + cabecalho({ usuario, href }) : string
+    + barraAcoes() : string
+    + ativarCabecalho(raiz, { aoSair })
+  }
+  class "menu.js" as menu <<módulo>> {
+    + menu(itens, { atual }) : string
+  }
+  class "berry.js" as berry <<módulo>> {
+    + TOTAL_SEMENTES : int = 12
+    + berrySprite() : string
+    + logoBerry() : string
+    + berry(sementes, { classe }) : string
+  }
+  class "avatar.js" as avatar <<módulo>> {
+    + avatar({ nome, tamanho }) : string
+    - indiceDaCor(nome) : int
+  }
+  class "saudacao.js" as saudacao <<módulo>> {
+    + saudacao({ nome, texto, acoes, sementes }) : string
+  }
+  class "secao.js" as secao <<módulo>> {
+    + secao({ titulo, link, conteudo }) : string
+  }
+  class "card-resumo.js" as card_resumo <<módulo>> {
+    + cardResumo({ valor, rotulo }) : string
+    + blocoResumo(itens) : string
+  }
+  class "card-feedback.js" as card_feedback <<módulo>> {
+    + TIPOS : object
+    + cardFeedback(feedback, { modo }) : string
+    + listaFeedbacks(feedbacks, { modo, limite, vazio }) : string
+  }
+  class "card-meta-ponto.js" as card_meta <<módulo>> {
+    + STATUS : object
+    + cardMetaPonto({ titulo, status, prazo, subtitulo }) : string
+    + listaMetasPontos(itens, { vazio }) : string
+  }
+  class "lista-lembretes.js" as lista_lembretes <<módulo>> {
+    + listaLembretes(itens, { vazio }) : string
+  }
+  class "estado-vazio.js" as estado_vazio <<módulo>> {
+    + estadoVazio({ titulo, texto, acao }) : string
+  }
+  class "toast.js" as toast <<módulo>> {
+    + mostrarToast(texto, { duracao })
+    - garantirElemento() : HTMLElement
+  }
+}
+class "servicos/auth.js" as auth_js <<módulo>> {
+  + sair() : Promise
+}
+
+layout_home ..> cabecalho
+layout_home ..> menu
+layout_home ..> berry
+layout_home ..> toast
+layout_home ..> auth_js : sair()
+cabecalho ..> berry : logoBerry()
+cabecalho ..> avatar
+saudacao ..> berry
+card_feedback ..> avatar
+card_feedback ..> estado_vazio
+card_meta ..> estado_vazio
+lista_lembretes ..> estado_vazio
+
+note bottom of estado_vazio
+  Os componentes que montam HTML usam
+  utils/escapar-html.js; card-feedback,
+  card-meta-ponto e lista-lembretes usam
+  utils/datas.js; cabecalho usa utils/tema.js
+  (omitidos do diagrama).
+end note
+@enduml
