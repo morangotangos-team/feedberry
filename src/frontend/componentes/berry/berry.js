@@ -32,7 +32,10 @@ export function logoBerry() {
 export function berry(sementes, { classe = '' } = {}) {
   const n = Math.max(0, Math.min(TOTAL_SEMENTES, Math.floor(Number(sementes) || 0)));
   const elipses = POSICOES.map(([x, y], i) =>
-    `<ellipse class="seed" style="--i:${i}" cx="${x}" cy="${y}" rx="2.8" ry="4.6" transform="rotate(${i % 2 ? -20 : 20} ${x} ${y})" fill="${i < n ? 'var(--seed)' : 'var(--brilho)'}" opacity="${i < n ? 1 : 0.35}"/>`
+    // A inclinação vai no CSS (--giro), girando em torno do centro da semente. Um
+    // transform no próprio SVG seria substituído pelo da animação e tiraria a
+    // semente do lugar.
+    `<ellipse class="seed" style="--i:${i};--giro:${i % 2 ? -20 : 20}deg" cx="${x}" cy="${y}" rx="2.8" ry="4.6" fill="${i < n ? 'var(--seed)' : 'var(--brilho)'}" opacity="${i < n ? 1 : 0.35}"/>`
   ).join('');
   return `<svg viewBox="0 0 120 130" class="${classe}" role="img" aria-label="${n} de ${TOTAL_SEMENTES} sementes preenchidas"><use href="#berry-shape"/>${elipses}</svg>`;
 }
