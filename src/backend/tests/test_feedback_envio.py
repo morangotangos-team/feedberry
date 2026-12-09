@@ -1,4 +1,4 @@
-"""Testes do envio de feedback do líder para o colaborador (issue #50).
+"""Testes do envio de feedback (issue #50) e das estratégias de envio (ADR-011).
 
 Rodar a partir de src/backend:  python -m pytest
 
@@ -16,7 +16,19 @@ from sqlalchemy.exc import IntegrityError
 from models import Equipe, Feedback, Papel, PontoMelhoria, StatusPontoMelhoria, TipoFeedback
 from repositories.feedback_repository import FeedbackRepository
 from services.auth_service import MENSAGEM_SESSAO_EXPIRADA
-from services.feedback_service import MENSAGEM_DESTINATARIO_INVALIDO, MENSAGEM_SO_PUBLICADOR
+from services.estrategias_envio import (
+    MENSAGEM_ANONIMO_INVALIDO,
+    MENSAGEM_DESTINATARIO_INVALIDO,
+    MENSAGEM_LIDER_INVALIDO,
+    MENSAGEM_PERFIL_NAO_ENVIA,
+    EnvioAnonimoParaLider,
+    EnvioColaboradorParaLider,
+    EnvioLiderParaColaborador,
+    EstrategiaInvalida,
+    PerfilSemEstrategia,
+    escolher_estrategia,
+)
+from services.feedback_service import AcessoNegado, FeedbackService, SemEstrategia
 
 FORMATO_DATA_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
@@ -244,11 +256,12 @@ def test_json_que_nao_e_objeto_responde_400(lider_logado):
     assert_erro(resposta, 400, "Envie o feedback em JSON.")
 
 
-def test_receptor_nao_envia_feedback(entrar_como, equipe, sessao):
+def test_receptor_nao_envia_feedback_para_colega(entrar_como, equipe, sessao):
+    # O receptor só envia ao líder da equipe (RF12): colega não é destinatário.
     cliente = entrar_como(equipe["zeca"])
     resposta = cliente.post("/feedbacks", json=corpo_valido(equipe["agata"].id))
 
-    assert_erro(resposta, 403, MENSAGEM_SO_PUBLICADOR)
+    assert_erro(resposta, 400, MENSAGEM_LIDER_INVALIDO)
     assert contar(sessao, Feedback) == 0
 
 
@@ -291,10 +304,14 @@ def test_lider_sem_equipe_recebe_lista_vazia(entrar_como, criar_usuario):
     assert resposta.get_json() == {"sucesso": True, "destinatarios": []}
 
 
-def test_receptor_nao_lista_destinatarios(entrar_como, equipe):
+def test_destinatario_do_receptor_e_o_lider_da_equipe(entrar_como, equipe):
     resposta = entrar_como(equipe["zeca"]).get("/feedbacks/destinatarios")
 
-    assert_erro(resposta, 403, MENSAGEM_SO_PUBLICADOR)
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {
+        "sucesso": True,
+        "destinatarios": [{"id": equipe["lider"].id, "nome": "Líder da Equipe"}],
+    }
 
 
 def test_destinatarios_sem_sessao_responde_401(client):
@@ -327,3 +344,166 @@ def test_se_um_ponto_falha_no_banco_nada_e_gravado(equipe, sessao):
 
     assert contar(sessao, Feedback) == 0
     assert contar(sessao, PontoMelhoria) == 0
+
+
+# ---------- Strategy: escolha da estratégia (cliente) ----------
+
+def test_publicador_sempre_usa_lider_para_colaborador():
+    assert isinstance(escolher_estrategia("publicador"), EnvioLiderParaColaborador)
+    # O feedback do líder é sempre identificado: o `anonimo` é ignorado.
+    assert isinstance(escolher_estrategia("publicador", True), EnvioLiderParaColaborador)
+
+
+@pytest.mark.parametrize("anonimo", [None, False])
+def test_receptor_identificado_usa_colaborador_para_lider(anonimo):
+    assert isinstance(escolher_estrategia("receptor", anonimo), EnvioColaboradorParaLider)
+
+
+def test_receptor_anonimo_usa_anonimo_para_lider():
+    assert isinstance(escolher_estrategia("receptor", True), EnvioAnonimoParaLider)
+
+
+@pytest.mark.parametrize("anonimo", ["true", "sim", 1, 0, [], {}])
+def test_anonimo_que_nao_e_booleano_e_recusado(anonimo):
+    # Virar "identificado" sem querer exporia quem queria ficar anônimo.
+    with pytest.raises(EstrategiaInvalida, match=MENSAGEM_ANONIMO_INVALIDO):
+        escolher_estrategia("receptor", anonimo)
+
+
+@pytest.mark.parametrize("perfil", ["admin", "", None])
+def test_perfil_sem_estrategia_e_recusado(perfil):
+    with pytest.raises(PerfilSemEstrategia, match=MENSAGEM_PERFIL_NAO_ENVIA):
+        escolher_estrategia(perfil)
+
+
+# ---------- Strategy: contexto (FeedbackService) ----------
+
+def test_contexto_sem_estrategia_nao_envia(equipe, sessao):
+    servico = FeedbackService(FeedbackRepository(sessao))
+    usuario = {"id": equipe["lider"].id, "perfil": "publicador"}
+
+    with pytest.raises(SemEstrategia):
+        servico.enviar(usuario, corpo_valido(equipe["zeca"].id))
+    assert contar(sessao, Feedback) == 0
+
+
+def test_contexto_confere_o_perfil_da_estrategia(equipe, sessao):
+    # Mesmo que alguém entregue a estratégia do líder a um receptor.
+    servico = FeedbackService(FeedbackRepository(sessao), EnvioLiderParaColaborador())
+    usuario = {"id": equipe["zeca"].id, "perfil": "receptor"}
+
+    with pytest.raises(AcessoNegado, match=MENSAGEM_PERFIL_NAO_ENVIA):
+        servico.enviar(usuario, corpo_valido(equipe["agata"].id))
+    assert contar(sessao, Feedback) == 0
+
+
+def test_trocar_a_estrategia_muda_o_envio_sem_mudar_o_contexto(equipe, sessao):
+    # O mesmo FeedbackService: só a estratégia muda entre um envio e outro.
+    servico = FeedbackService(FeedbackRepository(sessao))
+    zeca = {"id": equipe["zeca"].id, "perfil": "receptor"}
+    corpo = {"destinatario_id": equipe["lider"].id, "conteudo": "Obrigado pelo apoio."}
+
+    servico.definir_estrategia(EnvioColaboradorParaLider())
+    identificado = sessao.get(Feedback, servico.enviar(zeca, corpo)["id"])
+
+    servico.definir_estrategia(EnvioAnonimoParaLider())
+    anonimo = sessao.get(Feedback, servico.enviar(zeca, corpo)["id"])
+
+    assert (identificado.tipo, identificado.autor_id, identificado.anonimo) == (
+        TipoFeedback.COLABORADOR_PARA_LIDER,
+        equipe["zeca"].id,
+        False,
+    )
+    assert (anonimo.tipo, anonimo.autor_id, anonimo.anonimo) == (
+        TipoFeedback.COLABORADOR_PARA_LIDER,
+        None,
+        True,
+    )
+
+
+# ---------- Strategy: POST /feedbacks do receptor (RF12, RF13) ----------
+
+def test_receptor_envia_feedback_identificado_ao_lider(entrar_como, equipe, sessao):
+    lider = equipe["lider"]
+    cliente = entrar_como(equipe["zeca"])
+    resposta = cliente.post(
+        "/feedbacks", json={"destinatario_id": lider.id, "conteudo": "As reuniões ajudaram."}
+    )
+
+    assert resposta.status_code == 201
+    feedback = resposta.get_json()["feedback"]
+    assert feedback["destinatario"] == {"id": lider.id, "nome": "Líder da Equipe"}
+    # Para o líder, os pontos de melhoria são opcionais.
+    assert feedback["pontos_melhoria"] == []
+
+    gravado = sessao.get(Feedback, feedback["id"])
+    assert gravado.tipo == TipoFeedback.COLABORADOR_PARA_LIDER
+    assert gravado.autor_id == equipe["zeca"].id
+    assert gravado.anonimo is False
+
+
+def test_receptor_envia_feedback_anonimo_sem_gravar_o_autor(entrar_como, equipe, sessao):
+    cliente = entrar_como(equipe["zeca"])
+    corpo = {
+        "destinatario_id": equipe["lider"].id,
+        "conteudo": "Gostaria de mais retorno nas entregas.",
+        "pontos_melhoria": ["Marcar conversas individuais"],
+        "anonimo": True,
+    }
+    resposta = cliente.post("/feedbacks", json=corpo)
+
+    assert resposta.status_code == 201
+    feedback = resposta.get_json()["feedback"]
+    assert "autor" not in feedback
+    gravado = sessao.get(Feedback, feedback["id"])
+    assert gravado.tipo == TipoFeedback.COLABORADOR_PARA_LIDER
+    assert gravado.anonimo is True
+    assert gravado.autor_id is None
+    assert [p.descricao for p in gravado.pontos_melhoria] == ["Marcar conversas individuais"]
+
+
+def test_receptor_com_anonimo_invalido_recebe_400(entrar_como, equipe, sessao):
+    cliente = entrar_como(equipe["zeca"])
+    corpo = {"destinatario_id": equipe["lider"].id, "conteudo": "Texto", "anonimo": "true"}
+    resposta = cliente.post("/feedbacks", json=corpo)
+
+    assert_erro(resposta, 400, MENSAGEM_ANONIMO_INVALIDO)
+    assert contar(sessao, Feedback) == 0
+
+
+@pytest.mark.parametrize("destinatario", ["agata", "outro_lider", "de_fora", "zeca", "inexistente"])
+def test_receptor_so_envia_ao_lider_da_propria_equipe(entrar_como, equipe, sessao, destinatario):
+    ids = {nome: usuario.id for nome, usuario in equipe.items()}
+    ids["inexistente"] = 99_999
+    cliente = entrar_como(equipe["zeca"])
+    resposta = cliente.post(
+        "/feedbacks", json={"destinatario_id": ids[destinatario], "conteudo": "Texto"}
+    )
+
+    assert_erro(resposta, 400, MENSAGEM_LIDER_INVALIDO)
+    assert contar(sessao, Feedback) == 0
+
+
+def test_pontos_do_receptor_continuam_validados(entrar_como, equipe, sessao):
+    cliente = entrar_como(equipe["zeca"])
+    corpo = {"destinatario_id": equipe["lider"].id, "conteudo": "Texto", "pontos_melhoria": ["  "]}
+    resposta = cliente.post("/feedbacks", json=corpo)
+
+    assert_erro(resposta, 400, "O ponto de melhoria 1 está vazio.")
+    assert contar(sessao, Feedback) == 0
+
+
+def test_receptor_sem_equipe_nao_tem_destinatario(entrar_como, criar_usuario):
+    sozinho = criar_usuario("sozinho@exemplo.com", nome="Sem Equipe")
+    resposta = entrar_como(sozinho).get("/feedbacks/destinatarios")
+
+    assert resposta.status_code == 200
+    assert resposta.get_json() == {"sucesso": True, "destinatarios": []}
+
+
+def test_lider_inativo_nao_e_destinatario(entrar_como, equipe, sessao):
+    equipe["lider"].desativar()
+    sessao.commit()
+    resposta = entrar_como(equipe["zeca"]).get("/feedbacks/destinatarios")
+
+    assert resposta.get_json() == {"sucesso": True, "destinatarios": []}
