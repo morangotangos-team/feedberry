@@ -13,7 +13,7 @@ from flask import Flask
 
 from comandos import criar_admin
 from config import PASTA_FRONTEND, Config
-from controllers import auth_bp, feedback_bp
+from controllers import auth_bp, feedback_bp, usuario_bp
 from controllers.sessao import proteger_paginas_dos_perfis
 from extensions import ConexaoBanco
 
@@ -51,7 +51,8 @@ def create_app(config_extra=None):
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(feedback_bp)
-    # Páginas de /publicador/ e /receptor/ só abrem com a sessão do perfil.
+    app.register_blueprint(usuario_bp)
+    # Páginas de /admin/, /publicador/ e /receptor/ só abrem com a sessão do perfil.
     app.before_request(proteger_paginas_dos_perfis)
 
     @app.get("/")
