@@ -12,9 +12,10 @@ python -m http.server
 
 | Tela | Endereço |
 | --- | --- |
-| Login (publicador e receptor) | http://localhost:8000/ — abre direto no receptor com `/#receptor` |
+| Login (publicador, receptor e administrador) | http://localhost:8000/ — abre direto em um acesso com `/#receptor` ou `/#admin` |
 | Home do publicador | http://localhost:8000/publicador/home.html |
 | Home do receptor | http://localhost:8000/receptor/home.html |
+| Home do administrador (#78) | http://localhost:8000/admin/home.html |
 
 O login ainda **não** leva para a home (depende da autenticação real: issues #9 e #16).
 
@@ -26,8 +27,10 @@ src/frontend/
 ├── login/                login.css, login.js
 ├── estilos/              tokens.css (cores, fontes, temas) e base.css
 ├── componentes/          partes compartilhadas (veja componentes/README.md)
-├── utils/                escapar-html, datas, plural, tema
-├── publicador/           home.html, home.css, home.js, dados-mock.js
+├── servicos/             api.js (único fetch), auth.js, feedback.js, usuarios.js
+├── utils/                escapar-html, datas, plural, tema, validacao, mostrar-senha
+├── admin/                home e cadastrar-lider (issue #78)
+├── publicador/           home, enviar-feedback, cadastrar-colaborador ("Minha equipe"), dados-mock.js
 └── receptor/             home.html, home.css, home.js, dados-mock.js
 ```
 

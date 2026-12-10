@@ -1,0 +1,22 @@
+/* Cadastro de colaborador e lista "Minha equipe" do PUBLICADOR (issue #78).
+   O formulário usa o componente formulario-cadastro; aqui fica a página em duas colunas. */
+
+.equipe{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:start}
+.equipe .cadastro{max-width:none}
+.equipe__lista{position:sticky;top:24px}
+.equipe__nome{margin:-6px 0 14px;color:var(--muted);font-weight:600}
+.carregando{margin:0;padding:24px 0;color:var(--muted);font-weight:600}
+
+.colaboradores{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.colaborador{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.colaborador__quem{display:grid;min-width:0}
+.colaborador__quem strong{font-weight:600}
+.colaborador__quem span{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.colaborador__inativo{margin-left:auto;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:99px;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+
+/* celular e telas estreitas: a lista vai para baixo do formulário */
+@media (max-width:1080px){
+  .equipe{grid-template-columns:1fr}
+  .equipe .cadastro{max-width:560px}
+  .equipe__lista{position:static}
+}

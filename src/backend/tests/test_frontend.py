@@ -60,7 +60,7 @@ def test_formularios_de_login_enviam_por_post(client):
     html = client.get("/").get_data(as_text=True)
     formularios = re.findall(r"<form\b[^>]*>", html)
 
-    assert len(formularios) == 2  # publicador e receptor
+    assert len(formularios) == 3  # publicador, receptor e administrador (#78)
     for formulario in formularios:
         assert re.search(r'\bmethod="post"', formulario, re.IGNORECASE), formulario
 
@@ -365,3 +365,206 @@ def test_detalhe_do_feedback_esta_no_css_e_no_readme_dos_componentes():
     assert "`detalhe-feedback`" in readme
     assert "abrirDetalheFeedback" in readme
     assert "status.js" in readme
+
+
+# ---------- telas de cadastro de usuários (issue #78) ----------
+# Não há cadastro livre (ADR-012): o administrador cadastra os líderes e cada
+# líder cadastra os colaboradores. As páginas de /publicador/ pedem sessão (#42),
+# então os testes leem os arquivos direto do disco, como os da #43.
+
+PAGINAS_DE_CADASTRO = ["admin/cadastrar-lider.html", "publicador/cadastrar-colaborador.html"]
+
+
+def test_login_tem_a_aba_do_administrador_no_mesmo_padrao(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert re.search(r'role="tab" id="aba-admin" data-perfil="admin"', html)
+    assert 'aria-controls="painel-admin" aria-selected="false" tabindex="-1"' in html
+    assert re.search(r'role="tabpanel" id="painel-admin" aria-labelledby="aba-admin" hidden', html)
+    assert "Acesso do administrador" in html
+    assert 'aria-controls="admin-senha"' in html  # botão de mostrar a senha
+
+
+def test_login_nao_tem_cadastro_livre(client):
+    html = client.get("/").get_data(as_text=True)
+    sem_comentarios = re.sub(r"<!--.*?-->", "", html, flags=re.DOTALL).lower()
+
+    assert "criar conta" not in sem_comentarios
+    links = re.findall(r"<a\b[^>]*>.*?</a>", sem_comentarios, flags=re.DOTALL)
+    assert links  # "Esqueci minha senha"
+    assert not [link for link in links if "cadastr" in link or "conta" in link]
+
+
+def test_login_js_leva_o_administrador_para_a_home_dele():
+    codigo = _ler_do_front("login/login.js")
+
+    assert "admin: { titulo: 'Acesso do administrador', home: 'admin/home.html' }" in codigo
+    assert "ativarMostrarSenha()" in codigo
+
+
+@pytest.mark.parametrize("caminho", PAGINAS_DE_CADASTRO)
+def test_formularios_de_cadastro_usam_post(caminho):
+    # Como no login (#36): se o JavaScript falhar, a senha nunca vai para a URL.
+    html = _ler_do_front(caminho)
+    formularios = re.findall(r"<form\b[^>]*>", html)
+
+    assert len(formularios) == 1
+    assert re.search(r'\bmethod="post"', formularios[0], re.IGNORECASE)
+    assert "novalidate" in formularios[0]
+
+
+@pytest.mark.parametrize("caminho", PAGINAS_DE_CADASTRO)
+def test_senhas_do_cadastro_usam_new_password_e_o_botao_de_mostrar(caminho):
+    html = _ler_do_front(caminho)
+    senhas = re.findall(r'<input\b[^>]*type="password"[^>]*>', html)
+
+    assert len(senhas) == 2  # senha inicial e confirmação
+    for campo in senhas:
+        assert 'autocomplete="new-password"' in campo, campo
+        assert 'maxlength="128"' in campo, campo
+    assert html.count("data-alternar-senha") == 2
+    assert "Passe a senha inicial para a pessoa por um canal seguro" in html
+
+
+@pytest.mark.parametrize("caminho", PAGINAS_DE_CADASTRO)
+def test_formularios_de_cadastro_tem_rotulos_limites_e_erros_acessiveis(caminho):
+    html = _ler_do_front(caminho)
+
+    for campo in ("nome", "email", "senha", "confirmacao"):
+        assert f'<label class="rotulo" for="campo-{campo}">' in html
+        assert f'data-erro-campo="{campo}"' in html
+    assert re.search(r'<input id="campo-nome" name="nome"[^>]*maxlength="120"', html)
+    assert re.search(r'<input id="campo-email" name="email" type="email"[^>]*maxlength="254"', html)
+    assert re.search(r'<p class="cadastro__erro-api" role="alert"[^>]*data-erro-api></p>', html)
+    assert 'href="home.html">Cancelar</a>' in html
+
+
+def test_cadastro_de_lider_tem_o_nome_da_equipe():
+    html = _ler_do_front("admin/cadastrar-lider.html")
+
+    assert '<label class="rotulo" for="campo-equipe">Nome da equipe</label>' in html
+    assert re.search(r'<input id="campo-equipe" name="equipe"[^>]*maxlength="120"', html)
+    assert 'name="equipe"' not in _ler_do_front("publicador/cadastrar-colaborador.html")
+
+
+def test_validacao_do_cadastro_tem_os_limites_do_back_end():
+    codigo = _ler_do_front("utils/validacao.js")
+
+    for limite in ("nome: 120", "email: 254", "senhaMinimo: 8", "senhaMaximo: 128", "equipe: 120"):
+        assert limite in codigo
+    assert "'As senhas não conferem.'" in codigo
+
+
+def test_formulario_de_cadastro_evita_envio_duplo_e_so_limpa_as_senhas_no_erro():
+    codigo = _ler_do_front("componentes/formulario-cadastro/formulario-cadastro.js")
+
+    assert "if (enviando) return;" in codigo
+    assert "'Cadastrando...'" in codigo
+    assert "botao.disabled = true" in codigo
+    assert "const CAMPOS_DE_SENHA = ['senha', 'confirmacao'];" in codigo
+    assert "[data-erro-api]" in codigo
+    assert ".perfil" not in codigo  # o componente não testa o perfil
+
+
+def test_senha_nao_vai_para_o_armazenamento_nem_para_o_console():
+    arquivos = [
+        "componentes/formulario-cadastro/formulario-cadastro.js",
+        "servicos/usuarios.js",
+        "admin/cadastrar-lider.js",
+        "publicador/cadastrar-colaborador.js",
+        "utils/mostrar-senha.js",
+    ]
+    for caminho in arquivos:
+        codigo = _ler_do_front(caminho)
+        assert "localStorage" not in codigo, caminho
+        assert "console." not in codigo, caminho
+    # o único dado guardado é o texto do aviso para a home
+    assert "sessionStorage.setItem(CHAVE_AVISO, texto)" in _ler_do_front("admin/cadastrar-lider.js")
+
+
+def test_servico_de_usuarios_usa_as_rotas_do_contrato():
+    codigo = _ler_do_front("servicos/usuarios.js")
+
+    assert "from './api.js'" in codigo
+    assert codigo.count("'/usuarios/lideres'") == 2  # GET e POST
+    assert codigo.count("'/usuarios/colaboradores'") == 2
+    for funcao in ("listarLideres()", "cadastrarLider({ nome, email, senha, equipe })",
+                   "listarColaboradores()", "cadastrarColaborador({ nome, email, senha })"):
+        assert f"export async function {funcao}" in codigo
+
+
+@pytest.mark.parametrize(
+    "caminho", ["admin/home.js", "admin/cadastrar-lider.js", "publicador/cadastrar-colaborador.js"]
+)
+def test_paginas_de_cadastro_seguem_a_protecao_das_homes(caminho):
+    codigo = _ler_do_front(caminho)
+
+    assert "obterUsuarioLogado()" in codigo
+    assert "sessao=expirada" not in codigo
+    assert "location.replace(LOGIN)" in codigo
+    assert "logado.perfil !== PERFIL" in codigo
+
+
+def test_home_do_admin_lista_os_lideres_e_leva_ao_cadastro():
+    codigo = _ler_do_front("admin/home.js")
+
+    assert "const PERFIL = 'admin';" in codigo
+    assert "listarLideres()" in codigo
+    assert "'Nenhum líder cadastrado ainda'" in codigo
+    assert "cadastrarLider: 'cadastrar-lider.html'" in codigo
+    for campo in ("lider.nome", "lider.email", "lider.equipe", "lider.total_colaboradores"):
+        assert campo in codigo
+    # o administrador não tem feedbacks, metas nem lembretes
+    for outro in ("feedback", "metas", "lembretes", "dados-mock"):
+        assert outro not in codigo.lower().split("regra:")[1], outro
+
+
+@pytest.mark.parametrize("caminho", ["admin/home.js", "publicador/cadastrar-colaborador.js"])
+def test_texto_da_api_passa_por_escapar_html(caminho):
+    codigo = _ler_do_front(caminho)
+
+    assert "from '../utils/escapar-html.js'" in codigo
+    assert "${escaparHtml(" in codigo
+    assert not re.search(r"\$\{(lider|c)\.(nome|email)\}", codigo)
+
+
+def test_sucesso_mostra_o_aviso_da_conta_criada():
+    lider = _ler_do_front("admin/cadastrar-lider.js")
+    colaborador = _ler_do_front("publicador/cadastrar-colaborador.js")
+
+    assert "Conta de ${criado.nome ?? dados.nome} criada." in lider
+    assert "location.replace(HOME)" in lider
+    assert "Conta de ${criado.nome ?? dados.nome} criada." in colaborador
+    assert "carregarEquipe();" in colaborador  # atualiza "Minha equipe"
+    assert "controle.limpar()" in colaborador
+
+
+def test_publicador_tem_o_item_equipe_e_o_atalho_para_cadastrar():
+    for caminho in ("publicador/home.js", "publicador/enviar-feedback.js"):
+        codigo = _ler_do_front(caminho)
+        assert "equipe: 'cadastrar-colaborador.html'" in codigo, caminho
+        assert "rotulo: 'Equipe'" in codigo, caminho
+    envio = _ler_do_front("publicador/enviar-feedback.js")
+    assert "acao: { texto: 'Cadastrar colaborador', href: ROTAS.equipe }" in envio
+
+
+@pytest.mark.parametrize("pasta,proibidas", [("publicador", ("admin/", "receptor/")), ("admin", ("publicador/", "receptor/"))])
+def test_perfis_nao_importam_uns_dos_outros(pasta, proibidas):
+    for arquivo in (PASTA_FRONTEND / pasta).glob("*.js"):
+        imports = "\n".join(
+            linha for linha in arquivo.read_text(encoding="utf-8").splitlines() if linha.startswith("import")
+        )
+        for proibida in proibidas:
+            assert proibida not in imports, f"{arquivo.name} importa de {proibida}"
+
+
+def test_cadastro_de_colaborador_sem_sessao_redireciona_para_o_login(client):
+    resposta = client.get("/publicador/cadastrar-colaborador.html")
+
+    assert resposta.status_code == 302
+    assert resposta.headers["Location"] == "/"
+
+
+def test_formulario_de_cadastro_esta_no_css_e_no_readme_dos_componentes():
+    assert '@import url("./formulario-cadastro/formulario-cadastro.css");' in _ler_do_front("componentes/componentes.css")
+    assert "`formulario-cadastro`" in _ler_do_front("componentes/README.md")

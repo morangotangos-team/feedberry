@@ -17,9 +17,9 @@
 .login__tema{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:20px}
 .login__caixa{width:100%;max-width:400px;margin:0 auto;display:grid;gap:28px}
 
-/* abas: publicador / receptor */
-.abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:999px;background:var(--blush)}
-.aba{display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;border-radius:999px;padding:10px 14px;font-weight:600;background:transparent;color:var(--muted);transition:background .2s,color .2s}
+/* abas: publicador / receptor / administrador (#78) */
+.abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:6px;border-radius:999px;background:var(--blush)}
+.aba{display:flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;border-radius:999px;padding:10px 8px;font-weight:600;font-size:.92rem;white-space:nowrap;background:transparent;color:var(--muted);transition:background .2s,color .2s}
 .aba:hover{color:var(--ink)}
 .aba[aria-selected=true]{background:var(--berry);color:var(--on-berry)}
 
@@ -52,4 +52,10 @@
   .login__berry svg{margin:0}
   .login__lado{align-content:start;padding-top:64px}
   .login__form h1{font-size:2rem}
+}
+
+/* celular estreito: as três abas cabem sem o ícone */
+@media (max-width:400px){
+  .aba{font-size:.85rem;padding:10px 4px}
+  .aba > span[aria-hidden]{display:none}
 }

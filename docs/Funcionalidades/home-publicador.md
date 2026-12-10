@@ -51,10 +51,10 @@ Retornos agendados e o bloco de pontos de melhoria continuam com os dados de exe
 
 ## Regras da implementação
 
-- `publicador/` importa só de `componentes/`, `utils/` e `estilos/`; nada de `receptor/`.
+- `publicador/` importa só de `componentes/`, `servicos/`, `utils/` e `estilos/`; nada de `receptor/` nem de `admin/`.
 - Nenhum componente testa o perfil: o que muda entre as homes vai por parâmetro (`modo: 'enviado'`, itens do menu, textos).
 - Cores e fontes vêm de `estilos/tokens.css`.
-- Links de telas ainda inexistentes usam `href="#"` e mostram "Tela em construção". O botão **Enviar feedback**, o item **Enviar** do menu e o **Enviar o primeiro** do estado vazio levam para `enviar-feedback.html`.
+- Links de telas ainda inexistentes usam `href="#"` e mostram "Tela em construção". O botão **Enviar feedback**, o item **Enviar** do menu e o **Enviar o primeiro** do estado vazio levam para `enviar-feedback.html`. O item **Equipe** 👥 do menu (issue #78) leva para `cadastrar-colaborador.html`, onde o líder cadastra os colaboradores da equipe ([guia](../Documentacao_De_Usuario/cadastrar-usuarios.md)).
 - Toda chamada à API passa por `servicos/api.js`; texto vindo da API passa por `escaparHtml`.
 
 ## Comportamento

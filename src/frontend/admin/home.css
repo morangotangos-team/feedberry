@@ -1,0 +1,21 @@
+/* Estilos exclusivos da home do ADMINISTRADOR (issue #78).
+   Cores e fontes vêm de ../estilos/tokens.css; o resto vem dos componentes. */
+
+/* bloco "Líderes" enquanto a API responde */
+.carregando{margin:0;padding:24px 0;color:var(--muted);font-weight:600}
+
+/* lista de líderes */
+.lideres{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.lider__quem{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.lider__quem strong{font:700 1.05rem var(--display)}
+.lider__email{flex-basis:100%;color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.lider__inativo{font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:99px;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.lider__dados{display:flex;gap:24px;margin:0;text-align:right}
+.lider__dados dt{color:var(--muted);font-size:.8rem;font-weight:600}
+.lider__dados dd{margin:0;font-weight:600}
+
+@media (max-width:640px){
+  .lider{grid-template-columns:auto minmax(0,1fr)}
+  .lider__dados{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left}
+}

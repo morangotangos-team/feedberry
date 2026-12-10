@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadastrar líder · FeedBerry</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍓%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="../utils/tema-inicial.js"></script>
+<link rel="stylesheet" href="../estilos/tokens.css">
+<link rel="stylesheet" href="../estilos/base.css">
+<link rel="stylesheet" href="../componentes/componentes.css">
+<link rel="stylesheet" href="cadastrar-lider.css">
+</head>
+<body>
+<div id="raiz"></div>
+
+<!-- Formulário de cadastro de líder (issue #78). cadastrar-lider.js coloca uma cópia dele
+     no layout depois de confirmar a sessão do administrador.
+     method="post": se o JavaScript falhar, a senha nunca vai para a URL (#36). -->
+<template id="modelo-formulario">
+  <form class="cadastro" method="post" novalidate aria-labelledby="cadastro-titulo" aria-describedby="cadastro-sub">
+    <div>
+      <h1 id="cadastro-titulo">Cadastrar líder</h1>
+      <p class="cadastro__sub" id="cadastro-sub">Crie a conta de um líder e a equipe dele. O líder entra pelo <b>Acesso do publicador</b> e cadastra os colaboradores da própria equipe.</p>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="campo-nome">Nome</label>
+      <input id="campo-nome" name="nome" type="text" autocomplete="off" maxlength="120" aria-describedby="erro-nome">
+      <p class="campo__erro" id="erro-nome" data-erro-campo="nome"></p>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="campo-email">E-mail</label>
+      <input id="campo-email" name="email" type="email" autocomplete="off" maxlength="254" spellcheck="false" aria-describedby="erro-email">
+      <p class="campo__erro" id="erro-email" data-erro-campo="email"></p>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="campo-equipe">Nome da equipe</label>
+      <input id="campo-equipe" name="equipe" type="text" autocomplete="off" maxlength="120" aria-describedby="erro-equipe">
+      <p class="campo__erro" id="erro-equipe" data-erro-campo="equipe"></p>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="campo-senha">Senha inicial</label>
+      <div class="senha">
+        <input id="campo-senha" name="senha" type="password" autocomplete="new-password" maxlength="128" aria-describedby="dica-senha aviso-senha erro-senha">
+        <button class="olho" type="button" data-alternar-senha aria-controls="campo-senha" aria-label="Mostrar senha" aria-pressed="false">👁️</button>
+      </div>
+      <p class="campo__dica" id="dica-senha">De 8 a 128 caracteres.</p>
+      <p class="campo__erro" id="erro-senha" data-erro-campo="senha"></p>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="campo-confirmacao">Confirmar senha</label>
+      <div class="senha">
+        <input id="campo-confirmacao" name="confirmacao" type="password" autocomplete="new-password" maxlength="128" aria-describedby="erro-confirmacao">
+        <button class="olho" type="button" data-alternar-senha data-rotulo="confirmação da senha" aria-controls="campo-confirmacao" aria-label="Mostrar confirmação da senha" aria-pressed="false">👁️</button>
+      </div>
+      <p class="campo__erro" id="erro-confirmacao" data-erro-campo="confirmacao"></p>
+    </div>
+
+    <p class="cadastro__aviso" id="aviso-senha"><span aria-hidden="true">🔒</span> Passe a senha inicial para a pessoa por um canal seguro (pessoalmente ou por uma mensagem direta), nunca em grupo ou por e-mail aberto.</p>
+
+    <p class="cadastro__erro-api" role="alert" tabindex="-1" data-erro-api></p>
+
+    <div class="cadastro__acoes">
+      <button class="btn" type="submit" data-cadastrar>Cadastrar</button>
+      <a class="btn ghost" href="home.html">Cancelar</a>
+    </div>
+  </form>
+</template>
+
+<noscript><p class="sem-js">Ative o JavaScript para usar o FeedBerry.</p></noscript>
+<!-- Módulos ES não abrem direto do disco (file://). Rode o Flask (src/backend/app.py). -->
+<script type="module" src="cadastrar-lider.js"></script>
+</body>
+</html>
