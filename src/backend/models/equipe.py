@@ -3,17 +3,15 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, String
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, String, event
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from extensions import db
 
+from .enums import Papel
 from .tipos import DataHoraUTC, agora_utc
-
-if TYPE_CHECKING:
-    from .usuario import Usuario
+from .usuario import AdministradorSemEquipe, Usuario
 
 
 class Equipe(db.Model):
@@ -39,3 +37,22 @@ class Equipe(db.Model):
 
     def __repr__(self) -> str:
         return f"<Equipe {self.id} {self.nome}>"
+
+
+@event.listens_for(Session, "before_flush")
+def _administrador_nao_lidera_equipe(sessao, _contexto, _instancias):
+    """Recusa equipe cujo líder é o administrador (ADR-012).
+
+    Fica no modelo, e não em CHECK, porque depende do papel guardado em outra
+    tabela. Ser membro de equipe já é barrado pelo CHECK admin_sem_equipe.
+    """
+    with sessao.no_autoflush:
+        for objeto in (*sessao.new, *sessao.dirty):
+            if not isinstance(objeto, Equipe):
+                continue
+            # Confere o objeto e o id: quem mudou só um dos dois também é barrado.
+            candidatos = [objeto.lider]
+            if objeto.lider_id is not None:
+                candidatos.append(sessao.get(Usuario, objeto.lider_id))
+            if any(lider is not None and lider.papel is Papel.ADMIN for lider in candidatos):
+                raise AdministradorSemEquipe("O administrador não pode liderar uma equipe.")
