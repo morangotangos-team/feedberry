@@ -29,7 +29,7 @@ function limparIdentidadeAntiga() {
  *
  * @param {string} email
  * @param {string} senha
- * @param {'publicador'|'receptor'} perfil
+ * @param {'publicador'|'receptor'|'admin'} perfil
  * @param {{ lembrar?: boolean }} [opcoes]  "Manter conectado": a sessão dura além do navegador
  * @returns {Promise<{ nome: string, email: string, perfil: string }>}
  * @throws {import('./api.js').ErroDeApi}  status 401 quando e-mail ou senha não conferem

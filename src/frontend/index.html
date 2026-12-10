@@ -38,7 +38,8 @@
       <!-- aviso de sessão expirada (?sessao=expirada); o texto é colocado por login.js -->
       <p class="login__aviso" role="status" data-aviso></p>
 
-      <!-- alternar entre os dois acessos -->
+      <!-- alternar entre os três acessos (o do administrador entrou na issue #78).
+           Não há link "Criar conta": as contas são criadas pelo administrador e pelos líderes (ADR-012). -->
       <div class="abas" role="tablist" aria-label="Escolha o tipo de acesso">
         <button class="aba" type="button" role="tab" id="aba-publicador" data-perfil="publicador"
                 aria-controls="painel-publicador" aria-selected="true">
@@ -47,6 +48,10 @@
         <button class="aba" type="button" role="tab" id="aba-receptor" data-perfil="receptor"
                 aria-controls="painel-receptor" aria-selected="false" tabindex="-1">
           <span aria-hidden="true">📥</span> Receptor
+        </button>
+        <button class="aba" type="button" role="tab" id="aba-admin" data-perfil="admin"
+                aria-controls="painel-admin" aria-selected="false" tabindex="-1">
+          <span aria-hidden="true">🛡️</span> Administrador
         </button>
       </div>
 
@@ -100,6 +105,38 @@
             <div class="senha">
               <input id="receptor-senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
               <button class="olho" type="button" data-alternar-senha aria-controls="receptor-senha" aria-label="Mostrar senha" aria-pressed="false">👁️</button>
+            </div>
+          </div>
+
+          <p class="login__erro" role="alert" data-erro></p>
+
+          <div class="login__linha">
+            <label class="chk"><input type="checkbox" name="lembrar"> Manter conectado</label>
+            <a href="#" data-esqueci>Esqueci minha senha</a>
+          </div>
+
+          <button class="btn" type="submit">Entrar</button>
+        </form>
+      </div>
+
+      <!-- =================== login do ADMINISTRADOR (#78) =================== -->
+      <div class="painel" role="tabpanel" id="painel-admin" aria-labelledby="aba-admin" hidden>
+        <form class="login__form" data-perfil="admin" method="post" novalidate>
+          <div>
+            <h1>Acesso do administrador</h1>
+            <p class="login__sub">Entre para cadastrar os líderes e as equipes do FeedBerry.</p>
+          </div>
+
+          <div>
+            <label class="rotulo" for="admin-email">E-mail</label>
+            <input id="admin-email" name="email" type="email" autocomplete="email" placeholder="voce@empresa.com">
+          </div>
+
+          <div>
+            <label class="rotulo" for="admin-senha">Senha</label>
+            <div class="senha">
+              <input id="admin-senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+              <button class="olho" type="button" data-alternar-senha aria-controls="admin-senha" aria-label="Mostrar senha" aria-pressed="false">👁️</button>
             </div>
           </div>
 

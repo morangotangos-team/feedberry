@@ -1,6 +1,8 @@
 /* ==========================================================================
    Tela de login (issue #6, integrada à API na issue #16).
-   - alterna entre o acesso do publicador e o do receptor (abas);
+   - alterna entre os acessos do publicador, do receptor e do administrador (abas;
+     o do administrador entrou na issue #78). Não há "Criar conta": as contas são
+     criadas pelo administrador (líderes) e pelos líderes (colaboradores), ADR-012;
    - mostra/oculta a senha;
    - valida e-mail e senha no navegador, com as mesmas regras do back-end;
    - envia as credenciais para POST /auth/login e, se der certo, leva para a
@@ -13,11 +15,13 @@ import { marca } from '../componentes/cabecalho/cabecalho.js';
 import { mostrarToast } from '../componentes/toast/toast.js';
 import { alternarTema, atualizarBotoesTema } from '../utils/tema.js';
 import { validarLogin } from '../utils/validacao.js';
+import { ativarMostrarSenha } from '../utils/mostrar-senha.js';
 import { login, obterUsuarioLogado } from '../servicos/auth.js';
 
 const PERFIS = {
   publicador: { titulo: 'Acesso do publicador', home: 'publicador/home.html' },
   receptor: { titulo: 'Acesso do receptor', home: 'receptor/home.html' },
+  admin: { titulo: 'Acesso do administrador', home: 'admin/home.html' }, // issue #78 (ADR-012)
 };
 const PERFIL_PADRAO = 'publicador';
 
@@ -30,7 +34,7 @@ document.querySelector('[data-berry]').innerHTML = berry(12);
 atualizarBotoesTema();
 document.querySelector('[data-acao="alternar-tema"]').addEventListener('click', alternarTema);
 
-/* ---------- abas: publicador / receptor ---------- */
+/* ---------- abas: publicador / receptor / administrador ---------- */
 const abas = [...document.querySelectorAll('[role="tab"]')];
 
 function perfilDaUrl() {
@@ -67,16 +71,7 @@ addEventListener('hashchange', () => selecionarPerfil(perfilDaUrl()));
 selecionarPerfil(perfilDaUrl());
 
 /* ---------- mostrar / ocultar senha ---------- */
-document.querySelectorAll('[data-alternar-senha]').forEach((botao) => {
-  botao.addEventListener('click', () => {
-    const campo = document.getElementById(botao.getAttribute('aria-controls'));
-    const mostrar = campo.type === 'password';
-    campo.type = mostrar ? 'text' : 'password';
-    botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
-    botao.setAttribute('aria-pressed', String(mostrar));
-    botao.textContent = mostrar ? '🙈' : '👁️';
-  });
-});
+ativarMostrarSenha();
 
 /* ---------- "Esqueci minha senha" (só visual) ---------- */
 document.querySelectorAll('[data-esqueci]').forEach((link) => {
@@ -107,7 +102,7 @@ function mostrarErro(form, mensagem, campo) {
  * Falha: mostra a mensagem devolvida pela API (ou uma mensagem de conexão).
  *
  * @param {HTMLFormElement} form
- * @param {{ perfil: 'publicador'|'receptor', email: string, senha: string, lembrar: boolean }} dados
+ * @param {{ perfil: 'publicador'|'receptor'|'admin', email: string, senha: string, lembrar: boolean }} dados
  */
 async function aoEnviarLogin(form, { perfil, email, senha, lembrar }) {
   const botao = form.querySelector('button[type="submit"]');
