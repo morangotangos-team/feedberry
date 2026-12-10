@@ -13,6 +13,8 @@ from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import IntegrityError
 
 from models import (
+    AdministradorInalteravel,
+    AdministradorSemEquipe,
     Equipe,
     Feedback,
     Lembrete,
@@ -23,9 +25,11 @@ from models import (
     StatusMeta,
     StatusPontoMelhoria,
     TipoFeedback,
+    Usuario,
     UsuarioNaoPodeSerApagado,
     agora_utc,
 )
+from services.security import gerar_hash_senha
 
 
 @pytest.fixture
@@ -91,7 +95,7 @@ def test_papel_fora_do_enum_e_rejeitado_pelo_banco(sessao):
     sql_esperando_erro(
         sessao,
         "INSERT INTO usuario (nome, email, senha_hash, papel, ativo, tentativas_login_falhas, criado_em)"
-        " VALUES ('X', 'x@exemplo.com', 'scrypt:x', 'ADMIN', 1, 0, '2026-01-01')",
+        " VALUES ('X', 'x@exemplo.com', 'scrypt:x', 'GESTOR', 1, 0, '2026-01-01')",
     )
 
 
@@ -336,3 +340,149 @@ def test_data_sem_fuso_horario_e_recusada(sessao, feedback, lider, colaborador):
     with pytest.raises(Exception, match="fuso"):
         sessao.commit()
     sessao.rollback()
+
+
+# ---------- Administrador fixo (issue #76, ADR-012) ----------
+
+@pytest.fixture
+def admin(criar_usuario):
+    return criar_usuario("admin@exemplo.com", Papel.ADMIN, "Administrador")
+
+
+def test_admin_e_gravado_sem_equipe_e_sem_criador(admin):
+    assert admin.papel is Papel.ADMIN
+    assert admin.equipe_id is None
+    assert admin.criado_por_id is None
+
+
+def test_segundo_admin_e_rejeitado_pelo_banco(sessao, admin, criar_usuario):
+    with pytest.raises(IntegrityError):
+        criar_usuario("outro.admin@exemplo.com", Papel.ADMIN)
+    sessao.rollback()
+
+
+def test_segundo_admin_por_sql_direto_e_rejeitado(sessao, admin):
+    sql_esperando_erro(
+        sessao,
+        "INSERT INTO usuario (nome, email, senha_hash, papel, ativo, tentativas_login_falhas, criado_em)"
+        " VALUES ('X', 'x@exemplo.com', 'scrypt:x', 'ADMIN', 1, 0, '2026-01-01')",
+    )
+
+
+def test_varios_lideres_e_colaboradores_continuam_permitidos(lider, colaborador, criar_usuario):
+    # O índice único é parcial: só vale para ADMIN.
+    criar_usuario("lider2@exemplo.com", Papel.LIDER)
+    criar_usuario("colaborador2@exemplo.com", Papel.COLABORADOR)
+
+
+def test_admin_com_equipe_e_rejeitado(sessao, lider):
+    equipe = Equipe(nome="Produto", lider=lider)
+    sessao.add(equipe)
+    sessao.commit()
+
+    admin = Usuario(
+        nome="Administrador",
+        email="admin@exemplo.com",
+        senha_hash=gerar_hash_senha("uma-senha-qualquer"),
+        papel=Papel.ADMIN,
+        equipe=equipe,
+    )
+    gravar_e_esperar_erro(sessao, admin)
+
+
+def test_admin_como_lider_de_equipe_e_rejeitado(sessao, admin):
+    sessao.add(Equipe(nome="Produto", lider=admin))
+    with pytest.raises(AdministradorSemEquipe):
+        sessao.commit()
+    sessao.rollback()
+    assert sessao.scalars(select(Equipe)).all() == []
+
+
+def test_admin_como_lider_pelo_id_tambem_e_rejeitado(sessao, admin, lider):
+    equipe = Equipe(nome="Produto", lider=lider)
+    sessao.add(equipe)
+    sessao.commit()
+    assert equipe.lider == lider  # relacionamento já carregado na memória
+
+    equipe.lider_id = admin.id
+    with pytest.raises(AdministradorSemEquipe):
+        sessao.commit()
+    sessao.rollback()
+    sessao.expire_all()
+    assert sessao.get(Equipe, equipe.id).lider_id == lider.id
+
+
+@pytest.mark.parametrize(
+    "campo, valor",
+    [
+        ("nome", "Outro Nome"),
+        ("email", "novo.admin@exemplo.com"),
+        ("senha_hash", "scrypt:outro"),
+        ("papel", Papel.LIDER),
+        ("ativo", False),
+    ],
+)
+def test_admin_e_inalteravel(sessao, admin, campo, valor):
+    original = getattr(admin, campo)
+    setattr(admin, campo, valor)
+
+    with pytest.raises(AdministradorInalteravel, match=campo):
+        sessao.commit()
+    sessao.rollback()
+    sessao.expire_all()
+    assert getattr(sessao.get(Usuario, admin.id), campo) == original
+
+
+def test_desativar_o_admin_e_rejeitado(sessao, admin):
+    admin.desativar()
+    with pytest.raises(AdministradorInalteravel):
+        sessao.commit()
+    sessao.rollback()
+
+
+def test_admin_nao_pode_ser_apagado(sessao, admin):
+    sessao.delete(admin)
+    with pytest.raises(UsuarioNaoPodeSerApagado):
+        sessao.commit()
+    sessao.rollback()
+    assert sessao.get(Usuario, admin.id) is not None
+
+
+@pytest.mark.parametrize("fixture", ["lider", "colaborador"])
+def test_conta_existente_nao_vira_admin(request, sessao, fixture):
+    usuario = request.getfixturevalue(fixture)
+    papel_original = usuario.papel
+    usuario.papel = Papel.ADMIN
+
+    with pytest.raises(AdministradorInalteravel):
+        sessao.commit()
+    sessao.rollback()
+    sessao.expire_all()
+    assert sessao.get(Usuario, usuario.id).papel is papel_original
+
+
+def test_outras_contas_continuam_podendo_mudar(sessao, admin, colaborador):
+    colaborador.nome = "Novo Nome"
+    colaborador.desativar()
+    sessao.commit()
+    assert colaborador.ativo is False
+
+
+def test_criado_por_registra_quem_cadastrou(sessao, admin, criar_usuario):
+    lider = criar_usuario("lider@exemplo.com", Papel.LIDER, criado_por_id=admin.id)
+    colaborador = criar_usuario("colaborador@exemplo.com", criado_por=lider)
+
+    assert lider.criado_por == admin
+    assert colaborador.criado_por_id == lider.id
+
+
+def test_criado_por_inexistente_e_rejeitado(sessao, criar_usuario):
+    with pytest.raises(IntegrityError):
+        criar_usuario("lider@exemplo.com", Papel.LIDER, criado_por_id=99_999)
+    sessao.rollback()
+
+
+def test_quem_cadastrou_alguem_nao_e_apagado_por_sql_direto(sessao, admin, criar_usuario):
+    criar_usuario("lider@exemplo.com", Papel.LIDER, criado_por_id=admin.id)
+    # ON DELETE RESTRICT, mesmo sem passar pelo before_delete do ORM.
+    sql_esperando_erro(sessao, "DELETE FROM usuario WHERE id = :id", id=admin.id)
