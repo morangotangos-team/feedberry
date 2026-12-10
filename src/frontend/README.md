@@ -1,6 +1,6 @@
 # FeedBerry · front-end
 
-Só HTML, CSS e JavaScript (módulos ES). Sem back-end, sem API.
+Só HTML, CSS e JavaScript (módulos ES), sem framework (ADR-001). O back-end Flask entrega estas telas e a API no mesmo endereço (ADR-005).
 
 ## Como testar
 
@@ -16,7 +16,7 @@ python -m http.server
 | Home do publicador | http://localhost:8000/publicador/home.html |
 | Home do receptor | http://localhost:8000/receptor/home.html |
 
-O login ainda **não** leva para a home (depende da autenticação real: issues #9 e #16).
+O login chama a API e, se der certo, leva para a home do perfil (integração na #16; back-end na #9). Para testar o fluxo completo, suba o back-end com `python app.py` em `src/backend/` e abra http://127.0.0.1:5000/.
 
 ## Estrutura
 
