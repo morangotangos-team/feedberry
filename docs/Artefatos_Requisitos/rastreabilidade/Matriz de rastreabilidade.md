@@ -21,8 +21,9 @@
 | **Q1-x** | Formulário 1 (líderes), pergunta da coluna x |
 | **Q2-x** | Formulário 2 (colaboradores), pergunta da coluna x |
 | **FL** | Fluxograma da página de login (CT01 a CT06) |
-| **E1-n** | Entrevista com o líder, pergunta n da transcrição (`entrevista/Entrevista com Lider/Entrevista-lider_transcricao.md`) |
-| **E2** | Gravação da reunião, ainda sem transcrição (não usada) |
+| **E1-n** | Entrevista com o líder, pergunta n da transcrição (`entrevista/Entrevista com Lider/Entrevista-lider_transcricao.pdf`) |
+| **E2-n** | Entrevista com o colaborador, pergunta n da transcrição (`entrevista/Entrevista com o Colaborador/entrevista-colaborador_transcrição.pdf`) |
+| **GR** | Gravação da reunião, ainda sem transcrição (não usada) |
 | **DE** | Decisão da equipe (sem origem nos artefatos de levantamento) |
 
 **Situação:**
@@ -107,7 +108,7 @@ Itens que existem no código e não vêm de nenhum requisito nem de artefato de 
 
 ## 6. Pendências e divergências
 
-1. **E2 sem transcrição:** a gravação da reunião não foi usada como fonte. Quando for transcrita, a coluna **Fonte** deve ser complementada.
+1. **GR sem transcrição:** a gravação da reunião não foi usada como fonte. Quando for transcrita, a coluna **Fonte** deve ser complementada.
 2. **FL × back-end:** o fluxograma prevê as mensagens "Usuário não encontrado" (CT04) e "Senha incorreta" (CT05); o back-end responde com uma mensagem única (RNF03). O fluxograma precisa ser atualizado ou a decisão registrada.
 3. **RF12 × perfis:** o colaborador entra como **receptor**, mas o botão **Enviar feedback** está só na home do **publicador**. Com os perfis do MVP (ADR-006), o colaborador não tem por onde enviar feedback ao líder (RF12, RF13). **Decidido no PR #70:** RF12 e RF13 ficam fora do MVP, que é só o envio do líder e o recebimento do colaborador. As estratégias do receptor existem no service (ADR-011), mas a API responde 403 a ele.
 4. **Rastreabilidade nos documentos de funcionalidade:** `home-publicador.md` e `home-receptor.md` não têm a tabela de rastreabilidade do template de funcionalidade; só `tela-de-login.md` tem a tabela (RF01).
