@@ -143,6 +143,27 @@ A `main` e a `develop` são **branches protegidas** no GitHub:
 | Force push e exclusão bloqueados | Não dá para reescrever o histórico nem apagar essas branches |
 | Exceção do admin | O admin pode dar merge sem aprovação, marcando *“Merge without waiting for requirements to be met”*. **Use só em emergência** (ex.: entrega da disciplina no prazo e ninguém disponível para revisar) e avise o grupo |
 
+### Automação do Kanban: card para "In review"
+
+Quando alguém é marcado em **Reviewers** num PR, o workflow [`kanban-em-revisao.yml`](../../.github/workflows/kanban-em-revisao.yml) move para **In review**, no [Kanban FeedBerry](https://github.com/orgs/morangotangos-team/projects/1):
+
+- o card do **PR**;
+- os cards das **issues que o PR fecha** (as que estão no `Closes #`, `Fixes #` ou `Resolves #` da descrição).
+
+Se o PR ou a issue ainda não estiver no projeto, o card é criado já em **In review**. As automações do próprio projeto não têm gatilho para "revisão pedida", por isso essa parte é feita pelo GitHub Actions (issue [#72](https://github.com/morangotangos-team/feedberry/issues/72)).
+
+> 💡 Para o card da issue andar junto, o `Closes #<número>` precisa estar na descrição **antes** de pedir a revisão. Se esqueceu, acrescente e peça a revisão de novo (ou mova o card à mão).
+
+**Configuração do segredo `KANBAN_TOKEN`** (feita uma vez, por um admin da organização):
+
+1. Gere um token de uma conta com acesso de escrita ao projeto:
+   - **Fine-grained token:** dono `morangotangos-team`, acesso ao repositório `feedberry` com **Pull requests: Read** e **Issues: Read**, e em *Organization permissions* **Projects: Read and write**;
+   - ou **token clássico** com os escopos `repo` e `project`.
+2. No repositório, vá em **Settings → Secrets and variables → Actions → New repository secret**, com o nome `KANBAN_TOKEN` e o token como valor.
+3. Para testar, marque um revisor num PR e confira a aba **Actions** (workflow "Kanban - mover para In review").
+
+Sem o segredo, o workflow termina sem erro, só com um aviso (*warning*) no log: o PR não fica com check falhando, e o card continua precisando ser movido à mão. Se o token expirar ou perder o acesso, o workflow falha com uma mensagem dizendo o que faltou; basta gerar outro token e atualizar o segredo.
+
 ### Fazendo uma entrega (release)
 
 ```bash
@@ -186,6 +207,7 @@ Abra o PR para a **`main`** e, depois, outro para a **`develop`**, para que a co
 | Posso aprovar meu próprio PR? | **Não.** A aprovação tem que ser de outra pessoa |
 | Para onde vai o PR da minha feature? | Para a `develop` |
 | Como ligo o PR à issue? | Escreva `Closes #<número da issue>` na descrição do PR. Se já abriu o PR sem isso, edite a descrição e acrescente |
+| Pedi revisão e o card não foi para "In review" | Veja na aba **Actions** o workflow "Kanban - mover para In review". Se aparecer o aviso do `KANBAN_TOKEN`, o segredo não está configurado (seção "Automação do Kanban"); enquanto isso, mova o card à mão |
 | Para onde vai o PR de release/hotfix? | Para a `main` (e depois sincronize a `develop`) |
 | Minha branch ficou desatualizada | `git checkout develop && git pull`, depois `git checkout sua-branch && git merge develop` |
 | Errei a mensagem do último commit (ainda não dei push) | `git commit --amend -m "nova mensagem"` |
