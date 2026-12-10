@@ -4,10 +4,10 @@ Modelo de dados do **FeedBerry**, derivado do domínio levantado nos requisitos:
 
 | | |
 |---|---|
-| **Issue** | [#13](https://github.com/morangotangos-team/feedberry/issues/13) |
-| **Decisão de tecnologia** | [ADR-007: ORM e banco de dados](../ADRs/ADR-007-orm-e-banco-de-dados.md), [ADR-010: Singleton na conexão](../ADRs/ADR-010-singleton-na-conexao-com-o-banco.md) |
-| **Código** | `src/backend/extensions.py`, `src/backend/models/`, `src/backend/migrations/`, `src/backend/seeds.py` |
-| **Última atualização** | 2026-12-08 |
+| **Issue** | [#13](https://github.com/morangotangos-team/feedberry/issues/13), [#76](https://github.com/morangotangos-team/feedberry/issues/76) (administrador e cadastro de contas) |
+| **Decisão de tecnologia** | [ADR-007: ORM e banco de dados](../ADRs/ADR-007-orm-e-banco-de-dados.md), [ADR-010: Singleton na conexão](../ADRs/ADR-010-singleton-na-conexao-com-o-banco.md), [ADR-012: Administrador fixo e cadastro de contas](../ADRs/ADR-012-administrador-fixo-e-cadastro-de-contas.md) |
+| **Código** | `src/backend/extensions.py`, `src/backend/models/`, `src/backend/migrations/`, `src/backend/seeds.py`, `src/backend/comandos.py` |
+| **Última atualização** | 2026-12-10 |
 
 ---
 
@@ -24,6 +24,31 @@ flask db upgrade                # cria (ou atualiza) o banco em src/backend/inst
 ```
 
 > O Flask encontra o `app.py` sozinho quando o comando é rodado dentro de `src/backend`. Se aparecer *"Could not locate a Flask application"*, use `flask --app app db upgrade`.
+
+### Administrador fixo (`flask criar-admin`)
+
+O administrador cadastra os líderes ([ADR-012](../ADRs/ADR-012-administrador-fixo-e-cadastro-de-contas.md)). Ele é criado **uma vez**, na instalação, depois do `flask db upgrade`. Nem a API nem o seed criam administrador.
+
+```powershell
+# PowerShell
+$env:ADMIN_NOME = "Administrador"
+$env:ADMIN_EMAIL = "admin@empresa.com"
+$env:ADMIN_SENHA = "<senha com 12 caracteres ou mais>"
+flask criar-admin
+```
+
+```bash
+# Bash
+ADMIN_NOME='Administrador' ADMIN_EMAIL='admin@empresa.com' ADMIN_SENHA='<senha>' flask criar-admin
+```
+
+| Situação | O que acontece |
+|---|---|
+| Primeira vez, com as três variáveis | Cria o administrador e mostra "Administrador criado." |
+| O administrador já existe | Não muda nada, mesmo que as variáveis sejam outras, e mostra "O administrador já existe." |
+| Falta variável, e-mail inválido ou já usado, ou senha com menos de 12 caracteres | Para com erro (código 1) e não grava nada |
+
+A senha só é lida do ambiente e gravada como hash scrypt. Ela nunca fica no código, no `.env.example` nem nos logs, e o comando nunca a imprime. Depois de criado, o administrador **não pode ser alterado** (nome, e-mail, senha, papel, `ativo`) nem apagado. Ele ainda não entra pela tela de login: o perfil `admin` chega na [#77](https://github.com/morangotangos-team/feedberry/issues/77).
 
 ### Usuários de teste (seed)
 
@@ -83,6 +108,8 @@ O que **não** fazer:
 
 Apague `src/backend/instance/feedberry.db` e rode `flask db upgrade` de novo. Para desfazer todas as migrações sem apagar o arquivo: `flask db downgrade base`.
 
+> ⚠️ Se já existir um administrador no banco, o downgrade da migração do administrador (`154692c44fdc`) para com erro, para não apagar a conta dele sem aviso. Nesse caso, apague o arquivo `.db` e comece do zero.
+
 ### Trocar para PostgreSQL
 
 O acesso passa pelo ORM, então basta mudar a URL de conexão:
@@ -96,6 +123,7 @@ flask db upgrade
 - O SQLAlchemy 2.1 usa o driver `psycopg` (versão 3) para `postgresql://`. Para usar o `psycopg2`, escreva `postgresql+psycopg2://`.
 - URLs no formato antigo `postgres://` (comuns em serviços de hospedagem) são convertidas sozinhas para `postgresql://`.
 - A migração inicial foi conferida em modo offline para PostgreSQL (`flask db upgrade --sql`): ela cria a FK circular entre `usuario` e `equipe` com `ALTER TABLE`, depois das duas tabelas existirem.
+- A migração do administrador (#76) também foi conferida em modo offline, na ida e na volta. No PostgreSQL ela usa `ALTER TABLE`; no SQLite ela recria a tabela `usuario`, desligando a checagem de chaves estrangeiras só durante a recriação e conferindo tudo no fim com `PRAGMA foreign_key_check`.
 - Nunca commite a `DATABASE_URL` com senha. Use variável de ambiente ou um `.env` (já está no `.gitignore`).
 
 ---
@@ -103,6 +131,8 @@ flask db upgrade
 ## 2. Modelo entidade-relacionamento
 
 Fonte editável: [`modelo-entidade-relacionamento.puml`](modelo-entidade-relacionamento.puml) (renderize com PlantUML ou a extensão PlantUML do VS Code).
+
+> ⚠️ A fonte `.puml` já tem as mudanças da [#76](https://github.com/morangotangos-team/feedberry/issues/76) (papel `ADMIN`, `criado_por_id` e as regras do administrador), mas a imagem abaixo ainda é a anterior: ela precisa ser renderizada de novo a partir do `.puml`.
 
 ![Modelo entidade-relacionamento](modelo-entidade-relacionamento.svg)
 
@@ -119,19 +149,22 @@ Convenções:
 
 ### `usuario`
 
-Conta de quem usa o sistema. O líder também é colaborador (herança no diagrama de casos de uso).
+Conta de quem usa o sistema. O líder também é colaborador (herança no diagrama de casos de uso). O administrador fixo também fica aqui ([ADR-012](../ADRs/ADR-012-administrador-fixo-e-cadastro-de-contas.md)).
 
 | Coluna | Tipo | Obrig. | Regra |
 |--------|------|:------:|-------|
 | `id` | INTEGER | ✅ | Chave primária |
 | `nome` | VARCHAR(120) | ✅ | |
-| `email` | VARCHAR(254) | ✅ | **Único**. Salvo em minúsculas e sem espaços nas pontas (`ck_usuario_email_minusculo`) |
+| `email` | VARCHAR(254) | ✅ | **Único**, inclusive entre contas desativadas (o e-mail não é reaproveitado). Salvo em minúsculas e sem espaços nas pontas (`ck_usuario_email_minusculo`) |
 | `senha_hash` | VARCHAR(255) | ✅ | Só o hash scrypt (`services/security.py`). A senha nunca é guardada |
-| `papel` | `COLABORADOR` \| `LIDER` | ✅ | Padrão `COLABORADOR` |
-| `equipe_id` | INTEGER | | FK → `equipe.id`. Se a equipe for apagada, fica nulo (`SET NULL`) |
+| `papel` | `COLABORADOR` \| `LIDER` \| `ADMIN` | ✅ | Padrão `COLABORADOR` (`ck_usuario_papel`). **No máximo um `ADMIN`** (índice único parcial `ux_usuario_admin_unico`). Uma conta existente não vira `ADMIN` |
+| `equipe_id` | INTEGER | | FK → `equipe.id`. Se a equipe for apagada, fica nulo (`SET NULL`). Sempre nulo para o `ADMIN` (`ck_usuario_admin_sem_equipe`) |
 | `ativo` | BOOLEAN | ✅ | Padrão `true`. Usuário **não é apagado**, só desativado. Desativado não consegue entrar |
 | `tentativas_login_falhas` | INTEGER | ✅ | Padrão `0`, nunca negativo. Base para o bloqueio após 3 tentativas do fluxograma de login |
 | `criado_em` | DATETIME (UTC) | ✅ | Preenchido na criação |
+| `criado_por_id` | INTEGER | | FK → `usuario.id` (`RESTRICT`). Quem cadastrou a conta: o administrador, para o líder; o líder, para o colaborador. Nulo para o administrador e para as contas criadas antes do cadastro (inclusive as do seed) |
+
+O **administrador** é inalterável: depois de criado, `nome`, `email`, `senha_hash`, `papel` e `ativo` não mudam (evento `before_update`, `AdministradorInalteravel`), e ele não é apagado.
 
 ### `equipe`
 
@@ -141,7 +174,7 @@ Define quem é líder de quem.
 |--------|------|:------:|-------|
 | `id` | INTEGER | ✅ | Chave primária |
 | `nome` | VARCHAR(120) | ✅ | **Único** |
-| `lider_id` | INTEGER | | FK → `usuario.id` (`RESTRICT`). **Único**: uma pessoa lidera no máximo uma equipe. Pode ficar vazio enquanto a equipe não tem líder |
+| `lider_id` | INTEGER | | FK → `usuario.id` (`RESTRICT`). **Único**: uma pessoa lidera no máximo uma equipe. Pode ficar vazio enquanto a equipe não tem líder. Nunca aponta para o administrador (evento `before_flush`, `AdministradorSemEquipe`) |
 | `criado_em` | DATETIME (UTC) | ✅ | Preenchido na criação |
 
 ### `feedback`
@@ -216,11 +249,18 @@ Regra `ck_lembrete_tem_vinculo`: `feedback_id` **ou** `meta_id` precisa estar pr
 | Datas em UTC | Tipo `DataHoraUTC` (`models/tipos.py`) | `test_datas_sao_gravadas_e_lidas_em_utc`, `test_data_sem_fuso_horario_e_recusada` |
 | Índice do histórico | `ix_feedback_destinatario_id_criado_em` | `test_indice_do_historico_existe` |
 | Migração igual aos modelos | Alembic `compare_metadata` | `test_migracao_cria_o_banco_do_zero_igual_aos_modelos` |
+| No máximo um administrador | Índice único parcial `ux_usuario_admin_unico` | `test_segundo_admin_e_rejeitado_pelo_banco`, `test_segundo_admin_por_sql_direto_e_rejeitado` |
+| Administrador sem equipe | `CHECK` (membro) e evento `before_flush` (líder) | `test_admin_com_equipe_e_rejeitado`, `test_admin_como_lider_de_equipe_e_rejeitado`, `test_admin_como_lider_pelo_id_tambem_e_rejeitado` |
+| Administrador inalterável; ninguém vira administrador | Evento `before_update` (`AdministradorInalteravel`) e `before_delete` | `test_admin_e_inalteravel`, `test_admin_nao_pode_ser_apagado`, `test_conta_existente_nao_vira_admin` |
+| Quem cadastrou a conta | FK `criado_por_id` (`RESTRICT`) | `test_criado_por_registra_quem_cadastrou`, `test_quem_cadastrou_alguem_nao_e_apagado_por_sql_direto` |
+| Administrador só pelo `flask criar-admin` | `comandos.py`; o seed não cria administrador | `test_criar_admin_cria_uma_vez`, `test_criar_admin_de_novo_nao_muda_nada`, `test_seed_nao_cria_administrador` |
+| A migração do administrador não perde dados | Batch com `PRAGMA foreign_key_check` | `test_migracao_do_admin_preserva_os_dados_na_ida_e_na_volta`, `test_downgrade_com_administrador_no_banco_e_recusado` |
 
 Regras que ficam na **camada de serviço** (não no banco), porque dependem de mais de uma tabela ou de contexto:
 
 - Todo feedback do líder tem ao menos um ponto de melhoria (UC03 `<<include>>` UC04).
-- O `lider_id` de uma equipe aponta para alguém com `papel = LIDER`.
+- O `lider_id` de uma equipe aponta para alguém com `papel = LIDER` (o banco só impede que aponte para o `ADMIN`).
+- O administrador só cadastra líderes, e o líder só cadastra colaboradores na própria equipe ([#77](https://github.com/morangotangos-team/feedberry/issues/77)).
 - No feedback `LIDER_PARA_COLABORADOR`, o autor é líder do destinatário (e vice-versa no `COLABORADOR_PARA_LIDER`).
 
 > ⚠️ O SQLite só confere chaves estrangeiras com `PRAGMA foreign_keys=ON`. A aplicação liga isso em toda conexão (`extensions.py`, junto da `ConexaoBanco`). Quem abrir o arquivo `.db` em outra ferramenta (ex.: DB Browser for SQLite) precisa ligar o PRAGMA para ter as mesmas garantias.
@@ -231,7 +271,7 @@ Regras que ficam na **camada de serviço** (não no banco), porque dependem de m
 
 | Entidade | Casos de uso | Observação |
 |----------|--------------|------------|
-| `usuario` | UC01 Fazer login, UC02 Criar conta | O papel `LIDER` também é colaborador. `tentativas_login_falhas` atende o bloqueio após 3 tentativas do fluxograma de login |
+| `usuario` | UC01 Fazer login, UC02 Criar conta | O papel `LIDER` também é colaborador. `tentativas_login_falhas` atende o bloqueio após 3 tentativas do fluxograma de login. `ADMIN` e `criado_por_id` atendem o cadastro em hierarquia do UC02 (ADR-012) |
 | `equipe` | UC07 Acompanhar evolução da equipe, UC08 Gerar relatórios | Define "quem é líder de quem" (dúvida 3 da análise) |
 | `feedback` | UC03, UC09, UC10, UC12, UC13 | `tipo` separa UC03 (líder → colaborador) de UC12 (colaborador → líder) |
 | `ponto_melhoria` | UC04 (incluído em UC03), UC07, UC11 | O `status` permite saber se a pessoa "melhorou no ponto apontado" (Q2-L) |
@@ -250,7 +290,7 @@ Pontos da [#13](https://github.com/morangotangos-team/feedberry/issues/13) que a
 | 1 | **Perfil do login × papel da conta** ([ADR-006](../ADRs/ADR-006-perfil-da-conta.md)) | Decidido para o MVP: o banco guarda só o `papel`, e o `UsuarioRepository` traduz `LIDER` → `publicador` e `COLABORADOR` → `receptor` | Canal líder ↔ gestor (depois do MVP): novo valor no enum `Papel` + migração, relação gestor → líder no banco, e o `PERFIL_POR_PAPEL` deixa de ser um para um |
 | 2 | **Líder vê o autor de feedback anônimo?** (dúvida 4) | Não: o autor **não é guardado** | Seria preciso guardar o autor criptografado ou em outra tabela, e revisar o `CHECK` de anonimato |
 | 3 | **Feedback entre colegas** (dúvida 10) | Fora do modelo | Novo valor no enum `TipoFeedback` + migração |
-| 4 | **Administrador / RH** (dúvida 2) | Fora do modelo | Novo valor no enum `Papel` + migração |
+| 4 | **Administrador / RH** (dúvida 2) | Decidido ([ADR-012](../ADRs/ADR-012-administrador-fixo-e-cadastro-de-contas.md)): um administrador fixo (`papel = ADMIN`) cadastra os líderes, e os líderes cadastram os colaboradores. RH continua fora do modelo | RH ou mais de um administrador: rever o índice `ux_usuario_admin_unico` e o ADR-012 |
 | 5 | **Um colaborador em só uma equipe?** | Sim: `usuario.equipe_id` | Tabela de associação `equipe_membro` no lugar de `equipe_id` |
 
 ---
@@ -264,3 +304,4 @@ Pontos da [#13](https://github.com/morangotangos-team/feedberry/issues/13) que a
 | 2026-11-18 | Fernando | Perfil do login × papel decidido para o MVP (ADR-006), com o que muda no canal líder ↔ gestor |
 | 2026-11-18 | Fernando | Seed cria também o Usuário de Validação (`SEED_SENHA_VALIDACAO`), usado pelo grupo nos testes pela tela |
 | 2026-12-08 | Fernando | Seção "Como acessar o banco no código": Singleton `ConexaoBanco` (issue #62, ADR-010) |
+| 2026-12-10 | Paula Silvério de Castro | Administrador fixo e cadastro de contas (issue #76, ADR-012): papel `ADMIN`, `criado_por_id`, índice parcial, novo `CHECK`, `flask criar-admin` |
