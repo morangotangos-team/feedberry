@@ -132,8 +132,6 @@ flask db upgrade
 
 Fonte editável: [`modelo-entidade-relacionamento.puml`](modelo-entidade-relacionamento.puml) (renderize com PlantUML ou a extensão PlantUML do VS Code).
 
-> ⚠️ A fonte `.puml` já tem as mudanças da [#76](https://github.com/morangotangos-team/feedberry/issues/76) (papel `ADMIN`, `criado_por_id` e as regras do administrador), mas a imagem abaixo ainda é a anterior: ela precisa ser renderizada de novo a partir do `.puml`.
-
 ![Modelo entidade-relacionamento](modelo-entidade-relacionamento.svg)
 
 ---
