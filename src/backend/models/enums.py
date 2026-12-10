@@ -10,10 +10,15 @@ import enum
 
 
 class Papel(enum.Enum):
-    """Papel da conta. O líder também é colaborador (diagrama de casos de uso)."""
+    """Papel da conta. O líder também é colaborador (diagrama de casos de uso).
+
+    ADMIN é o administrador fixo (ADR-012): existe um só, criado pelo comando
+    `flask criar-admin`, não pertence a equipe e cadastra os líderes.
+    """
 
     COLABORADOR = "COLABORADOR"
     LIDER = "LIDER"
+    ADMIN = "ADMIN"
 
 
 class TipoFeedback(enum.Enum):
