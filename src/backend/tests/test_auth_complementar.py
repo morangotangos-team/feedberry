@@ -28,7 +28,7 @@ from services.auth_service import MENSAGEM_CREDENCIAIS_INVALIDAS
 PASTA_BACKEND = Path(__file__).resolve().parent.parent
 
 MENSAGEM_CAMPOS_VAZIOS = "Preencha e-mail e senha."
-MENSAGEM_PERFIL_INVALIDO = "Perfil inválido. Use 'publicador' ou 'receptor'."
+MENSAGEM_PERFIL_INVALIDO = "Perfil inválido. Use 'publicador', 'receptor' ou 'admin'."
 MENSAGEM_NAO_E_JSON = "Envie e-mail, senha e perfil em JSON."
 
 # Marca "use a senha certa do publicador", para o teste poder mandar None.

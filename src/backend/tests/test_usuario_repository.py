@@ -194,9 +194,9 @@ def test_listar_colaboradores_da_equipe(repositorio, sessao, admin):
     assert set(colaboradores[0]) == {"id", "nome", "email", "ativo", "criado_em"}
 
 
-# ---------- Login do administrador (entra só na #77) ----------
+# ---------- Login do administrador (#77: só pelo perfil "admin") ----------
 
-def test_admin_ainda_nao_entra_pelo_login(app, criar_usuario):
+def test_admin_nao_entra_como_publicador_nem_como_receptor(app, criar_usuario):
     senha = secrets.token_urlsafe(16)
     criar_usuario("admin@exemplo.com", Papel.ADMIN, "Administrador", senha=senha)
     client = app.test_client()
