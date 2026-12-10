@@ -11,6 +11,9 @@ Rodar a partir de src/backend, depois do `flask db upgrade`:
 As senhas vêm só das variáveis de ambiente e são gravadas como hash scrypt.
 Elas nunca ficam no código e nunca são impressas. Rodar de novo não duplica
 nada: quem já existe é mantido como está.
+
+O seed não cria o administrador (ADR-012): ele só nasce pelo comando
+`flask criar-admin`, para que não exista outro caminho até essa conta.
 """
 
 import os
