@@ -20,11 +20,11 @@ from models import Equipe, Papel, Usuario
 # ADR-006: no MVP, publicador é o líder e receptor é o colaborador. O login
 # usa o perfil e o banco guarda o papel do domínio; a tradução fica só aqui.
 # Quando o canal líder <-> gestor entrar, este mapa deixa de ser um para um.
-# O administrador (ADR-012) ainda não tem perfil de login: ele entra na #77.
-# Até lá, o perfil dele fica None e o login recusa com a mensagem genérica.
+# O administrador (ADR-012) entra com o perfil "admin" (issue #77).
 PERFIL_POR_PAPEL = {
     Papel.LIDER: "publicador",
     Papel.COLABORADOR: "receptor",
+    Papel.ADMIN: "admin",
 }
 
 
@@ -91,6 +91,13 @@ class UsuarioRepository:
         procurado = nome.strip().casefold()
         nomes = self.sessao.scalars(select(Equipe.nome))
         return any(existente.strip().casefold() == procurado for existente in nomes)
+
+    def buscar_equipe_liderada(self, lider_id: int):
+        """Devolve a equipe (id e nome) liderada por essa conta, ou None."""
+        equipe = self.sessao.scalar(select(Equipe).where(Equipe.lider_id == lider_id))
+        if equipe is None:
+            return None
+        return {"id": equipe.id, "nome": equipe.nome}
 
     def criar_lider_com_equipe(self, nome, email, senha_hash, nome_equipe, criado_por_id) -> dict:
         """Grava o líder e a equipe dele na mesma transação: ou os dois, ou nada.
