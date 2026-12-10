@@ -1,0 +1,15 @@
+// Figura 4.2 (Seção 4) em Graphviz, para o PDF do documento único.
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.4];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#f6f8fa", color="#57606a"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#57606a"];
+  NAV [label="Navegador"];
+  NG [label=<<b>Nginx</b> «proposto»<br/>servidor web: TLS,<br/>arquivos estáticos,<br/>proxy reverso>, style="rounded,filled,dashed", fillcolor="#eaeef2"];
+  GU [label=<<b>Gunicorn</b> «proposto»<br/>servidor de aplicação WSGI<br/>(vários workers)>, style="rounded,filled,dashed", fillcolor="#eaeef2"];
+  FL [label="Aplicação Flask\ncreate_app()"];
+  PG [label="PostgreSQL «proposto»\nDATABASE_URL", shape=cylinder, style="filled,dashed", fillcolor="#eaeef2"];
+  NAV -> NG [label="HTTPS :443"];
+  NG -> GU [label="HTTP local (proxy)"];
+  GU -> FL [label="WSGI"];
+  FL -> PG [label="SQL"];
+}
