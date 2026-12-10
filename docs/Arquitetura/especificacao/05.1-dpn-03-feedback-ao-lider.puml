@@ -1,0 +1,52 @@
+@startuml 05.1-dpn-03-feedback-ao-lider
+' DPN-03: Diagrama UML de Atividades do processo de negócio "Feedback do colaborador ao líder" (TO-BE, com o FeedBerry)
+' Parte III, Seção 5.1 (Nível 1). Casos de uso: UC12, UC13 (estende UC12), UC09.
+' D1 a D7 são as dores do processo atual (docs/Artefatos_Requisitos/bpmn/BPMN do processo atual.md).
+' Fonte editável: renderize com PlantUML (https://plantuml.com) ou extensão PlantUML do VS Code.
+
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam swimlane {
+  BorderColor #C2185B
+  TitleFontStyle bold
+}
+
+title DPN-03 · Feedback do colaborador ao líder com o FeedBerry (TO-BE)
+
+|Colaborador|
+start
+:Abre "Enviar feedback ao líder"
+e escreve a mensagem
+[UC12 · D2];
+if (Enviar como anônimo?) then (sim)
+  :Marca a opção "anônimo"
+  [UC13 estende UC12];
+  |FeedBerry|
+  :Grava o feedback SEM o autor
+  (autor_id nulo, regra no banco · RNF04)
+  [UC13 · D3, D4];
+else (não)
+  |FeedBerry|
+  :Grava o feedback com o autor
+  [UC12 · D3, D4];
+endif
+|Líder / Gestor|
+:Vê o feedback recebido na home
+(aparece "Anônimo" quando for o caso)
+[UC09 · D4];
+:Reflete e ajusta a forma de liderar;
+stop
+
+legend right
+  |= Marcação |= Significado |
+  | [UCnn] | caso de uso executado na atividade |
+  | Dn | dor do processo atual que a atividade resolve |
+  | | O líder também é colaborador (DCdu), por isso executa o UC09 |
+endlegend
+@enduml

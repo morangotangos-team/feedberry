@@ -1,0 +1,56 @@
+@startuml 05.1-dpn-02-metas-de-desenvolvimento
+' DPN-02: Diagrama UML de Atividades do processo de negócio "Metas de desenvolvimento" (TO-BE, com o FeedBerry)
+' Parte III, Seção 5.1 (Nível 1). Casos de uso: UC05, UC11, UC07 (inclui UC10).
+' D1 a D7 são as dores do processo atual (docs/Artefatos_Requisitos/bpmn/BPMN do processo atual.md).
+' Fonte editável: renderize com PlantUML (https://plantuml.com) ou extensão PlantUML do VS Code.
+
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam swimlane {
+  BorderColor #C2185B
+  TitleFontStyle bold
+}
+
+title DPN-02 · Metas de desenvolvimento com o FeedBerry (TO-BE)
+
+|Líder / Gestor|
+start
+:Identifica o que o colaborador
+precisa desenvolver (ex.: um ponto
+de melhoria de um feedback);
+:Define a meta: título, descrição,
+prazo e ponto de melhoria ligado
+[UC05 · D7];
+|FeedBerry|
+:Grava a meta (NAO_INICIADA)
+no histórico do colaborador
+[UC05 · D3, D4];
+repeat
+  |Colaborador|
+  :Consulta as suas metas e a sua evolução
+  [UC11 inclui UC10 · D6];
+  :Trabalha na meta;
+  |Líder / Gestor|
+  :Acompanha a evolução da equipe
+  [UC07 inclui UC10 · D4, D6];
+  :Atualiza o status da meta
+  (EM_ANDAMENTO, CONCLUIDA ou CANCELADA)
+  [UC07 · D6];
+  |FeedBerry|
+  :Grava o status e atualiza a evolução
+  [UC07, UC11 · D3];
+repeat while (Meta concluída ou cancelada?) is (não) not (sim)
+stop
+
+legend right
+  |= Marcação |= Significado |
+  | [UCnn] | caso de uso executado na atividade |
+  | Dn | dor do processo atual que a atividade resolve |
+endlegend
+@enduml

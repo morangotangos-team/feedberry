@@ -1,0 +1,85 @@
+@startuml 05.1-dimp-implantacao
+' DImp: Diagrama UML de Implantação do FeedBerry (Parte III, Seção 5.1, Nível 1)
+' Fonte editável: renderize com PlantUML (https://plantuml.com) ou extensão PlantUML do VS Code.
+' Nomes dos nós e artefatos iguais aos do código em src/ (branch develop, 2026-12-08).
+' Elementos com «proposto» ainda não existem no código.
+
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam actorStyle awesome
+left to right direction
+
+skinparam node {
+  BackgroundColor #FFF8FA
+  BorderColor #C2185B
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+skinparam rectangle {
+  BackgroundColor #FCE4EC
+  BorderColor #C2185B
+  FontStyle bold
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+
+title DImp · Diagrama de implantação do FeedBerry
+
+actor "Líder / Gestor\n(perfil publicador)" as LIDER
+actor "Colaborador\n(perfil receptor)" as COLAB
+
+node "Computador ou celular do usuário" <<device>> as CLIENTE {
+  node "Navegador web" <<executionEnvironment>> as NAV {
+    artifact "src/frontend/\nindex.html · login/ · publicador/ · receptor/\ncomponentes/ · servicos/api.js · servicos/auth.js\nestilos/ · utils/\n(HTML, CSS e JS sem framework · ADR-001)" as FRONT
+  }
+}
+
+node "Servidor de aplicação" <<device>> as SERV {
+  node "Python 3 + Flask 3.1\nsrc/backend/app.py (create_app) · config.py · extensions.py" <<executionEnvironment>> as FLASK {
+    rectangle "Apresentação" as AP {
+      artifact "controllers/\nauth_controller.py (/auth/login, /auth/logout, /auth/me)\nsessao.py (sessão e proteção das páginas)" as CTRL
+      artifact "arquivos estáticos de src/frontend/\n(static_folder · ADR-005)" as EST
+    }
+    rectangle "Negócio" as NEG {
+      artifact "services/\nauth_service.py · security.py" as SVC
+    }
+    rectangle "Persistência" as PER {
+      artifact "repositories/\nusuario_repository.py" as REPO
+      artifact "models/ (SQLAlchemy ORM)\nmigrations/ (Flask-Migrate)" as MOD
+    }
+  }
+  database "SQLite\nsrc/backend/instance/feedberry.db\n(desenvolvimento)" as SQLITE
+}
+
+node "Servidor PostgreSQL\n(por configuração · ADR-007)" <<proposto>> as PG #line.dashed
+node "Serviço de notificação (e-mail)\nlembretes · RF14" <<proposto>> as NOTIF #line.dashed
+node "Google Fonts\n(fonts.googleapis.com)" <<externo>> as FONTS
+
+LIDER -- NAV : usa
+COLAB -- NAV : usa
+NAV --> FLASK : HTTP/HTTPS · mesma origem (ADR-005)\nGET das telas (HTML, CSS, JS)\nfetch com JSON em /auth/*\ncookie de sessão assinado (ADR-009)
+NAV --> FONTS : HTTPS (fontes das telas)
+CTRL --> SVC
+SVC --> REPO
+REPO --> MOD
+MOD --> SQLITE : SQL via SQLAlchemy\n(arquivo local)
+MOD ..> PG : SQL via SQLAlchemy\nTCP · DATABASE_URL
+FLASK ..> NOTIF : envio dos lembretes\n(protocolo a definir)
+NOTIF ..> LIDER : e-mail
+NOTIF ..> COLAB : e-mail
+
+legend right
+  |= Símbolo |= Significado |
+  | caixa 3D | nó (<<device>> ou <<executionEnvironment>>) |
+  | folha | artefato (pasta ou arquivo do repositório) |
+  | linha cheia | comunicação que existe no código |
+  | linha tracejada | <<proposto>>: ainda não implementado |
+  | Apresentação / Negócio / Persistência | camadas do back-end (ADR-003, ADR-008) |
+endlegend
+@enduml

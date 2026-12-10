@@ -1,0 +1,75 @@
+@startuml 05.1-dpn-01-ciclo-de-feedback
+' DPN-01: Diagrama UML de Atividades do processo de negócio "Ciclo de feedback" (TO-BE, com o FeedBerry)
+' Parte III, Seção 5.1 (Nível 1). Casos de uso: UC03, UC04, UC06, UC14, UC09, UC10.
+' D1 a D7 são as dores do processo atual (docs/Artefatos_Requisitos/bpmn/BPMN do processo atual.md).
+' Fonte editável: renderize com PlantUML (https://plantuml.com) ou extensão PlantUML do VS Code.
+
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 10
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #C2185B
+}
+skinparam swimlane {
+  BorderColor #C2185B
+  TitleFontStyle bold
+}
+
+title DPN-01 · Ciclo de feedback com o FeedBerry (TO-BE)
+
+|Líder / Gestor|
+start
+:Abre "Enviar feedback" e escolhe
+um colaborador da equipe
+[UC03 · D1, D2];
+:Escreve a mensagem e registra
+os pontos de melhoria
+[UC03 inclui UC04 · D7];
+|FeedBerry|
+:Valida e grava o feedback e os
+pontos de melhoria (status ABERTO)
+[UC03, UC04 · D3, D4];
+|Líder / Gestor|
+if (Agendar retorno?) then (sim)
+  :Escolhe a data do retorno
+  [UC06 · D5];
+  |FeedBerry|
+  :Grava o lembrete (PENDENTE)
+  [UC06 inclui UC14];
+else (não)
+endif
+|Colaborador|
+:Vê o feedback e os pontos de melhoria
+na home e no histórico
+[UC09, UC10 · D4, D7];
+repeat
+  :Aplica os pontos combinados;
+  |FeedBerry|
+  #EEEEEE:Na data agendada, avisa o líder
+  e o colaborador (lembrete ENVIADO)
+  [UC14 · D5] (proposto: serviço de notificação);
+  |Líder / Gestor|
+  :Consulta o histórico e conversa
+  com o colaborador sobre a evolução
+  [UC10 · D4, D6];
+  :Atualiza a situação dos pontos
+  (EM_ANDAMENTO ou CONCLUIDO)
+  [UC04 · D6];
+  |FeedBerry|
+  :Grava a situação e mantém o histórico
+  [UC10 · D3, D4];
+  |Líder / Gestor|
+  backward:Agenda um novo retorno
+  [UC06 · D5];
+repeat while (Todos os pontos concluídos?) is (não) not (sim)
+stop
+
+legend right
+  |= Marcação |= Significado |
+  | [UCnn] | caso de uso executado na atividade |
+  | Dn | dor do processo atual que a atividade resolve |
+  | fundo cinza | atividade proposta, ainda não implementada |
+endlegend
+@enduml

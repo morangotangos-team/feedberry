@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1128" viewBox="0 0 1280 1128">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker><marker id="seta-aberta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#444444" stroke-width="1.5"/></marker></defs>
+<rect x="0" y="0" width="1280" height="1128" fill="#ffffff"/>
+<text x="640.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#000">DPN-04 · Autenticação no FeedBerry (TO-BE)</text>
+<text x="640.0" y="58.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#555">Caso de uso: UC01 · fluxograma de login (CT01 a CT06) · código: login.js, auth_controller.py, auth_service.py, sessao.py</text>
+<rect x="30.0" y="76.0" width="300.0" height="934.0" rx="0" fill="#ffffff" stroke="#C2185B" stroke-width="1.2"/>
+<rect x="30.0" y="76.0" width="300.0" height="34.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.2"/>
+<text x="180.0" y="98.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Usuário (líder ou colaborador)</text>
+<rect x="330.0" y="76.0" width="340.0" height="934.0" rx="0" fill="#ffffff" stroke="#C2185B" stroke-width="1.2"/>
+<rect x="330.0" y="76.0" width="340.0" height="34.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.2"/>
+<text x="500.0" y="98.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Navegador (src/frontend/login/)</text>
+<rect x="670.0" y="76.0" width="580.0" height="934.0" rx="0" fill="#ffffff" stroke="#C2185B" stroke-width="1.2"/>
+<rect x="670.0" y="76.0" width="580.0" height="34.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.2"/>
+<text x="960.0" y="98.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Servidor Flask (POST /auth/login)</text>
+<polyline points="180.0,141.0 180.0,173.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="180.0,207.0 180.0,232.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="315.0,270.0 500.0,270.0 500.0,353.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="500.0,387.0 500.0,442.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="502.0" y="399.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="506.0" y="410.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">não</text>
+<polyline points="517.0,370.0 960.0,370.0 960.0,414.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="520.0" y="375.0" width="24.9" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="524.0" y="386.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">sim</text>
+<polyline points="960.0,475.5 960.0,513.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="943.0,530.0 818.0,530.0 818.0,587.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="915.8" y="537.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="936.0" y="548.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="end" fill="#222" font-style="italic">não</text>
+<polyline points="977.0,530.0 1102.0,530.0 1102.0,587.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="980.0" y="537.0" width="24.9" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="984.0" y="548.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">sim</text>
+<polyline points="818.0,633.0 818.0,683.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="818.0,717.0 818.0,759.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="820.0" y="727.0" width="24.9" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="824.0" y="738.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">sim</text>
+<polyline points="801.0,700.0 635.0,700.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="773.8" y="681.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="794.0" y="692.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="end" fill="#222" font-style="italic">não</text>
+<polyline points="818.0,820.5 818.0,859.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="1102.0,633.0 1102.0,669.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="1102.0,730.5 1102.0,920.0 635.0,920.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="500.0,950.5 500.0,984.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="365.0,465.0 180.0,465.0 180.0,683.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="365.0,700.0 197.0,700.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="180.0,717.0 180.0,773.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="180.0,807.0 180.0,859.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="182.0" y="817.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="186.0" y="828.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">não</text>
+<polyline points="163.0,790.0 44.0,790.0 44.0,190.0 163.0,190.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="48.0" y="771.0" width="24.9" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="52.0" y="782.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">sim</text>
+<circle cx="180.0" cy="130" r="11" fill="#222"/>
+<polygon points="180.0,173.0 197.0,190 180.0,207.0 163.0,190" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<rect x="45.0" y="232.0" width="270.0" height="76.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="180.0" y="251.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Escolhe o perfil (Publicador ou</text>
+<text x="180.0" y="266.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Receptor), informa e-mail e senha</text>
+<text x="180.0" y="281.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">e, se quiser, marca "Manter</text>
+<text x="180.0" y="296.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">conectado" [UC01]</text>
+<polygon points="500.0,353.0 517.0,370 500.0,387.0 483.0,370" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="523.0" y="335.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Campos preenchidos</text>
+<text x="523.0" y="349.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">e e-mail válido?</text>
+<rect x="365.0" y="442.0" width="270.0" height="46.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="500.0" y="461.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Mostra o erro e põe o foco</text>
+<text x="500.0" y="476.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">no campo (CT02, CT03)</text>
+<rect x="835.0" y="414.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="960.0" y="434.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Confere e-mail de conta ativa,</text>
+<text x="960.0" y="449.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">senha (hash scrypt) e perfil</text>
+<text x="960.0" y="464.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC01]</text>
+<polygon points="960.0,513.0 977.0,530 960.0,547.0 943.0,530" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="983.0" y="495.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Credenciais</text>
+<text x="983.0" y="509.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">válidas?</text>
+<rect x="688.0" y="587.0" width="260.0" height="46.0" rx="12" fill="#EEEEEE" stroke="#C2185B" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="818.0" y="606.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Soma 1 em tentativas_login_falhas</text>
+<text x="818.0" y="621.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">(proposto)</text>
+<polygon points="818.0,683.0 835.0,700 818.0,717.0 801.0,700" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="841.0" y="665.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">3 tentativas erradas</text>
+<text x="841.0" y="679.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">seguidas?</text>
+<rect x="688.0" y="759.5" width="260.0" height="61.0" rx="12" fill="#EEEEEE" stroke="#C2185B" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="818.0" y="779.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Bloqueia a conta por um tempo</text>
+<text x="818.0" y="794.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">e envia e-mail de recuperação</text>
+<text x="818.0" y="809.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">(CT06 · proposto, dúvida 9)</text>
+<circle cx="818.0" cy="870" r="11" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="818.0" cy="870" r="6.5" fill="#222"/>
+<rect x="972.0" y="587.0" width="260.0" height="46.0" rx="12" fill="#EEEEEE" stroke="#C2185B" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="1102.0" y="606.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Zera tentativas_login_falhas</text>
+<text x="1102.0" y="621.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">(proposto)</text>
+<rect x="972.0" y="669.5" width="260.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="1102.0" y="689.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Cria a sessão: cookie assinado,</text>
+<text x="1102.0" y="704.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">HttpOnly, SameSite=Lax</text>
+<text x="1102.0" y="719.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">(ADR-009)</text>
+<rect x="365.0" y="662.0" width="270.0" height="76.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="500.0" y="681.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Recebe 401 "E-mail ou senha</text>
+<text x="500.0" y="696.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">inválidos." (mesma mensagem</text>
+<text x="500.0" y="711.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">para qualquer erro · RNF03),</text>
+<text x="500.0" y="726.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">mostra o erro e limpa a senha</text>
+<polygon points="180.0,683.0 197.0,700 180.0,717.0 163.0,700" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<polygon points="180.0,773.0 197.0,790 180.0,807.0 163.0,790" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="203.0" y="755.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Tentar de</text>
+<text x="203.0" y="769.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">novo?</text>
+<circle cx="180.0" cy="870" r="11" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="180.0" cy="870" r="6.5" fill="#222"/>
+<rect x="365.0" y="889.5" width="270.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="500.0" y="909.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Abre a home do perfil</text>
+<text x="500.0" y="924.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">(publicador/ ou receptor/)</text>
+<text x="500.0" y="939.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">(CT01)</text>
+<circle cx="500.0" cy="995" r="11" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="500.0" cy="995" r="6.5" fill="#222"/>
+<rect x="30.0" y="1034.0" width="1220.0" height="78.0" rx="0" fill="#FAFAFA" stroke="#999" stroke-width="1.2"/>
+<text x="42.0" y="1052.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Legenda</text>
+<text x="42.0" y="1070.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">[UCnn]</text>
+<text x="200.0" y="1070.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">caso de uso executado na atividade</text>
+<text x="42.0" y="1088.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">CTnn</text>
+<text x="200.0" y="1088.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">caso de teste do fluxograma de login</text>
+<text x="42.0" y="1106.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Fundo cinza tracejado</text>
+<text x="200.0" y="1106.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">atividade proposta, ainda não implementada no código</text>
+</svg>

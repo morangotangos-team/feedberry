@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1538" viewBox="0 0 1080 1538">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker><marker id="seta-aberta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#444444" stroke-width="1.5"/></marker></defs>
+<rect x="0" y="0" width="1080" height="1538" fill="#ffffff"/>
+<text x="540.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" text-anchor="middle" fill="#000">DPN-01 · Ciclo de feedback com o FeedBerry (TO-BE)</text>
+<text x="540.0" y="58.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#555">Casos de uso: UC03, UC04, UC06, UC14, UC09, UC10 · resolve D1 a D7</text>
+<rect x="30.0" y="76.0" width="340.0" height="1344.0" rx="0" fill="#ffffff" stroke="#C2185B" stroke-width="1.2"/>
+<rect x="30.0" y="76.0" width="340.0" height="34.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.2"/>
+<text x="200.0" y="98.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Líder / Gestor</text>
+<rect x="370.0" y="76.0" width="340.0" height="1344.0" rx="0" fill="#ffffff" stroke="#C2185B" stroke-width="1.2"/>
+<rect x="370.0" y="76.0" width="340.0" height="34.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.2"/>
+<text x="540.0" y="98.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">FeedBerry</text>
+<rect x="710.0" y="76.0" width="340.0" height="1344.0" rx="0" fill="#ffffff" stroke="#C2185B" stroke-width="1.2"/>
+<rect x="710.0" y="76.0" width="340.0" height="34.0" rx="0" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.2"/>
+<text x="880.0" y="98.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#000">Colaborador</text>
+<polyline points="200.0,141.0 200.0,164.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="200.0,225.5 200.0,254.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="325.0,285.0 540.0,285.0 540.0,344.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="415.0,375.0 200.0,375.0 200.0,448.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="200.0,482.0 200.0,527.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="202.0" y="494.0" width="24.9" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="206.0" y="505.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">sim</text>
+<polyline points="217.0,465.0 880.0,465.0 880.0,618.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="220.0" y="471.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="224.0" y="482.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">não</text>
+<polyline points="325.0,550.0 415.0,550.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="540.0,573.0 540.0,635.0 863.0,635.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="880.0,652.0 880.0,684.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="880.0,745.5 880.0,783.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="880.0,817.0 880.0,849.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="880.0,880.5 880.0,950.0 665.0,950.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="540.0,988.0 540.0,1050.0 325.0,1050.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="200.0,1080.5 200.0,1114.5" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="200.0,1175.5 200.0,1235.0 415.0,1235.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="540.0,1265.5 540.0,1303.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<polyline points="540.0,1337.0 540.0,1384.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="542.0" y="1345.0" width="24.9" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="546.0" y="1356.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="start" fill="#222" font-style="italic">sim</text>
+<polyline points="523.0,1320.0 310.0,1320.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<rect x="493.8" y="1301.0" width="24.2" height="16.5" fill="#ffffff" fill-opacity="0.92"/>
+<text x="514.0" y="1312.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="normal" text-anchor="end" fill="#222" font-style="italic">não</text>
+<polyline points="90.0,1320.0 44.0,1320.0 44.0,800.0 863.0,800.0" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#seta)"/>
+<circle cx="200.0" cy="130" r="11" fill="#222"/>
+<rect x="75.0" y="164.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="200.0" y="184.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Abre "Enviar feedback" e escolhe</text>
+<text x="200.0" y="199.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">um colaborador da equipe</text>
+<text x="200.0" y="214.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC03 · D1, D2]</text>
+<rect x="75.0" y="254.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="200.0" y="274.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Escreve a mensagem e registra</text>
+<text x="200.0" y="289.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">os pontos de melhoria</text>
+<text x="200.0" y="304.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC03 inclui UC04 · D7]</text>
+<rect x="415.0" y="344.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="540.0" y="364.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Valida e grava o feedback e os</text>
+<text x="540.0" y="379.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">pontos de melhoria (status ABERTO)</text>
+<text x="540.0" y="394.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC03, UC04 · D3, D4]</text>
+<polygon points="200.0,448.0 217.0,465 200.0,482.0 183.0,465" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="223.0" y="430.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Agendar</text>
+<text x="223.0" y="444.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">retorno?</text>
+<rect x="75.0" y="527.0" width="250.0" height="46.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="200.0" y="546.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Escolhe a data do retorno</text>
+<text x="200.0" y="561.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC06 · D5]</text>
+<rect x="415.0" y="527.0" width="250.0" height="46.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="540.0" y="546.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Grava o lembrete (PENDENTE)</text>
+<text x="540.0" y="561.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC06 inclui UC14]</text>
+<polygon points="880.0,618.0 897.0,635 880.0,652.0 863.0,635" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<rect x="755.0" y="684.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="880.0" y="704.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Vê o feedback e os pontos de</text>
+<text x="880.0" y="719.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">melhoria na home e no histórico</text>
+<text x="880.0" y="734.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC09, UC10 · D4, D7]</text>
+<polygon points="880.0,783.0 897.0,800 880.0,817.0 863.0,800" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<rect x="755.0" y="849.5" width="250.0" height="31.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="880.0" y="869.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Aplica os pontos combinados</text>
+<rect x="415.0" y="912.0" width="250.0" height="76.0" rx="12" fill="#EEEEEE" stroke="#C2185B" stroke-width="1.3" stroke-dasharray="5,3"/>
+<text x="540.0" y="931.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Na data agendada, avisa o líder e</text>
+<text x="540.0" y="946.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">o colaborador (lembrete ENVIADO)</text>
+<text x="540.0" y="961.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC14 · D5]</text>
+<text x="540.0" y="976.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">(proposto: serviço de notificação)</text>
+<rect x="75.0" y="1019.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="200.0" y="1039.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Consulta o histórico e conversa</text>
+<text x="200.0" y="1054.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">com o colaborador sobre a evolução</text>
+<text x="200.0" y="1069.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC10 · D4, D6]</text>
+<rect x="75.0" y="1114.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="200.0" y="1134.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Atualiza a situação dos pontos</text>
+<text x="200.0" y="1149.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">(EM_ANDAMENTO ou CONCLUIDO)</text>
+<text x="200.0" y="1164.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC04 · D6]</text>
+<rect x="415.0" y="1204.5" width="250.0" height="61.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="540.0" y="1224.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Grava a situação e mantém</text>
+<text x="540.0" y="1239.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">o histórico</text>
+<text x="540.0" y="1254.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC10 · D3, D4]</text>
+<polygon points="540.0,1303.0 557.0,1320 540.0,1337.0 523.0,1320" fill="#FFF8FA" stroke="#C2185B" stroke-width="1.3"/>
+<text x="563.0" y="1285.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Todos os pontos</text>
+<text x="563.0" y="1299.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">concluídos?</text>
+<rect x="90.0" y="1297.0" width="220.0" height="46.0" rx="12" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.3"/>
+<text x="200.0" y="1316.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="middle" fill="#000">Agenda um novo retorno</text>
+<text x="200.0" y="1331.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#C2185B">[UC06 · D5]</text>
+<circle cx="540.0" cy="1395" r="11" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="540.0" cy="1395" r="6.5" fill="#222"/>
+<rect x="30.0" y="1444.0" width="1020.0" height="78.0" rx="0" fill="#FAFAFA" stroke="#999" stroke-width="1.2"/>
+<text x="42.0" y="1462.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Legenda</text>
+<text x="42.0" y="1480.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">[UCnn]</text>
+<text x="200.0" y="1480.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">caso de uso executado na atividade (Diagrama de Casos de Uso)</text>
+<text x="42.0" y="1498.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Dn</text>
+<text x="200.0" y="1498.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">dor do processo atual (BPMN AS-IS) que a atividade resolve</text>
+<text x="42.0" y="1516.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="bold" text-anchor="start" fill="#000">Fundo cinza tracejado</text>
+<text x="200.0" y="1516.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000">atividade proposta, ainda não implementada no código</text>
+</svg>
