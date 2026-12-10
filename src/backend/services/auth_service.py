@@ -4,7 +4,8 @@ import re
 
 from .security import simular_verificacao, verificar_senha
 
-PERFIS_VALIDOS = ("publicador", "receptor")
+# "admin" é o administrador fixo (ADR-012, issue #77).
+PERFIS_VALIDOS = ("publicador", "receptor", "admin")
 MENSAGEM_CREDENCIAIS_INVALIDAS = "E-mail ou senha inválidos."
 MENSAGEM_SESSAO_EXPIRADA = "Sessão expirada. Entre novamente."
 
@@ -32,7 +33,7 @@ class AuthService:
         if not _FORMATO_EMAIL.match(email):
             raise ErroDeValidacao("E-mail inválido.")
         if perfil not in PERFIS_VALIDOS:
-            raise ErroDeValidacao("Perfil inválido. Use 'publicador' ou 'receptor'.")
+            raise ErroDeValidacao("Perfil inválido. Use 'publicador', 'receptor' ou 'admin'.")
 
         usuario = self.repositorio.buscar_por_email(email)
         if usuario is None:
