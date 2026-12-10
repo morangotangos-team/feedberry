@@ -10,9 +10,16 @@ from .lembrete import Lembrete
 from .meta_desenvolvimento import MetaDesenvolvimento
 from .ponto_melhoria import PontoMelhoria
 from .tipos import agora_utc
-from .usuario import Usuario, UsuarioNaoPodeSerApagado
+from .usuario import (
+    AdministradorInalteravel,
+    AdministradorSemEquipe,
+    Usuario,
+    UsuarioNaoPodeSerApagado,
+)
 
 __all__ = [
+    "AdministradorInalteravel",
+    "AdministradorSemEquipe",
     "Equipe",
     "Feedback",
     "Lembrete",

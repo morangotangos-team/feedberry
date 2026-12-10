@@ -4,12 +4,14 @@ Rodar a partir de src/backend:  python app.py
 Depois abra http://127.0.0.1:5000/ para usar a tela de login.
 Modo debug (só na sua máquina): defina FLASK_DEBUG=1 antes de rodar.
 Banco de dados: flask db upgrade (cria ou atualiza o esquema).
+Administrador: flask criar-admin, uma vez, na instalação (ver comandos.py).
 """
 
 import secrets
 
 from flask import Flask
 
+from comandos import criar_admin
 from config import PASTA_FRONTEND, Config
 from controllers import auth_bp, feedback_bp
 from controllers.sessao import proteger_paginas_dos_perfis
@@ -43,6 +45,9 @@ def create_app(config_extra=None):
 
     # Registra os modelos no metadata, para o Flask-Migrate enxergar as tabelas.
     import models  # noqa: F401
+
+    # flask criar-admin: cria o administrador fixo na instalação (ADR-012).
+    app.cli.add_command(criar_admin)
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(feedback_bp)

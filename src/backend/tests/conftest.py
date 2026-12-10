@@ -28,7 +28,13 @@ def app():
         db.create_all()
         yield app
         db.session.remove()
-        db.drop_all()
+        # usuario.criado_por_id aponta para a própria tabela (ON DELETE
+        # RESTRICT): com contas que cadastraram outras, o DROP TABLE do
+        # SQLite falharia. A checagem de FKs só é desligada para limpar.
+        with db.engine.connect() as conexao:
+            conexao.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            db.metadata.drop_all(conexao)
+            conexao.commit()
 
 
 @pytest.fixture
