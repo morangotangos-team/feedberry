@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Status** | Em revisão |
-| **Perfis** | Publicador / Receptor |
-| **Issue** | #9 (back-end) · #16 (integração com a tela) · #6 (tela) · #13 (banco de dados) · #28 (testes complementares)  · #42 (sessão no back-end) |
-| **Última atualização** | 2026-12-08 |
+| **Perfis** | Publicador / Receptor / Admin |
+| **Issue** | #9 (back-end) · #16 (integração com a tela) · #6 (tela) · #13 (banco de dados) · #28 (testes complementares)  · #42 (sessão no back-end) · #77 (perfil do administrador) |
+| **Última atualização** | 2026-12-10 |
 
 ---
 
@@ -19,6 +19,7 @@ O login permite que a pessoa entre no FeedBerry com o seu e-mail e a sua senha, 
 
 - **Líder**, pelo acesso do **publicador**: entra para escrever e enviar feedbacks.
 - **Colaborador**, pelo acesso do **receptor**: entra para ver os feedbacks que recebeu.
+- **Administrador**, pelo perfil **admin**: entra para cadastrar os líderes ([Cadastro de usuários](cadastro-de-usuarios.md)). Por enquanto só pela API; a aba dele na tela está na #78.
 
 Cada conta entra em um perfil só, que vem do cadastro (ADR-006).
 
@@ -101,7 +102,7 @@ Para ligar o modo debug na sua máquina, defina `FLASK_DEBUG=1` antes de `python
 | E-mail, senha ou perfil não conferem | `401` | `{"sucesso": false, "mensagem": "E-mail ou senha inválidos."}` |
 | Campo vazio | `400` | `{"sucesso": false, "mensagem": "Preencha e-mail e senha."}` |
 | E-mail em formato inválido | `400` | `{"sucesso": false, "mensagem": "E-mail inválido."}` |
-| Perfil ausente ou diferente de `publicador`/`receptor` | `400` | `{"sucesso": false, "mensagem": "Perfil inválido. Use 'publicador' ou 'receptor'."}` |
+| Perfil ausente ou diferente de `publicador`/`receptor`/`admin` | `400` | `{"sucesso": false, "mensagem": "Perfil inválido. Use 'publicador', 'receptor' ou 'admin'."}` |
 | Corpo que não é JSON (ou JSON que não é um objeto) | `400` | `{"sucesso": false, "mensagem": "Envie e-mail, senha e perfil em JSON."}` |
 | Método diferente de `POST` | `405` | `{"sucesso": false, "mensagem": "Método não permitido. Use POST."}`, com o cabeçalho `Allow: POST` |
 | Requisição maior que 64 KB | `413` | Resposta padrão do Flask (página HTML, não JSON) |
@@ -114,7 +115,7 @@ Para ligar o modo debug na sua máquina, defina `FLASK_DEBUG=1` antes de `python
 | `POST /auth/logout` | `204` | Apaga a sessão → `204` |
 | `GET /auth/me` | `401` `{"sucesso": false, "mensagem": "Sessão expirada. Entre novamente."}` | `200` `{"sucesso": true, "usuario": {"nome": "...", "email": "...", "perfil": "..."}}` |
 | Rota da API com `@login_obrigatorio` | `401` com a mesma mensagem do `/auth/me` | Executa a rota, com o usuário em `g.usuario` |
-| Página em `/publicador/` ou `/receptor/` | `302` para `/` | Perfil certo: `200`. Perfil errado: `302` para a home do próprio perfil |
+| Página em `/admin/`, `/publicador/` ou `/receptor/` | `302` para `/` | Perfil certo: `200`. Perfil errado: `302` para a home do próprio perfil |
 
 Os outros métodos em `/auth/logout` e `/auth/me` respondem `405`, com o método certo no cabeçalho `Allow`. A tela de login (`/`) e os arquivos compartilhados (`/login/`, `/componentes/`, `/estilos/`, `/servicos/`, `/utils/`) continuam abrindo sem sessão.
 
@@ -143,7 +144,7 @@ Detalhes (Bash, PostgreSQL, começar do zero) em [Banco de dados § Como rodar](
 | # | Regra |
 |---|-------|
 | RN01 | O login usa e-mail e senha. O e-mail não diferencia maiúsculas de minúsculas e os espaços nas pontas são ignorados. |
-| RN02 | Cada usuário tem **um único perfil**: publicador ou receptor. O perfil vem do papel da conta: `LIDER` entra como publicador e `COLABORADOR` como receptor (ADR-006). |
+| RN02 | Cada usuário tem **um único perfil**: publicador, receptor ou admin. O perfil vem do papel da conta: `LIDER` entra como publicador, `COLABORADOR` como receptor (ADR-006) e `ADMIN` como admin (ADR-012, #77). |
 | RN03 | O front-end informa o perfil escolhido. O login só é aceito se esse perfil for o mesmo do cadastro. |
 | RN04 | E-mail inexistente, senha errada e perfil diferente do cadastrado retornam **a mesma mensagem genérica** ("E-mail ou senha inválidos."), para não revelar quais e-mails estão cadastrados. |
 | RN05 | Campos vazios e e-mail sem formato válido são recusados antes de consultar os usuários. |
@@ -160,7 +161,7 @@ Detalhes (Bash, PostgreSQL, começar do zero) em [Banco de dados § Como rodar](
 | RN16 | A sessão é um cookie assinado com a `SECRET_KEY`, com `HttpOnly` e `SameSite=Lax` (e `Secure` quando `SESSION_COOKIE_SECURE=1`). A `SECRET_KEY` vem do ambiente, nunca do código. |
 | RN17 | Com `lembrar: true`, a sessão dura 7 dias sem uso (renovada a cada requisição). Sem `lembrar`, ela acaba quando o navegador é fechado. |
 | RN18 | A cada requisição protegida, o usuário é lido de novo no banco. Conta desativada, inexistente ou com outro perfil perde a sessão na hora: `401` na API e `302` para `/` nas páginas. |
-| RN19 | As páginas de `/publicador/` e `/receptor/` só abrem com a sessão do perfil correspondente. Sem sessão, vão para a tela de login; com o perfil errado, para a home do próprio perfil. |
+| RN19 | As páginas de `/admin/`, `/publicador/` e `/receptor/` só abrem com a sessão do perfil correspondente. Sem sessão, vão para a tela de login; com o perfil errado, para a home do próprio perfil. |
 | RN20 | `POST /auth/logout` apaga a sessão e sempre responde `204`. |
 
 ### Segurança das senhas
@@ -244,7 +245,7 @@ O código não registra (em log) o corpo da requisição. O servidor de desenvol
 ### Limitações conhecidas
 
 - Cada pessoa entra em um perfil só: o líder não recebe feedback pela home e o colaborador não publica (ADR-006). O canal de comunicação entre líder e gestor, em que o líder também recebe, fica para depois do MVP.
-- Não há cadastro de usuários nem recuperação de senha.
+- O cadastro de usuários existe só na API ([Cadastro de usuários](cadastro-de-usuarios.md), #77); as telas e a aba do administrador estão na #78. Não há recuperação de senha.
 - A sessão no back-end está pronta (#42), mas a tela ainda não a usa por completo (#43): o botão **Sair** só apaga a identidade guardada no navegador, sem chamar `POST /auth/logout`, e o login ainda não envia `lembrar`. Até a #43, a sessão dura até fechar o navegador.
 - Não dá para derrubar uma sessão específica pelo servidor: um cookie copiado vale até expirar, até a conta ser desativada ou até a `SECRET_KEY` mudar (ADR-009).
 - Não há token CSRF; a proteção vem do `SameSite=Lax` e da exigência de JSON nas rotas de escrita (ADR-009).
@@ -263,6 +264,7 @@ O código não registra (em log) o corpo da requisição. O servidor de desenvol
 | #6 (tela) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login |
 | #13 (banco de dados) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login, UC02 Criar conta (tabela `usuario`) |
 | #42 (sessão no back-end) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login (sessão, logout e proteção das rotas) |
+| #77 (perfil do administrador) | [RF01](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md), [RF02](../Artefatos_Requisitos/requisitos/Requisitos%20funcionais.md) | UC01 Fazer login, UC02 Criar conta |
 
 ### Histórico
 
@@ -276,3 +278,4 @@ O código não registra (em log) o corpo da requisição. O servidor de desenvol
 | 2026-11-18 | Fernando | Usuário de Validação (`validacao@exemplo.com`) volta como usuário de teste, agora criado pelo seed (`SEED_SENHA_VALIDACAO`) |
 | 2026-12-01 | Fernando | Testes complementares em `src/backend/tests` (issue #28). Incorporada a revisão que estava em `Teste de Doc e Codigo/`: respostas `405` e `500`, nuance da OWASP sobre scrypt e Argon2id, o que o vazamento não impede e como a RN06 é conferida. Removida a menção ao PR #29, já incorporado |
 | 2026-12-08 | Fernando | Sessão no back-end (#42, ADR-009): `POST /auth/logout`, `GET /auth/me`, `login_obrigatorio`, proteção das páginas dos perfis e `lembrar`; regras RN15 a RN20, `SECRET_KEY`, limitações e dúvidas comuns atualizadas. Revisão: Paula |
+| 2026-12-10 | Paula Silvério de Castro | Perfil `admin` do administrador fixo (#77, ADR-012): RN02, RN19, tabela de respostas, sessão, limitações e rastreabilidade |
