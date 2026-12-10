@@ -1,0 +1,117 @@
+# Move para "In review" no Kanban FeedBerry o card do PR e os das issues
+# que ele fecha (Closes #), quando alguém é marcado em Reviewers (issue #72).
+#
+# Usa pull_request_target para que o segredo KANBAN_TOKEN também funcione
+# em PRs abertos a partir de fork. O workflow não faz checkout nem roda
+# código do PR: só chama a API do GitHub.
+
+name: Kanban - mover para In review
+
+on:
+  pull_request_target:
+    types: [review_requested]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kanban-em-revisao-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  mover-card:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mover o PR e as issues ligadas para In review
+        uses: actions/github-script@v7
+        env:
+          KANBAN_TOKEN: ${{ secrets.KANBAN_TOKEN }}
+          PROJETO_DONO: morangotangos-team
+          PROJETO_NUMERO: "1"
+          CAMPO_STATUS: Status
+          OPCAO_DESTINO: In review
+        with:
+          github-token: ${{ secrets.KANBAN_TOKEN || github.token }}
+          script: |
+            if (!process.env.KANBAN_TOKEN) {
+              core.warning(
+                'O segredo KANBAN_TOKEN não está configurado: o card não foi movido. ' +
+                'Veja "Automação do Kanban" no guia de GitFlow.'
+              );
+              return;
+            }
+
+            const dono = process.env.PROJETO_DONO;
+            const numero = Number(process.env.PROJETO_NUMERO);
+            const nomeCampo = process.env.CAMPO_STATUS;
+            const nomeOpcao = process.env.OPCAO_DESTINO;
+            const pr = context.payload.pull_request;
+
+            // 1. Projeto, campo Status e opção "In review".
+            const { organization } = await github.graphql(
+              `query($dono: String!, $numero: Int!) {
+                organization(login: $dono) {
+                  projectV2(number: $numero) {
+                    id
+                    fields(first: 50) {
+                      nodes {
+                        ... on ProjectV2SingleSelectField { id name options { id name } }
+                      }
+                    }
+                  }
+                }
+              }`,
+              { dono, numero }
+            );
+            const projeto = organization?.projectV2;
+            if (!projeto) {
+              core.setFailed(`Projeto ${dono}/${numero} não encontrado ou sem acesso pelo KANBAN_TOKEN.`);
+              return;
+            }
+            const campo = projeto.fields.nodes.find((c) => c && c.name === nomeCampo);
+            const opcao = campo?.options.find((o) => o.name === nomeOpcao);
+            if (!campo || !opcao) {
+              core.setFailed(`Campo "${nomeCampo}" ou opção "${nomeOpcao}" não existe no projeto.`);
+              return;
+            }
+
+            // 2. O PR e as issues que ele fecha (Closes #, Fixes #, Resolves #).
+            const { node } = await github.graphql(
+              `query($id: ID!) {
+                node(id: $id) {
+                  ... on PullRequest {
+                    closingIssuesReferences(first: 20) { nodes { id number } }
+                  }
+                }
+              }`,
+              { id: pr.node_id }
+            );
+            const alvos = [
+              { id: pr.node_id, rotulo: `PR #${pr.number}` },
+              ...node.closingIssuesReferences.nodes.map((i) => ({ id: i.id, rotulo: `issue #${i.number}` })),
+            ];
+
+            // 3. Para cada um: acha (ou cria) o card no projeto e muda o Status.
+            for (const alvo of alvos) {
+              const { addProjectV2ItemById } = await github.graphql(
+                `mutation($projeto: ID!, $conteudo: ID!) {
+                  addProjectV2ItemById(input: { projectId: $projeto, contentId: $conteudo }) {
+                    item { id }
+                  }
+                }`,
+                { projeto: projeto.id, conteudo: alvo.id }
+              );
+              // Se o card já existe, a API devolve o mesmo item (não duplica).
+              const itemId = addProjectV2ItemById.item.id;
+
+              await github.graphql(
+                `mutation($projeto: ID!, $item: ID!, $campo: ID!, $opcao: String!) {
+                  updateProjectV2ItemFieldValue(input: {
+                    projectId: $projeto, itemId: $item, fieldId: $campo,
+                    value: { singleSelectOptionId: $opcao }
+                  }) { projectV2Item { id } }
+                }`,
+                { projeto: projeto.id, item: itemId, campo: campo.id, opcao: opcao.id }
+              );
+              core.info(`${alvo.rotulo} movido para "${nomeOpcao}".`);
+            }
