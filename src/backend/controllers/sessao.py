@@ -24,7 +24,7 @@ from services.auth_service import MENSAGEM_SESSAO_EXPIRADA, AuthService
 
 # Pastas do front-end que só abrem para quem entrou com aquele perfil. O
 # resto (/, /login/, /componentes/, /estilos/, /servicos/, /utils/) é público.
-PASTAS_DOS_PERFIS = ("publicador", "receptor")
+PASTAS_DOS_PERFIS = ("admin", "publicador", "receptor")
 
 _CHAVE_ID = "usuario_id"
 _CHAVE_PERFIL = "perfil"

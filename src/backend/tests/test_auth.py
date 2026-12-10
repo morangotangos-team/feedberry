@@ -128,7 +128,7 @@ def test_email_em_formato_invalido_retorna_erro_de_validacao(client, email):
     assert resposta.get_json()["mensagem"] == "E-mail inválido."
 
 
-@pytest.mark.parametrize("perfil", [None, "", "admin", "lider"])
+@pytest.mark.parametrize("perfil", [None, "", "ADMIN", "lider"])
 def test_perfil_invalido_retorna_erro_de_validacao(client, senhas, perfil):
     resposta = fazer_login(client, "publicador@exemplo.com", senhas["publicador"], perfil)
 
