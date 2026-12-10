@@ -1,0 +1,22 @@
+@page { size: A4 landscape; margin: 14mm 14mm 16mm 14mm; }
+html { font-family: "DejaVu Sans", "Noto Sans", Arial, sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1f2328; }
+body { max-width: none; margin: 0; }
+h1 { font-size: 18pt; border-bottom: 1px solid #d0d7de; padding-bottom: .2em; margin-top: 0; }
+h2 { font-size: 14pt; border-bottom: 1px solid #d0d7de; padding-bottom: .2em; margin-top: 1.4em; break-after: avoid; }
+h3 { font-size: 11.5pt; margin-top: 1.2em; break-after: avoid; }
+h4, h5 { font-size: 10pt; break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: .6em 0 1em; font-size: 8.5pt; }
+th, td { border: 1px solid #d0d7de; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #f6f8fa; }
+tr { break-inside: avoid; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; background: #f6f8fa; padding: 0 2px; border-radius: 3px; }
+pre { background: #f6f8fa; padding: 8px; border-radius: 4px; white-space: pre-wrap; font-size: 8pt; break-inside: avoid; }
+pre code { background: none; padding: 0; }
+blockquote { margin: .6em 0; padding: .2em .8em; border-left: 4px solid #d0d7de; color: #424a53; }
+a { color: #0969da; text-decoration: none; }
+img { max-width: 100%; max-height: 165mm; display: block; margin: .5em auto; break-inside: avoid; }
+figure { margin: .8em 0; break-inside: avoid; }
+figcaption { text-align: center; font-size: 8.5pt; color: #424a53; }
+.quebra { break-before: page; }
+p:has(> a[id^="tabela-"]) { break-after: avoid; }
+img + p, p:has(> img) { break-after: avoid; }

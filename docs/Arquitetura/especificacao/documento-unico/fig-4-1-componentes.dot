@@ -1,0 +1,26 @@
+// Figura 4.1 (Seção 4) em Graphviz, para o PDF do documento único.
+// Mesmo conteúdo do diagrama Mermaid de 04-ambiente-operacional-web.md.
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=11, nodesep=0.35, ranksep=0.45, compound=true];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#f6f8fa", color="#57606a"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#57606a"];
+  U [label="Líder ou colaborador", shape=box, style="rounded,filled", fillcolor="#ffffff"];
+  subgraph cluster_cli { label="Máquina do usuário"; style="rounded,dashed"; color="#8c959f";
+    NAV [label=<<b>Navegador</b><br/>HTML, CSS e JS (módulos ES)<br/>cookie session>]; }
+  subgraph cluster_srv { label="Servidor: 127.0.0.1:5000 (python app.py)"; style="rounded,dashed"; color="#8c959f";
+    WZ [label=<<b>Werkzeug</b><br/>servidor web + WSGI<br/>(servidor de desenvolvimento)>];
+    subgraph cluster_app { label="Aplicação Flask: create_app()"; style="rounded"; color="#8c959f";
+      ST [label="arquivos estáticos\nsrc/frontend/"];
+      C [label="controllers/"]; S [label="services/"]; R [label="repositories/"]; M [label="models/ (ORM)"];
+      {rank=same; ST; C; S; R; M;}
+      C -> S -> R -> M;
+    }
+  }
+  DB [label=<<b>Banco</b><br/>SQLite: instance/feedberry.db<br/>ou PostgreSQL via DATABASE_URL>, shape=cylinder, style=filled];
+  GF [label="fonts.googleapis.com\n(fontes das telas)"];
+  U -> NAV;
+  NAV -> WZ [label="HTTP/1.1\nHTML, CSS, JS e JSON"];
+  WZ -> C [label="WSGI", lhead=cluster_app];
+  M -> DB [label="SQL via SQLAlchemy"];
+  NAV -> GF [label="HTTPS (só as fontes)", style=dashed];
+}
