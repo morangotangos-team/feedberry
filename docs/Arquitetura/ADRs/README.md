@@ -20,6 +20,7 @@ Um ADR (*Architecture Decision Record*) registra **uma** decisão de arquitetura
 | [ADR-009](ADR-009-sessao-por-cookie-assinado.md) | Sessão por cookie assinado do Flask | Proposto | [#42](https://github.com/morangotangos-team/feedberry/issues/42) |
 | [ADR-010](ADR-010-singleton-na-conexao-com-o-banco.md) | Singleton no gerenciador da conexão com o banco | Proposto | [#62](https://github.com/morangotangos-team/feedberry/issues/62) |
 | [ADR-011](ADR-011-strategy-no-envio-de-feedback.md) | Strategy no envio de feedback (líder → colaborador, colaborador → líder e anônimo) | Proposto | Apresentação do padrão Strategy (Enzo e Matheus) |
+| [ADR-012](ADR-012-administrador-fixo-e-cadastro-de-contas.md) | Administrador fixo e cadastro de contas em hierarquia (admin → líder → colaborador) | Proposto | [#76](https://github.com/morangotangos-team/feedberry/issues/76) |
 
 
 ## Quando criar um ADR
