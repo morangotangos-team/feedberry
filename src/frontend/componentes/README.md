@@ -16,7 +16,7 @@ Ao criar um componente novo, adicione o `.css` dele ali.
    O componente **nunca** testa o perfil (`if (perfil === 'receptor')`).
 3. **Exclusivo de um perfil → fica na pasta dele** (ex.: "Próximos retornos", com o botão de agendar, está em `publicador/`).
 4. **Texto vindo dos dados sempre passa por `escaparHtml`** (`utils/escapar-html.js`). Os parâmetros `conteudo` aceitam apenas HTML que já saiu de outro componente.
-5. `publicador/` e `receptor/` só importam de `componentes/`, `estilos/` e `utils/`. Nunca um do outro.
+5. `publicador/`, `receptor/` e `admin/` só importam de `componentes/`, `estilos/`, `servicos/` e `utils/`. Nunca um do outro.
 6. Ações do usuário são marcadas com `data-acao="..."` (e `data-id`); quem usa o componente trata o clique.
 
 ## Lista
@@ -33,6 +33,7 @@ Ao criar um componente novo, adicione o `.css` dele ali.
 | `detalhe-feedback` | Detalhe de um feedback em um `<dialog>` modal: de quem veio, data completa, mensagem inteira e pontos de melhoria com o status | `abrirDetalheFeedback(f, { modo, origem })`, `detalheFeedback(f, { modo })` |
 | `card-meta-ponto` | Item com título, status e prazo (metas e pontos de melhoria) | `cardMetaPonto(item)`, `listaMetasPontos(itens, { vazio })` |
 | `lista-lembretes` | Lembretes por data | `listaLembretes(itens, { vazio })` |
+| `formulario-cadastro` | Comportamento dos formulários de cadastro de líder e de colaborador (issue #78): validação com as regras do back-end, erro junto do campo, "Cadastrando..." sem envio duplo, erro da API em `role="alert"` limpando só as senhas, mostrar/ocultar senha | `ativarFormularioCadastro(form, { cadastrar, aoCadastrar })` |
 | `estado-vazio` | Mensagem quando a lista não tem itens | `estadoVazio({ titulo, texto, acao })` |
 | `avatar` | Círculo com a inicial (cor definida pelo nome; sem nome = neutro com "?") | `avatar({ nome, tamanho })` |
 | `berry` | Logo e morango com sementes | `berrySprite()`, `logoBerry()`, `berry(sementes, { classe })` |
@@ -116,6 +117,27 @@ Links com `href="#"` mostram o aviso "Tela em construção" (tratado pelo `layou
 
 `acao` é opcional: `{ texto, href }` mostra um botão. Os componentes de lista já chamam o estado vazio sozinhos; passe a mensagem em `vazio`.
 
+### `ativarFormularioCadastro(form, { cadastrar, aoCadastrar })`
+
+Diferente dos outros componentes, este **não devolve HTML**: o `<form>` fica na própria página, dentro de um `<template>`, com `method="post"` e `autocomplete="new-password"` nas senhas (issue #78). O componente liga o comportamento, igual nas duas telas, e não testa o perfil: o que muda vai por parâmetro.
+
+```js
+import { ativarFormularioCadastro } from '../componentes/formulario-cadastro/formulario-cadastro.js';
+import { cadastrarColaborador } from '../servicos/usuarios.js';
+
+const controle = ativarFormularioCadastro(form, {
+  cadastrar: cadastrarColaborador,           // recebe { nome, email, senha } (+ equipe, se o campo existir)
+  aoCadastrar: (usuario, dados) => {          // depois do 201
+    mostrarToast(`Conta de ${usuario.nome ?? dados.nome} criada.`);
+    controle.limpar();                        // esvazia o formulário e libera o botão
+  },
+});
+```
+
+- Campos esperados (pelo `name`): `nome`, `email`, `equipe` (opcional), `senha` e `confirmacao`, cada um com um `<p data-erro-campo="...">`; a área `<p role="alert" data-erro-api>`; e o botão `<button type="submit" data-cadastrar>`.
+- As regras ficam em `utils/validacao.js` (`validarCadastro` e `LIMITES_CADASTRO`), as mesmas do back-end (#77).
+- Depois do 201 o botão continua desativado até `limpar()`: quem volta para a home não consegue enviar de novo no meio do caminho.
+
 ### `saudacao`, `secao`, `cardResumo`
 
 ```js
@@ -132,7 +154,7 @@ atualizarConteudo(raiz, montarConteudo());   // seus blocos, feitos com os compo
 ativarLayoutHome(raiz);                      // tema, Sair e links "em construção"
 ```
 
-Veja `publicador/home.js` e `receptor/home.js`.
+Veja `publicador/home.js`, `receptor/home.js` e `admin/home.js`.
 
 ## Utilitários (`utils/`)
 
@@ -142,5 +164,7 @@ Veja `publicador/home.js` e `receptor/home.js`.
 | `datas.js` | `tempoRelativo` ("há 2 dias"), `formatarData` ("12/11/2026"), `dataCompleta` ("8 de dezembro de 2026, às 11:30"), `partesDoDia`, `dataRelativa` (só para mocks) |
 | `status.js` | Único lugar que traduz o status dos pontos de melhoria da API: `textoDoStatus('ABERTO')` → "Em aberto", `EM_ANDAMENTO` → "Em andamento", `CONCLUIDO` → "Concluído"; `classeDoStatus` dá o nome da cor do selo |
 | `plural.js` | `plural(n, 'feedback', 'feedbacks')` |
+| `validacao.js` | `validarLogin` e, desde a #78, `validarCadastro` e `LIMITES_CADASTRO`, com as mesmas regras do back-end |
+| `mostrar-senha.js` | `ativarMostrarSenha(raiz)` liga os botões 👁️ `[data-alternar-senha]`; `ocultarSenhas(raiz)` esconde de novo (login e cadastros, #78) |
 | `tema.js` | alternar tema claro/escuro e lembrar a escolha |
 | `tema-inicial.js` | script comum, no `<head>`, que aplica o tema antes da página aparecer |

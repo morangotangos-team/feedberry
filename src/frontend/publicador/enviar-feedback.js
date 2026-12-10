@@ -17,7 +17,7 @@ const PERFIL = 'publicador';
 /* Caminhos a partir de publicador/enviar-feedback.html. */
 const LOGIN = '../index.html';
 const HOME = 'home.html';
-const HOME_DE_CADA_PERFIL = { publicador: HOME, receptor: '../receptor/home.html' };
+const HOME_DE_CADA_PERFIL = { publicador: HOME, receptor: '../receptor/home.html', admin: '../admin/home.html' };
 
 /* Aviso que a home mostra depois do envio (lido e apagado por home.js). */
 const CHAVE_AVISO = 'fb-aviso-home';
@@ -37,6 +37,7 @@ const ROTAS = {
   enviados: '#',
   retornos: '#',
   melhorias: '#',
+  equipe: 'cadastrar-colaborador.html', // issue #78
 };
 
 const ITENS_MENU = [
@@ -45,6 +46,7 @@ const ITENS_MENU = [
   { id: 'enviados',  rotulo: 'Enviados',  icone: '🚀', href: ROTAS.enviados },
   { id: 'retornos',  rotulo: 'Retornos',  icone: '⏰', href: ROTAS.retornos },
   { id: 'melhorias', rotulo: 'Melhorias', icone: '🌱', href: ROTAS.melhorias },
+  { id: 'equipe',    rotulo: 'Equipe',    icone: '👥', href: ROTAS.equipe },
 ];
 
 const raiz = document.getElementById('raiz');
@@ -243,11 +245,12 @@ function telaCarregando() {
   return '<p class="envio__carregando" role="status">Carregando colaboradores...</p>';
 }
 
+/* Equipe vazia: leva ao cadastro de colaboradores (issue #78). */
 function telaSemColaboradores() {
   return `<h1 class="envio__titulo">Enviar feedback</h1>${estadoVazio({
     titulo: 'Você ainda não tem colaboradores na sua equipe',
-    texto: 'Quando alguém entrar na sua equipe, você poderá enviar feedbacks por aqui.',
-    acao: { texto: 'Voltar para o painel', href: HOME },
+    texto: 'Cadastre as pessoas da sua equipe para poder enviar feedbacks a elas.',
+    acao: { texto: 'Cadastrar colaborador', href: ROTAS.equipe },
   })}`;
 }
 

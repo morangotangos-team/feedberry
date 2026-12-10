@@ -1,0 +1,5 @@
+/* Cadastro de líder (issue #78). O formulário usa o componente formulario-cadastro
+   (componentes/formulario-cadastro/); aqui fica só o que é desta tela. */
+
+/* sem a lista ao lado, o formulário ocupa a coluna de conteúdo até a largura de leitura */
+[data-conteudo] > .cadastro{margin-top:4px}

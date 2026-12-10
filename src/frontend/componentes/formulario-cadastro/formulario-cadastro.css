@@ -1,0 +1,35 @@
+/* Formulários de cadastro de usuários (issue #78): cadastro de líder e de colaborador.
+   Cores e fontes vêm de ../../estilos/tokens.css. */
+
+.cadastro{display:grid;gap:22px;max-width:560px}
+.cadastro h1,.cadastro__titulo{font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800}
+.cadastro__titulo{margin-bottom:20px}
+.cadastro__sub{margin:10px 0 0;color:var(--muted)}
+
+/* campos */
+.cadastro .campo{display:grid;gap:8px;min-width:0}
+.cadastro .rotulo{font:700 1.05rem var(--display);display:block;padding:0}
+.cadastro input{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px}
+.cadastro [aria-invalid=true]{border-color:var(--berry)}
+.campo__dica{color:var(--muted);font-size:.9rem;margin:0}
+.campo__erro{color:var(--berry-ink);font-weight:600;font-size:.92rem;margin:0}
+.campo__erro:empty{display:none}
+
+/* senha com o botão de mostrar/ocultar (mesmo visual do login) */
+.cadastro .senha{position:relative}
+.cadastro .senha input{padding-right:52px}
+.cadastro .olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:1.1rem;padding:8px;border-radius:10px}
+
+/* aviso sobre a senha inicial */
+.cadastro__aviso{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:14px;background:var(--blush);font-size:.92rem}
+
+/* erro da API e ações */
+.cadastro__erro-api{color:var(--berry-ink);font-weight:600;margin:0}
+.cadastro__erro-api:empty{display:none}
+.cadastro__erro-api:focus{outline:none}
+.cadastro__acoes{display:flex;gap:12px;flex-wrap:wrap}
+.cadastro__acoes .btn[disabled]{opacity:.7;cursor:wait;transform:none}
+
+@media (max-width:520px){
+  .cadastro__acoes .btn{flex:1}
+}

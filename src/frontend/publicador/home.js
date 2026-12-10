@@ -21,7 +21,7 @@ import { listarEnviados } from '../servicos/feedback.js';
 const PERFIL = 'publicador';
 /* Caminhos a partir de publicador/home.html. */
 const LOGIN = '../index.html';
-const HOME_DE_CADA_PERFIL = { publicador: 'home.html', receptor: '../receptor/home.html' };
+const HOME_DE_CADA_PERFIL = { publicador: 'home.html', receptor: '../receptor/home.html', admin: '../admin/home.html' };
 
 /* Aviso deixado pela tela de envio ("Feedback enviado para {nome}."), mostrado uma vez. */
 const CHAVE_AVISO = 'fb-aviso-home';
@@ -41,6 +41,7 @@ const ROTAS = {
   enviados: '#',
   retornos: '#',
   melhorias: '#',
+  equipe: 'cadastrar-colaborador.html', // issue #78
 };
 
 const ITENS_MENU = [
@@ -49,6 +50,7 @@ const ITENS_MENU = [
   { id: 'enviados',  rotulo: 'Enviados',  icone: '🚀', href: ROTAS.enviados },
   { id: 'retornos',  rotulo: 'Retornos',  icone: '⏰', href: ROTAS.retornos },
   { id: 'melhorias', rotulo: 'Melhorias', icone: '🌱', href: ROTAS.melhorias },
+  { id: 'equipe',    rotulo: 'Equipe',    icone: '👥', href: ROTAS.equipe },
 ];
 
 const raiz = document.getElementById('raiz');
