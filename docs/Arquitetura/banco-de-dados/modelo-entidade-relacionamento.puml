@@ -1,5 +1,5 @@
 @startuml modelo-entidade-relacionamento
-' Modelo entidade-relacionamento do FeedBerry (issue #13)
+' Modelo entidade-relacionamento do FeedBerry (issue #13; administrador e cadastro de contas: issue #76, ADR-012)
 ' Fonte editável: renderize com PlantUML (https://plantuml.com) ou extensão PlantUML do VS Code.
 ' Código de origem: src/backend/models/ · Dicionário de dados: docs/Arquitetura/banco-de-dados/README.md
 ' Legenda: PK = chave primária, FK = chave estrangeira, UK = único, * = obrigatório (NOT NULL)
@@ -32,11 +32,12 @@ entity "usuario" as USUARIO {
   * nome : VARCHAR(120)
   * email : VARCHAR(254) <<UK>>
   * senha_hash : VARCHAR(255)
-  * papel : COLABORADOR | LIDER
+  * papel : COLABORADOR | LIDER | ADMIN
     equipe_id : INTEGER <<FK>>
   * ativo : BOOLEAN
   * tentativas_login_falhas : INTEGER
   * criado_em : DATETIME (UTC)
+    criado_por_id : INTEGER <<FK>>
 }
 
 entity "equipe" as EQUIPE {
@@ -96,6 +97,7 @@ entity "lembrete" as LEMBRETE {
 
 EQUIPE |o--o{ USUARIO : "tem membros"
 USUARIO |o--o| EQUIPE : "lidera"
+USUARIO |o--o{ USUARIO : "cadastrou\n(criado_por_id)"
 USUARIO ||--o{ FEEDBACK : "recebe"
 USUARIO |o--o{ FEEDBACK : "escreve\n(nulo se anônimo)"
 FEEDBACK ||--o{ PONTO : "registra"
@@ -123,6 +125,9 @@ end note
 note top of USUARIO
   Não é apagado, só desativado (ativo = false).
   FKs para usuario usam ON DELETE RESTRICT.
+  ADMIN (ADR-012): no máximo um (índice único parcial
+  ux_usuario_admin_unico); CHECK: ADMIN => equipe_id nulo;
+  não lidera equipe e não muda depois de criado.
 end note
 
 @enduml
