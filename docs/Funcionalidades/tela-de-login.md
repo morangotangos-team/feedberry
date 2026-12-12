@@ -122,7 +122,7 @@ Só as telas, sem API (o **Entrar** mostra erro de conexão), dentro de `src/fro
 - Não há link para criar conta (UC02) nem bloqueio após 3 tentativas erradas (CT06).
 - As fontes são carregadas do Google Fonts. Sem internet, a tela usa as fontes do sistema.
 - A documentação do back-end e da integração fica em [Login](login.md). Este documento continua cuidando só da tela.
-- Os prints acima são de antes da integração: ainda mostram a dica "Protótipo" e o placeholder "Mínimo de 6 caracteres", que saíram da tela. Os arquivos ficam em `docs/Funcionalidad/imagens/login/`, pasta com nome errado (#26).
+- Os prints acima são de antes da integração: ainda mostram a dica "Protótipo" e o placeholder "Mínimo de 6 caracteres", que saíram da tela. Os arquivos ficam em `docs/Funcionalidades/imagens/login/`.
 
 ### Rastreabilidade
 
